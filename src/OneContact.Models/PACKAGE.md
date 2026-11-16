@@ -1,6 +1,6 @@
 # RecursiveAI.OneContact.Models
 
-libphonenumber- and libpostal-class contact data for .NET: the Tier 1 + Tier 2 model package.
+Contact data for .NET: the Tier 1 + Tier 2 model package.
 
 A small trained model (about 23 MB) for free-text address and name parsing in the United States, Canada and 37 Tier 2 countries. One shared fast-tier encoder with an address-field head, a name-part head, a name-class head and a contact-span head, trained with OneNLP and run on OneModel. Rules run first; the model reads only what the rules leave open and never replaces a rule hit. Reference it next to `RecursiveAI.OneContact` and it registers itself; no download, no network.
 

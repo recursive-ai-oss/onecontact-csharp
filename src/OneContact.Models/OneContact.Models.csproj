@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>libphonenumber- and libpostal-class contact data for .NET: the trained models for addresses and names in the United States, Canada and every Tier 2 country. One small shared encoder with an address-field head, a name head and a contact-span head for extraction, from weights packed inside this assembly. No downloads. An early preview.</Description>
+    <Description>Contact data for .NET: the trained models for addresses and names in the United States, Canada and every Tier 2 country. One small shared encoder with an address-field head, a name head and a contact-span head for extraction, from weights packed inside this assembly. No downloads. An early preview.</Description>
     <PackageTags>$(PackageTags);address;names;model</PackageTags>
     <!-- The weights are embedded as resources, so a NativeAOT or trimmed application carries them with no file to copy. -->
     <ModelsWeightsDir Condition="'$(ModelsWeightsDir)' == ''">$(ONECONTACT_MODELS_WEIGHTS)</ModelsWeightsDir>

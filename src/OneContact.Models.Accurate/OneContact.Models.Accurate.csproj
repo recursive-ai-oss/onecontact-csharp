@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>libphonenumber- and libpostal-class contact data for .NET: the accurate-tier models. The address-field, name and contact-span heads over OneNLP's distilled multilingual encoder, for running text. Head weights are packed inside this assembly; the encoder comes from RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder. No downloads. An early preview.</Description>
+    <Description>Contact data for .NET: the accurate-tier models. The address-field, name and contact-span heads over OneNLP's distilled multilingual encoder, for running text. Head weights are packed inside this assembly; the encoder comes from RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder. No downloads. An early preview.</Description>
     <PackageTags>$(PackageTags);address;names;model;multilingual</PackageTags>
     <!-- The weights are embedded as resources, so a NativeAOT or trimmed application carries them with no file to copy. -->
     <ModelsWeightsDir Condition="'$(ModelsWeightsDir)' == ''">$(ONECONTACT_ACCURATE_WEIGHTS)</ModelsWeightsDir>

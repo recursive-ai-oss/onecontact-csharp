@@ -1,6 +1,6 @@
 # RecursiveAI.OneContact.Phones.Geo
 
-libphonenumber- and libpostal-class contact data for .NET.
+Contact data for .NET.
 
 Geocoder, carrier and time-zone mappers for phone numbers, an add-on to `RecursiveAI.OneContact`. The tables are embedded and read on first use; nothing is fetched.
 

@@ -1,6 +1,6 @@
 # RecursiveAI.OneContact.Models.Accurate
 
-libphonenumber- and libpostal-class contact data for .NET: the accurate-tier model package.
+Contact data for .NET: the accurate-tier model package.
 
 The same heads as the fast tier (address fields, name parts and class, and the contact-span recognizer that finds people, companies, addresses, phones, emails and websites in running text), trained over OneNLP's distilled multilingual encoder instead of the small fast-tier encoder. Reference it next to `RecursiveAI.OneContact` (and `RecursiveAI.OneContact.Extraction`) and it registers itself; no download, no network. Rules run first; the model reads only what the rules leave open and never replaces a rule hit.
 

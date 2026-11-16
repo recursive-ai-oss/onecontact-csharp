@@ -1,6 +1,6 @@
 # RecursiveAI.OneContact.Models.Tier1
 
-libphonenumber- and libpostal-class contact data for .NET.
+Contact data for .NET.
 
 The trained models for free-text address and name parsing in the United States and Canada (about 10 MB). Add the package next to `RecursiveAI.OneContact`; it registers itself, and the core parsers use it where their rules leave a decision open. A model never overrules a rule hit, and `ParseDetail` says per field whether a rule or the model decided it.
 
