@@ -200,6 +200,11 @@ internal static class Program
             return ModelFirstUse.Run(args[1]);
         }
 
+        if (args.Length == 2 && args[0] == "address-paths")
+        {
+            return AddressPaths.Run(args[1]);
+        }
+
         if (args.Length == 2 && args[0] == "first-use")
         {
             return FirstUse.Run(args[1]);
