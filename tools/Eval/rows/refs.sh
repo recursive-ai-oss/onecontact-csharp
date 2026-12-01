@@ -10,7 +10,7 @@
 # then <output>/refs.sha256 (every file's SHA-256) and <output>/reuse.tsv (whether each no-country file equals the one stored with the set).
 # The reference systems are only run. Predictions are as private as the sets: they hold item text and stay where the sets are.
 #
-# Environment: ONECONTACT_EVAL (private evaluation root), ONECONTACT_ORACLES (oracle installs), JOBS (parallel runs, default 4).
+# Environment: ONECONTACT_EVAL (private evaluation root), ONECONTACT_ORACLES (oracle installs), PARALLEL (parallel runs, default 4).
 # The libpostal, names and spaCy installs are run through an interpreter given by LP_PYTHON / NAMES_PYTHON; when an install has lost its
 # own interpreter, the matching uv-managed CPython is used with the install's site-packages on PYTHONPATH (same minor version).
 set -euo pipefail
@@ -20,7 +20,7 @@ out=${1:?output directory}; shift || true
 statuses=${*:-"gating gating-hinted touched superseded"}
 root=${ONECONTACT_EVAL:-$HOME/onecontact/eval/private}
 oracles=${ONECONTACT_ORACLES:-$HOME/onecontact/oracles}
-jobs=${JOBS:-4}
+jobs=${PARALLEL:-4}
 uvpy=$HOME/.local/share/uv/python
 lp=$oracles/libpostal
 lpenv=$lp/mamba/envs/lp

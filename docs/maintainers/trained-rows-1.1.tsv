@@ -1,0 +1,299 @@
+set	kind	country	config	metric	mode	set_status	n	ours	ours_ci	best_ref	best_score	diff	diff_ci	verdict	gate	status	floor	refs	accurate_alone	note
+u50n	name	US	models	person tokens		gating	159	98.95	[97.35, 100.0]	nameparser	99.74	-0.79	[-2.58, 0.53]	within	reference	pass		"{""nameparser"": 99.74, ""probablepeople"": 93.98}"	97.91	
+u50n	name	US	models	company tokens		gating	112	89.18	[83.78, 93.61]	probablepeople	73.88	15.3	[8.55, 22.28]	above	floor	set	89.18	"{""probablepeople"": 73.88}"	90.24	
+u50n	name	US	models	class		gating	271	94.46	[91.88, 97.05]	probablepeople	95.2	-0.74	[-3.69, 2.21]	within	reference	pass		"{""probablepeople"": 95.2}"	94.83	
+u50n	name	US	models	legal form		gating	112	93.75	[89.29, 97.32]	cleanco	98.21	-4.46	[-8.93, 0.0]	within (edge)	reference	pass		"{""cleanco"": 98.21}"	93.75	
+u50n	name	US	tier1	person tokens		gating	159	99.48	[98.39, 100.0]	nameparser	99.74	-0.26	[-1.56, 0.55]	within	reference	pass		"{""nameparser"": 99.74, ""probablepeople"": 93.98}"	97.91	
+u50n	name	US	tier1	company tokens		gating	112	86.81	[81.36, 91.46]	probablepeople	73.88	12.93	[6.02, 20.16]	above	floor	set	86.81	"{""probablepeople"": 73.88}"	90.24	
+u50n	name	US	tier1	class		gating	271	93.36	[90.41, 96.31]	probablepeople	95.2	-1.85	[-4.8, 1.48]	within	reference	pass		"{""probablepeople"": 95.2}"	94.83	
+u50n	name	US	tier1	legal form		gating	112	93.75	[89.29, 97.32]	cleanco	98.21	-4.46	[-8.93, 0.0]	within (edge)	reference	pass		"{""cleanco"": 98.21}"	93.75	
+u50n	name	CA	models	person tokens		gating	187	95.15	[91.19, 98.31]	nameparser	98.1	-2.95	[-6.78, 0.43]	within	reference	pass		"{""nameparser"": 98.1, ""probablepeople"": 90.93}"	95.15	
+u50n	name	CA	models	company tokens		gating	120	86.99	[80.25, 92.82]	probablepeople	87.24	-0.26	[-7.46, 6.35]	within	reference	pass		"{""probablepeople"": 87.24}"	92.86	
+u50n	name	CA	models	class		gating	307	93.16	[90.55, 95.77]	probablepeople	94.79	-1.63	[-4.89, 1.95]	within	reference	pass		"{""probablepeople"": 94.79}"	96.42	
+u50n	name	CA	models	legal form		gating	120	99.17	[97.5, 100.0]	cleanco	96.67	2.5	[0.0, 5.83]	within (edge)	reference	pass		"{""cleanco"": 96.67}"	99.17	
+u50n	name	CA	tier1	person tokens		gating	187	95.15	[91.19, 98.31]	nameparser	98.1	-2.95	[-6.78, 0.43]	within	reference	pass		"{""nameparser"": 98.1, ""probablepeople"": 90.93}"	95.15	
+u50n	name	CA	tier1	company tokens		gating	120	83.67	[76.92, 89.87]	probablepeople	87.24	-3.57	[-11.03, 3.94]	within	reference	pass		"{""probablepeople"": 87.24}"	92.86	
+u50n	name	CA	tier1	class		gating	307	91.21	[87.95, 94.14]	probablepeople	94.79	-3.58	[-7.17, 0.33]	within	reference	pass		"{""probablepeople"": 94.79}"	96.42	
+u50n	name	CA	tier1	legal form		gating	120	99.17	[97.5, 100.0]	cleanco	96.67	2.5	[0.0, 5.83]	within (edge)	reference	pass		"{""cleanco"": 96.67}"	99.17	
+u50r	address	MX	models	address field F1	hinted	gating	144	78.09	[73.66, 82.29]	senzing	66.27	11.82	[7.09, 16.39]	above	reference	pass		"{""libpostal"": 58.85, ""libpostal-country-text"": 59.69, ""senzing"": 66.27, ""senzing-country-text"": 65.14}"	82.02	
+u50r	address	MX	models	address full parse	hinted	gating	144	45.14	[36.81, 53.47]	senzing	4.86	40.28	[31.94, 49.31]	above	reference	pass		"{""libpostal"": 4.17, ""libpostal-country-text"": 2.78, ""senzing"": 4.86, ""senzing-country-text"": 3.47}"	51.39	
+u50r	address	MX	models	address field F1	no hint	gating	144	77.22	[72.96, 81.64]	senzing	66.27	10.95	[6.3, 15.73]	above	reference	pass		"{""libpostal"": 58.85, ""senzing"": 66.27}"	80.77	
+u50r	address	MX	models	address full parse	no hint	gating	144	41.67	[33.33, 50.0]	senzing	4.86	36.81	[27.78, 45.83]	above	reference	pass		"{""libpostal"": 4.17, ""senzing"": 4.86}"	47.22	
+u50r	address	RO	models	address field F1	hinted	gating	141	73.28	[69.41, 76.79]	libpostal-country-text	68.19	5.09	[0.51, 9.69]	above	reference	pass		"{""libpostal"": 67.49, ""libpostal-country-text"": 68.19, ""senzing"": 64.65, ""senzing-country-text"": 64.64}"	73.84	
+u50r	address	RO	models	address full parse	hinted	gating	141	29.08	[21.99, 36.17]	libpostal	26.95	2.13	[-5.67, 10.64]	within	reference	pass		"{""libpostal"": 26.95, ""libpostal-country-text"": 24.82, ""senzing"": 23.4, ""senzing-country-text"": 19.15}"	29.08	
+u50r	address	RO	models	address field F1	no hint	gating	141	72.95	[69.06, 76.59]	libpostal	67.49	5.46	[0.63, 10.2]	above	reference	pass		"{""libpostal"": 67.49, ""senzing"": 64.65}"	73.85	
+u50r	address	RO	models	address full parse	no hint	gating	141	29.08	[21.99, 36.17]	libpostal	26.95	2.13	[-5.67, 10.64]	within	reference	pass		"{""libpostal"": 26.95, ""senzing"": 23.4}"	29.08	
+u50r	name	MX	models	person tokens		gating	12	76.19	[62.16, 88.64]	nameparser	64.29	11.9	[-10.53, 31.91]	within	info	info		"{""nameparser"": 64.29, ""probablepeople"": 54.76}"	64.29	
+u50r	name	MX	models	class		gating	12	50.0	[16.67, 75.0]	probablepeople	33.33	16.67	[-25.0, 50.0]	within	info	info		"{""probablepeople"": 33.33}"	100.0	
+u50r	name	RO	models	person tokens		gating	9	75.0	[55.56, 93.1]	nameparser	85.71	-10.71	[-33.33, 13.33]	within	info	info		"{""nameparser"": 85.71, ""probablepeople"": 46.43}"	71.43	
+u50r	name	RO	models	class		gating	9	55.56	[22.22, 88.89]	probablepeople	55.56	0.0	[-33.33, 33.33]	within	info	info		"{""probablepeople"": 55.56}"	88.89	
+u31	address	FR	models	address field F1	hinted	gating	101	86.23	[81.53, 89.94]	senzing	80.91	5.32	[0.71, 9.74]	above	reference	pass		"{""libpostal"": 79.5, ""libpostal-country-text"": 80.18, ""senzing"": 80.91, ""senzing-country-text"": 80.68}"	85.91	
+u31	address	FR	models	address full parse	hinted	gating	101	62.38	[52.48, 71.29]	senzing	53.47	8.91	[0.0, 17.82]	within (edge)	reference	pass		"{""libpostal"": 52.48, ""libpostal-country-text"": 52.48, ""senzing"": 53.47, ""senzing-country-text"": 53.47}"	61.39	
+u31	address	FR	models	address field F1	no hint	gating	101	85.62	[80.53, 89.7]	senzing	80.91	4.71	[-0.08, 9.26]	within	reference	pass		"{""libpostal"": 79.5, ""senzing"": 80.91}"	85.59	
+u31	address	FR	models	address full parse	no hint	gating	101	62.38	[52.48, 71.29]	senzing	53.47	8.91	[0.0, 17.82]	within (edge)	reference	pass		"{""libpostal"": 52.48, ""senzing"": 53.47}"	61.39	
+u31	address	NL	models	address field F1	hinted	gating	117	97.58	[95.97, 98.94]	libpostal-country-text	58.16	39.42	[34.94, 43.6]	above	reference	pass		"{""libpostal"": 56.08, ""libpostal-country-text"": 58.16, ""senzing"": 44.95, ""senzing-country-text"": 48.03}"	97.68	
+u31	address	NL	models	address full parse	hinted	gating	117	89.74	[83.76, 94.87]	libpostal-country-text	17.95	71.79	[62.39, 79.49]	above	reference	pass		"{""libpostal"": 17.09, ""libpostal-country-text"": 17.95, ""senzing"": 8.55, ""senzing-country-text"": 8.55}"	90.6	
+u31	address	NL	models	address field F1	no hint	gating	117	97.58	[95.97, 98.94]	libpostal	56.08	41.5	[37.15, 45.96]	above	reference	pass		"{""libpostal"": 56.08, ""senzing"": 44.95}"	97.68	
+u31	address	NL	models	address full parse	no hint	gating	117	89.74	[83.76, 94.87]	libpostal	17.09	72.65	[64.1, 80.34]	above	reference	pass		"{""libpostal"": 17.09, ""senzing"": 8.55}"	90.6	
+u31	address	AT	models	address field F1	hinted	gating-hinted	90	92.23	[88.16, 96.12]	senzing	90.86	1.37	[-2.5, 5.18]	within	reference	pass		"{""libpostal"": 89.95, ""libpostal-country-text"": 90.49, ""senzing"": 90.86, ""senzing-country-text"": 90.12}"	92.96	
+u31	address	AT	models	address full parse	hinted	gating-hinted	90	83.33	[75.56, 91.11]	libpostal-country-text	76.67	6.67	[0.0, 14.44]	within (edge)	reference	pass		"{""libpostal"": 74.44, ""libpostal-country-text"": 76.67, ""senzing"": 74.44, ""senzing-country-text"": 72.22}"	82.22	
+u31	address	LU	models	address field F1	hinted	gating	92	91.24	[86.93, 95.1]	libpostal	85.19	6.05	[1.68, 10.36]	above	reference	pass		"{""libpostal"": 85.19, ""libpostal-country-text"": 85.08, ""senzing"": 84.6, ""senzing-country-text"": 84.11}"	91.38	
+u31	address	LU	models	address full parse	hinted	gating	92	81.52	[72.83, 89.13]	libpostal	53.26	28.26	[18.48, 38.04]	above	reference	pass		"{""libpostal"": 53.26, ""libpostal-country-text"": 53.26, ""senzing"": 48.91, ""senzing-country-text"": 47.83}"	81.52	
+u31	address	LU	models	address field F1	no hint	gating	92	91.95	[87.8, 95.47]	libpostal	85.19	6.75	[2.53, 10.87]	above	reference	pass		"{""libpostal"": 85.19, ""senzing"": 84.6}"	91.95	
+u31	address	LU	models	address full parse	no hint	gating	92	81.52	[72.83, 89.13]	libpostal	53.26	28.26	[18.48, 38.04]	above	reference	pass		"{""libpostal"": 53.26, ""senzing"": 48.91}"	81.52	
+u31	address	LI	models	address field F1	hinted	gating	117	95.06	[92.77, 97.1]	libpostal	92.43	2.63	[-0.25, 5.69]	within	reference	pass		"{""libpostal"": 92.43, ""libpostal-country-text"": 92.23, ""senzing"": 92.29, ""senzing-country-text"": 92.31}"	94.29	
+u31	address	LI	models	address full parse	hinted	gating	117	84.62	[77.78, 90.6]	senzing	78.63	5.98	[-0.85, 12.82]	within	reference	pass		"{""libpostal"": 77.78, ""libpostal-country-text"": 77.78, ""senzing"": 78.63, ""senzing-country-text"": 78.63}"	83.76	
+u31	address	LI	models	address field F1	no hint	gating	117	95.06	[92.77, 97.1]	libpostal	92.43	2.63	[-0.25, 5.69]	within	reference	pass		"{""libpostal"": 92.43, ""senzing"": 92.29}"	94.29	
+u31	address	LI	models	address full parse	no hint	gating	117	84.62	[77.78, 90.6]	senzing	78.63	5.98	[-0.85, 12.82]	within	reference	pass		"{""libpostal"": 77.78, ""senzing"": 78.63}"	83.76	
+u31	address	MC	models	address field F1	hinted	gating	38	87.27	[81.35, 93.05]	senzing	78.11	9.17	[1.71, 17.3]	above	reference	pass		"{""libpostal"": 60.34, ""libpostal-country-text"": 60.34, ""senzing"": 78.11, ""senzing-country-text"": 78.11}"	87.95	
+u31	address	MC	models	address full parse	hinted	gating	38	60.53	[44.74, 76.32]	senzing	50.0	10.53	[0.0, 21.05]	within (edge)	reference	pass		"{""libpostal"": 0.0, ""libpostal-country-text"": 0.0, ""senzing"": 50.0, ""senzing-country-text"": 50.0}"	57.89	
+u31	address	MC	models	address field F1	no hint	gating	38	87.27	[81.35, 93.05]	senzing	78.11	9.17	[1.71, 17.3]	above	reference	pass		"{""libpostal"": 60.34, ""senzing"": 78.11}"	87.95	
+u31	address	MC	models	address full parse	no hint	gating	38	60.53	[44.74, 76.32]	senzing	50.0	10.53	[0.0, 21.05]	within (edge)	reference	pass		"{""libpostal"": 0.0, ""senzing"": 50.0}"	57.89	
+u31	name	FR	models	person tokens		gating	31	95.59	[88.73, 100.0]	nameparser	97.06	-1.47	[-4.62, 0.0]	within (edge)	reference	pass		"{""nameparser"": 97.06, ""probablepeople"": 76.47}"	95.59	
+u31	name	FR	models	company tokens		gating	27	62.71	[42.59, 79.03]	probablepeople	49.15	13.56	[-14.75, 38.1]	within	floor	FAIL	66.10	"{""probablepeople"": 49.15}"	72.88	
+u31	name	FR	models	class		gating	58	79.31	[68.97, 89.66]	probablepeople	65.52	13.79	[0.0, 27.59]	within (edge)	floor	FAIL	81.03	"{""probablepeople"": 65.52}"	82.76	
+u31	name	FR	models	legal form		gating	27	92.59	[81.48, 100.0]	cleanco	88.89	3.7	[0.0, 11.11]	within (edge)	reference	pass		"{""cleanco"": 88.89}"	92.59	
+u31	name	DE	models	person tokens		gating	35	95.24	[87.64, 100.0]	nameparser	95.24	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 95.24, ""probablepeople"": 89.29}"	95.24	
+u31	name	DE	models	company tokens		gating	31	61.43	[44.62, 75.36]	probablepeople	64.29	-2.86	[-21.25, 14.49]	within	reference	pass		"{""probablepeople"": 64.29}"	61.43	
+u31	name	DE	models	class		gating	66	78.79	[68.18, 87.88]	probablepeople	80.3	-1.52	[-10.61, 7.58]	within	reference	pass		"{""probablepeople"": 80.3}"	78.79	
+u31	name	DE	models	legal form		gating	31	96.77	[90.32, 100.0]	cleanco	93.55	3.23	[-6.45, 12.9]	within	reference	pass		"{""cleanco"": 93.55}"	96.77	
+u31	name	NL	models	person tokens		gating	40	97.87	[93.33, 100.0]	nameparser	97.87	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 97.87, ""probablepeople"": 78.72}"	97.87	
+u31	name	NL	models	company tokens		gating	42	39.77	[22.67, 55.21]	probablepeople	45.45	-5.68	[-25.29, 10.84]	within	reference	pass		"{""probablepeople"": 45.45}"	39.77	
+u31	name	NL	models	class		gating	82	64.63	[53.66, 74.39]	probablepeople	67.07	-2.44	[-13.41, 7.32]	within	reference	pass		"{""probablepeople"": 67.07}"	64.63	
+u31	name	NL	models	legal form		gating	42	95.24	[88.1, 100.0]	cleanco	95.24	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 95.24}"	95.24	
+u31	name	BE	models	person tokens		gating	35	89.02	[79.27, 97.26]	nameparser	89.02	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 89.02, ""probablepeople"": 74.39}"	89.02	
+u31	name	BE	models	company tokens		gating	29	51.32	[31.65, 70.79]	probablepeople	61.84	-10.53	[-33.85, 11.39]	within	reference	pass		"{""probablepeople"": 61.84}"	51.32	
+u31	name	BE	models	class		gating	64	73.44	[62.5, 84.38]	probablepeople	75.0	-1.56	[-15.62, 12.5]	within	reference	pass		"{""probablepeople"": 75.0}"	73.44	
+u31	name	BE	models	legal form		gating	29	100.0	[100.0, 100.0]	cleanco	79.31	20.69	[6.9, 37.93]	above	floor	set	100.00	"{""cleanco"": 79.31}"	100.0	
+u31	name	AT	models	person tokens		gating	37	95.1	[87.0, 100.0]	nameparser	95.1	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 95.1, ""probablepeople"": 73.53}"	95.1	
+u31	name	AT	models	company tokens		gating	31	54.93	[38.33, 70.67]	probablepeople	63.38	-8.45	[-26.67, 10.26]	within	reference	pass		"{""probablepeople"": 63.38}"	54.93	
+u31	name	AT	models	class		gating	68	79.41	[69.12, 88.24]	probablepeople	69.12	10.29	[-1.47, 22.06]	within	floor	set	79.41	"{""probablepeople"": 69.12}"	79.41	
+u31	name	AT	models	legal form		gating	31	96.77	[90.32, 100.0]	cleanco	96.77	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 96.77}"	96.77	
+u31	name	CH	models	person tokens		gating	35	95.56	[89.47, 100.0]	nameparser	100.0	-4.44	[-10.53, 0.0]	within (edge)	reference	pass		"{""nameparser"": 100.0, ""probablepeople"": 74.44}"	95.56	
+u31	name	CH	models	company tokens		gating	35	68.18	[50.0, 81.25]	probablepeople	71.59	-3.41	[-18.29, 10.0]	within	reference	pass		"{""probablepeople"": 71.59}"	68.18	
+u31	name	CH	models	class		gating	70	80.0	[70.0, 90.0]	probablepeople	72.86	7.14	[-4.29, 18.57]	within	floor	set	80.00	"{""probablepeople"": 72.86}"	80.0	
+u31	name	CH	models	legal form		gating	35	94.29	[85.71, 100.0]	cleanco	97.14	-2.86	[-8.57, 0.0]	within (edge)	reference	pass		"{""cleanco"": 97.14}"	94.29	
+u31	name	LU	models	person tokens		gating	29	97.1	[90.48, 100.0]	nameparser	91.3	5.8	[0.0, 13.51]	within (edge)	reference	pass		"{""nameparser"": 91.3, ""probablepeople"": 75.36}"	97.1	
+u31	name	LU	models	company tokens		gating	38	54.64	[35.8, 71.19]	probablepeople	59.79	-5.15	[-27.17, 14.85]	within	reference	pass		"{""probablepeople"": 59.79}"	54.64	
+u31	name	LU	models	class		gating	67	65.67	[53.73, 77.61]	probablepeople	73.13	-7.46	[-19.4, 4.48]	within	reference	pass		"{""probablepeople"": 73.13}"	65.67	
+u31	name	LU	models	legal form		gating	38	100.0	[100.0, 100.0]	cleanco	81.58	18.42	[5.26, 31.58]	above	reference	pass		"{""cleanco"": 81.58}"	100.0	
+u31	name	LI	models	person tokens		gating	29	92.68	[84.0, 100.0]	nameparser	93.9	-1.22	[-9.88, 8.43]	within	reference	pass		"{""nameparser"": 93.9, ""probablepeople"": 68.29}"	92.68	
+u31	name	LI	models	company tokens		gating	30	67.61	[49.21, 80.26]	probablepeople	71.83	-4.23	[-18.42, 7.46]	within	floor	FAIL	74.65	"{""probablepeople"": 71.83}"	71.83	
+u31	name	LI	models	class		gating	59	76.27	[64.41, 86.44]	probablepeople	72.88	3.39	[-8.47, 15.25]	within	floor	FAIL	79.66	"{""probablepeople"": 72.88}"	77.97	
+u31	name	LI	models	legal form		gating	30	96.67	[90.0, 100.0]	cleanco	86.67	10.0	[0.0, 23.33]	within (edge)	reference	pass		"{""cleanco"": 86.67}"	96.67	
+u31	name	MC	models	person tokens		gating	4	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	info	info		"{""nameparser"": 100.0, ""probablepeople"": 100.0}"	100.0	
+u31	name	MC	models	company tokens		gating	32	28.81	[12.07, 47.17]	probablepeople	27.12	1.69	[-17.31, 20.59]	within	floor	set	28.81	"{""probablepeople"": 27.12}"	28.81	
+u31	name	MC	models	class		gating	36	30.56	[16.67, 44.44]	probablepeople	36.11	-5.56	[-19.44, 8.33]	within	reference	pass		"{""probablepeople"": 36.11}"	30.56	
+u31	name	MC	models	legal form		gating	32	100.0	[100.0, 100.0]	cleanco	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 100.0}"	100.0	
+u32	address	PT	models	address field F1	hinted	gating	55	79.18	[72.8, 85.38]	senzing	73.75	5.44	[-1.14, 11.51]	within	reference	pass		"{""libpostal"": 71.52, ""libpostal-country-text"": 71.11, ""senzing"": 73.75, ""senzing-country-text"": 73.75}"	80.82	
+u32	address	PT	models	address full parse	hinted	gating	55	49.09	[36.36, 61.82]	senzing	29.09	20.0	[5.45, 32.73]	above	reference	pass		"{""libpostal"": 27.27, ""libpostal-country-text"": 27.27, ""senzing"": 29.09, ""senzing-country-text"": 29.09}"	50.91	
+u32	address	PT	models	address field F1	no hint	gating	55	79.18	[72.8, 85.38]	senzing	73.75	5.44	[-1.14, 11.51]	within	reference	pass		"{""libpostal"": 71.52, ""senzing"": 73.75}"	80.82	
+u32	address	PT	models	address full parse	no hint	gating	55	49.09	[36.36, 61.82]	senzing	29.09	20.0	[5.45, 32.73]	above	reference	pass		"{""libpostal"": 27.27, ""senzing"": 29.09}"	50.91	
+u32	address	IT	models	address field F1	hinted	gating	60	96.03	[92.81, 98.61]	libpostal	89.34	6.69	[3.31, 10.37]	above	reference	pass		"{""libpostal"": 89.34, ""libpostal-country-text"": 89.3, ""senzing"": 88.36, ""senzing-country-text"": 86.85}"	96.54	
+u32	address	IT	models	address full parse	hinted	gating	60	86.67	[78.33, 95.0]	senzing	40.0	46.67	[35.0, 60.0]	above	reference	pass		"{""libpostal"": 31.67, ""libpostal-country-text"": 30.0, ""senzing"": 40.0, ""senzing-country-text"": 35.0}"	86.67	
+u32	address	IT	models	address field F1	no hint	gating	60	92.86	[89.5, 95.88]	libpostal	89.34	3.52	[-1.07, 7.79]	within	reference	pass		"{""libpostal"": 89.34, ""senzing"": 88.36}"	93.02	
+u32	address	IT	models	address full parse	no hint	gating	60	71.67	[60.0, 81.67]	senzing	40.0	31.67	[13.33, 48.33]	above	reference	pass		"{""libpostal"": 31.67, ""senzing"": 40.0}"	71.67	
+u32	address	MT	models	address field F1	hinted	gating	49	75.06	[68.71, 81.39]	senzing-country-text	42.71	32.34	[22.19, 43.38]	above	floor	pass (floor raised)	61.58 -> 75.06	"{""libpostal"": 39.7, ""libpostal-country-text"": 39.9, ""senzing"": 41.01, ""senzing-country-text"": 42.71}"	73.71	
+u32	address	MT	models	address full parse	hinted	gating	49	30.61	[18.37, 44.9]	senzing	12.24	18.37	[6.12, 32.65]	above	reference	pass		"{""libpostal"": 8.16, ""libpostal-country-text"": 8.16, ""senzing"": 12.24, ""senzing-country-text"": 12.24}"	26.53	
+u32	address	MT	models	address field F1	no hint	gating	49	78.52	[72.84, 83.79]	senzing	41.01	37.51	[27.91, 48.59]	above	reference	pass		"{""libpostal"": 39.7, ""senzing"": 41.01}"	77.63	
+u32	address	MT	models	address full parse	no hint	gating	49	32.65	[20.41, 46.94]	senzing	12.24	20.41	[8.16, 34.69]	above	reference	pass		"{""libpostal"": 8.16, ""senzing"": 12.24}"	30.61	
+u32	address	SM	models	address field F1	hinted	gating	61	85.66	[79.93, 90.85]	senzing	75.56	10.11	[2.93, 16.53]	above	reference	pass		"{""libpostal"": 68.33, ""libpostal-country-text"": 65.9, ""senzing"": 75.56, ""senzing-country-text"": 74.68}"	85.87	
+u32	address	SM	models	address full parse	hinted	gating	61	60.66	[49.18, 73.77]	senzing	32.79	27.87	[13.11, 40.98]	above	reference	pass		"{""libpostal"": 27.87, ""libpostal-country-text"": 19.67, ""senzing"": 32.79, ""senzing-country-text"": 22.95}"	59.02	
+u32	address	SM	models	address field F1	no hint	gating	61	86.13	[80.65, 91.12]	senzing	75.56	10.58	[3.77, 16.77]	above	reference	pass		"{""libpostal"": 68.33, ""senzing"": 75.56}"	85.87	
+u32	address	SM	models	address full parse	no hint	gating	61	60.66	[49.18, 73.77]	senzing	32.79	27.87	[13.11, 40.98]	above	reference	pass		"{""libpostal"": 27.87, ""senzing"": 32.79}"	59.02	
+u32	address	VA	models	address field F1	hinted	gating	6	85.11	[68.09, 97.87]	libpostal-country-text	78.43	6.68	[-11.79, 23.95]	within	info	info		"{""libpostal"": 58.82, ""libpostal-country-text"": 78.43, ""senzing"": 53.85, ""senzing-country-text"": 53.85}"	89.36	
+u32	address	VA	models	address full parse	hinted	gating	6	50.0	[16.67, 83.33]	libpostal	0.0	50.0	[16.67, 83.33]	above	info	info		"{""libpostal"": 0.0, ""libpostal-country-text"": 0.0, ""senzing"": 0.0, ""senzing-country-text"": 0.0}"	50.0	
+u32	address	VA	models	address field F1	no hint	gating	6	85.11	[68.09, 97.87]	libpostal	58.82	26.28	[0.25, 47.65]	above	info	info		"{""libpostal"": 58.82, ""senzing"": 53.85}"	89.36	
+u32	address	VA	models	address full parse	no hint	gating	6	50.0	[16.67, 83.33]	libpostal	0.0	50.0	[16.67, 83.33]	above	info	info		"{""libpostal"": 0.0, ""senzing"": 0.0}"	50.0	
+u32	address	AD	models	address field F1	hinted	gating	46	78.89	[71.07, 86.23]	senzing-country-text	82.96	-4.07	[-10.47, 1.65]	within	reference	pass		"{""libpostal"": 80.0, ""libpostal-country-text"": 80.68, ""senzing"": 82.27, ""senzing-country-text"": 82.96}"	83.79	
+u32	address	AD	models	address full parse	hinted	gating	46	54.35	[41.3, 67.39]	senzing	54.35	0.0	[-13.04, 13.04]	within	reference	pass		"{""libpostal"": 47.83, ""libpostal-country-text"": 47.83, ""senzing"": 54.35, ""senzing-country-text"": 54.35}"	58.7	
+u32	address	AD	models	address field F1	no hint	gating	46	79.9	[72.49, 86.82]	senzing	82.27	-2.37	[-7.85, 2.82]	within	reference	pass		"{""libpostal"": 80.0, ""senzing"": 82.27}"	83.76	
+u32	address	AD	models	address full parse	no hint	gating	46	54.35	[41.3, 67.39]	senzing	54.35	0.0	[-13.04, 13.04]	within	reference	pass		"{""libpostal"": 47.83, ""senzing"": 54.35}"	58.7	
+u32	name	GB	models	person tokens		gating	37	91.58	[82.65, 100.0]	nameparser	96.84	-5.26	[-13.27, 0.0]	within (edge)	reference	pass		"{""nameparser"": 96.84, ""probablepeople"": 86.32}"	91.58	
+u32	name	GB	models	company tokens		gating	54	96.81	[93.33, 99.46]	probablepeople	81.38	15.43	[8.42, 23.53]	above	reference	pass		"{""probablepeople"": 81.38}"	96.81	
+u32	name	GB	models	class		gating	91	98.9	[96.7, 100.0]	probablepeople	93.41	5.49	[0.0, 10.99]	within (edge)	reference	pass		"{""probablepeople"": 93.41}"	98.9	
+u32	name	GB	models	legal form		gating	54	100.0	[100.0, 100.0]	cleanco	90.74	9.26	[1.85, 16.67]	above	reference	pass		"{""cleanco"": 90.74}"	100.0	
+u32	name	JE	models	person tokens		gating	44	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 100.0, ""probablepeople"": 94.44}"	100.0	
+u32	name	JE	models	company tokens		gating	31	98.96	[96.88, 100.0]	probablepeople	83.33	15.62	[8.57, 24.72]	above	reference	pass		"{""probablepeople"": 83.33}"	98.96	
+u32	name	JE	models	class		gating	75	100.0	[100.0, 100.0]	probablepeople	94.67	5.33	[1.33, 10.67]	above	reference	pass		"{""probablepeople"": 94.67}"	100.0	
+u32	name	JE	models	legal form		gating	31	100.0	[100.0, 100.0]	cleanco	93.55	6.45	[0.0, 16.13]	within (edge)	reference	pass		"{""cleanco"": 93.55}"	100.0	
+u32	name	GG	models	person tokens		gating	40	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 100.0, ""probablepeople"": 90.48}"	100.0	
+u32	name	GG	models	company tokens		gating	27	100.0	[100.0, 100.0]	probablepeople	91.11	8.89	[3.12, 16.67]	above	reference	pass		"{""probablepeople"": 91.11}"	100.0	
+u32	name	GG	models	class		gating	67	100.0	[100.0, 100.0]	probablepeople	92.54	7.46	[1.49, 13.43]	above	reference	pass		"{""probablepeople"": 92.54}"	100.0	
+u32	name	GG	models	legal form		gating	27	100.0	[100.0, 100.0]	cleanco	81.48	18.52	[3.7, 33.33]	above	reference	pass		"{""cleanco"": 81.48}"	100.0	
+u32	name	IM	models	person tokens		gating	39	100.0	[100.0, 100.0]	nameparser	98.85	1.15	[0.0, 3.49]	within (edge)	reference	pass		"{""nameparser"": 98.85, ""probablepeople"": 80.46}"	100.0	
+u32	name	IM	models	company tokens		gating	35	100.0	[100.0, 100.0]	probablepeople	92.56	7.44	[2.48, 13.45]	above	reference	pass		"{""probablepeople"": 92.56}"	100.0	
+u32	name	IM	models	class		gating	74	100.0	[100.0, 100.0]	probablepeople	91.89	8.11	[2.7, 14.86]	above	reference	pass		"{""probablepeople"": 91.89}"	100.0	
+u32	name	IM	models	legal form		gating	35	100.0	[100.0, 100.0]	cleanco	85.71	14.29	[2.86, 25.71]	above	reference	pass		"{""cleanco"": 85.71}"	100.0	
+u32	name	IE	models	person tokens		gating	37	93.75	[86.54, 100.0]	nameparser	97.92	-4.17	[-10.1, 0.0]	within (edge)	reference	pass		"{""nameparser"": 97.92, ""probablepeople"": 80.21}"	93.75	
+u32	name	IE	models	company tokens		gating	43	100.0	[100.0, 100.0]	probablepeople	90.12	9.88	[5.45, 14.84]	above	reference	pass		"{""probablepeople"": 90.12}"	100.0	
+u32	name	IE	models	class		gating	80	100.0	[100.0, 100.0]	probablepeople	91.25	8.75	[3.75, 15.0]	above	reference	pass		"{""probablepeople"": 91.25}"	100.0	
+u32	name	IE	models	legal form		gating	43	100.0	[100.0, 100.0]	cleanco	93.02	6.98	[0.0, 16.28]	within (edge)	reference	pass		"{""cleanco"": 93.02}"	100.0	
+u32	name	ES	models	person tokens		gating	42	100.0	[100.0, 100.0]	nameparser	89.23	10.77	[6.45, 14.96]	above	reference	pass		"{""nameparser"": 89.23, ""probablepeople"": 66.92}"	100.0	
+u32	name	ES	models	company tokens		gating	42	99.4	[98.15, 100.0]	probablepeople	72.89	26.51	[17.71, 36.31]	above	floor	set	99.40	"{""probablepeople"": 72.89}"	99.4	
+u32	name	ES	models	class		gating	84	100.0	[100.0, 100.0]	probablepeople	82.14	17.86	[10.71, 26.19]	above	reference	pass		"{""probablepeople"": 82.14}"	100.0	
+u32	name	ES	models	legal form		gating	42	100.0	[100.0, 100.0]	cleanco	92.86	7.14	[0.0, 16.67]	within (edge)	reference	pass		"{""cleanco"": 92.86}"	100.0	
+u32	name	PT	models	person tokens		gating	41	98.04	[93.88, 100.0]	nameparser	94.12	3.92	[0.0, 9.8]	within (edge)	reference	pass		"{""nameparser"": 94.12, ""probablepeople"": 71.57}"	98.04	
+u32	name	PT	models	company tokens		gating	40	100.0	[100.0, 100.0]	probablepeople	75.86	24.14	[13.64, 37.02]	above	floor	set	100.00	"{""probablepeople"": 75.86}"	100.0	
+u32	name	PT	models	class		gating	81	100.0	[100.0, 100.0]	probablepeople	81.48	18.52	[9.88, 27.16]	above	reference	pass		"{""probablepeople"": 81.48}"	100.0	
+u32	name	PT	models	legal form		gating	40	100.0	[100.0, 100.0]	cleanco	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 100.0}"	100.0	
+u32	name	IT	models	person tokens		gating	65	97.21	[93.68, 100.0]	nameparser	98.32	-1.12	[-4.6, 2.34]	within	reference	pass		"{""nameparser"": 98.32, ""probablepeople"": 56.42}"	97.21	
+u32	name	IT	models	company tokens		gating	40	99.26	[97.67, 100.0]	probablepeople	57.35	41.91	[30.86, 52.99]	above	floor	set	99.26	"{""probablepeople"": 57.35}"	99.26	
+u32	name	IT	models	class		gating	105	100.0	[100.0, 100.0]	probablepeople	65.71	34.29	[25.71, 42.86]	above	floor	set	100.00	"{""probablepeople"": 65.71}"	100.0	
+u32	name	IT	models	legal form		gating	40	100.0	[100.0, 100.0]	cleanco	95.0	5.0	[0.0, 12.5]	within (edge)	reference	pass		"{""cleanco"": 95.0}"	100.0	
+u32	name	MT	models	person tokens		gating	45	95.65	[89.43, 100.0]	nameparser	97.39	-1.74	[-5.31, 0.0]	within (edge)	reference	pass		"{""nameparser"": 97.39, ""probablepeople"": 78.26}"	95.65	
+u32	name	MT	models	company tokens		gating	30	100.0	[100.0, 100.0]	probablepeople	89.69	10.31	[5.56, 15.46]	above	reference	pass		"{""probablepeople"": 89.69}"	100.0	
+u32	name	MT	models	class		gating	75	100.0	[100.0, 100.0]	probablepeople	89.33	10.67	[4.0, 18.67]	above	reference	pass		"{""probablepeople"": 89.33}"	100.0	
+u32	name	MT	models	legal form		gating	30	100.0	[100.0, 100.0]	cleanco	96.67	3.33	[0.0, 10.0]	within (edge)	reference	pass		"{""cleanco"": 96.67}"	100.0	
+u32	name	SM	models	person tokens		gating	36	100.0	[100.0, 100.0]	nameparser	96.47	3.53	[0.0, 10.47]	within (edge)	reference	pass		"{""nameparser"": 96.47, ""probablepeople"": 87.06}"	100.0	
+u32	name	SM	models	company tokens		gating	38	99.09	[96.64, 100.0]	probablepeople	60.0	39.09	[29.82, 47.66]	above	floor	set	99.09	"{""probablepeople"": 60.0}"	99.09	
+u32	name	SM	models	class		gating	74	100.0	[100.0, 100.0]	probablepeople	89.19	10.81	[5.41, 18.92]	above	reference	pass		"{""probablepeople"": 89.19}"	100.0	
+u32	name	SM	models	legal form		gating	38	100.0	[100.0, 100.0]	cleanco	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 100.0}"	100.0	
+u32	name	VA	models	person tokens		gating	13	90.0	[80.95, 100.0]	nameparser	90.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 90.0, ""probablepeople"": 60.0}"	90.0	
+u32	name	VA	models	company tokens		gating	8	100.0	[100.0, 100.0]	probablepeople	64.86	35.14	[13.89, 58.97]	above	info	info		"{""probablepeople"": 64.86}"	100.0	
+u32	name	VA	models	class		gating	21	100.0	[100.0, 100.0]	probablepeople	80.95	19.05	[4.76, 38.1]	above	reference	pass		"{""probablepeople"": 80.95}"	100.0	
+u32	name	VA	models	legal form		gating	8	100.0	[100.0, 100.0]	cleanco	75.0	25.0	[0.0, 62.5]	within (edge)	info	info		"{""cleanco"": 75.0}"	100.0	
+u32	name	AD	models	person tokens		gating	8	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	info	info		"{""nameparser"": 100.0, ""probablepeople"": 100.0}"	100.0	
+u32	name	AD	models	company tokens		gating	10	97.14	[91.89, 100.0]	probablepeople	62.86	34.29	[19.44, 55.88]	above	floor	set	97.14	"{""probablepeople"": 62.86}"	97.14	
+u32	name	AD	models	class		gating	18	100.0	[100.0, 100.0]	probablepeople	88.89	11.11	[0.0, 27.78]	within (edge)	reference	pass		"{""probablepeople"": 88.89}"	100.0	
+u32	name	AD	models	legal form		gating	10	100.0	[100.0, 100.0]	cleanco	70.0	30.0	[0.0, 60.0]	within (edge)	floor	set	100.00	"{""cleanco"": 70.0}"	100.0	
+u33	address	SE	models	address field F1	hinted	gating	49	97.1	[93.37, 99.75]	libpostal-country-text	96.14	0.97	[-2.21, 5.12]	within	reference	pass		"{""libpostal"": 95.65, ""libpostal-country-text"": 96.14, ""senzing"": 90.15, ""senzing-country-text"": 90.15}"	96.87	
+u33	address	SE	models	address full parse	hinted	gating	49	89.8	[81.63, 97.96]	libpostal-country-text	89.8	0.0	[-6.12, 6.12]	within	reference	pass		"{""libpostal"": 87.76, ""libpostal-country-text"": 89.8, ""senzing"": 75.51, ""senzing-country-text"": 75.51}"	89.8	
+u33	address	SE	models	address field F1	no hint	gating	49	95.59	[91.61, 98.56]	libpostal	95.65	-0.06	[-4.04, 4.5]	within	reference	pass		"{""libpostal"": 95.65, ""senzing"": 90.15}"	95.35	
+u33	address	SE	models	address full parse	no hint	gating	49	81.63	[71.43, 91.84]	libpostal	87.76	-6.12	[-16.33, 4.08]	within	reference	pass		"{""libpostal"": 87.76, ""senzing"": 75.51}"	81.63	
+u33	address	FI	models	address field F1	hinted	gating	103	96.26	[94.18, 98.3]	libpostal-country-text	88.84	7.42	[3.8, 11.35]	above	reference	pass		"{""libpostal"": 87.0, ""libpostal-country-text"": 88.84, ""senzing"": 87.04, ""senzing-country-text"": 86.94}"	96.72	
+u33	address	FI	models	address full parse	hinted	gating	103	85.44	[78.64, 92.23]	libpostal-country-text	68.93	16.5	[8.74, 25.24]	above	reference	pass		"{""libpostal"": 67.96, ""libpostal-country-text"": 68.93, ""senzing"": 68.93, ""senzing-country-text"": 68.93}"	86.41	
+u33	address	FI	models	address field F1	no hint	gating	103	94.59	[92.31, 96.7]	senzing	87.04	7.55	[3.89, 11.76]	above	reference	pass		"{""libpostal"": 87.0, ""senzing"": 87.04}"	95.16	
+u33	address	FI	models	address full parse	no hint	gating	103	71.84	[63.11, 79.61]	senzing	68.93	2.91	[-4.85, 10.68]	within	reference	pass		"{""libpostal"": 67.96, ""senzing"": 68.93}"	72.82	
+u33	address	NO	models	address field F1	hinted	gating	85	93.37	[90.16, 96.47]	libpostal-country-text	94.81	-1.44	[-4.27, 1.69]	within	reference	pass		"{""libpostal"": 93.49, ""libpostal-country-text"": 94.81, ""senzing"": 93.13, ""senzing-country-text"": 92.84}"	92.76	
+u33	address	NO	models	address full parse	hinted	gating	85	82.35	[74.12, 90.59]	libpostal-country-text	81.18	1.18	[-5.88, 9.41]	within	reference	pass		"{""libpostal"": 76.47, ""libpostal-country-text"": 81.18, ""senzing"": 77.65, ""senzing-country-text"": 75.29}"	80.0	
+u33	address	NO	models	address field F1	no hint	gating	85	92.24	[89.09, 95.32]	libpostal	93.49	-1.25	[-4.73, 2.62]	within	reference	pass		"{""libpostal"": 93.49, ""senzing"": 93.13}"	91.62	
+u33	address	NO	models	address full parse	no hint	gating	85	71.76	[62.35, 81.18]	senzing	77.65	-5.88	[-15.29, 3.53]	within	reference	pass		"{""libpostal"": 76.47, ""senzing"": 77.65}"	69.41	
+u33	address	IS	models	address field F1	hinted	gating	40	91.33	[86.14, 96.25]	libpostal-country-text	92.44	-1.11	[-6.83, 5.1]	within	reference	pass		"{""libpostal"": 92.13, ""libpostal-country-text"": 92.44, ""senzing"": 86.73, ""senzing-country-text"": 85.8}"	91.33	
+u33	address	IS	models	address full parse	hinted	gating	40	75.0	[60.0, 87.5]	libpostal	72.5	2.5	[-12.5, 17.5]	within	reference	pass		"{""libpostal"": 72.5, ""libpostal-country-text"": 72.5, ""senzing"": 62.5, ""senzing-country-text"": 62.5}"	75.0	
+u33	address	IS	models	address field F1	no hint	gating	40	91.33	[86.14, 96.25]	libpostal	92.13	-0.8	[-6.82, 5.76]	within	reference	pass		"{""libpostal"": 92.13, ""senzing"": 86.73}"	91.33	
+u33	address	IS	models	address full parse	no hint	gating	40	75.0	[60.0, 87.5]	libpostal	72.5	2.5	[-12.5, 17.5]	within	reference	pass		"{""libpostal"": 72.5, ""senzing"": 62.5}"	75.0	
+u33	address	LV	models	address field F1	hinted	gating	66	93.6	[90.3, 96.52]	senzing	89.7	3.9	[0.28, 7.98]	above	reference	pass		"{""libpostal"": 88.19, ""libpostal-country-text"": 88.19, ""senzing"": 89.7, ""senzing-country-text"": 89.52}"	93.25	
+u33	address	LV	models	address full parse	hinted	gating	66	77.27	[66.67, 86.36]	senzing	66.67	10.61	[1.52, 21.21]	above	reference	pass		"{""libpostal"": 63.64, ""libpostal-country-text"": 63.64, ""senzing"": 66.67, ""senzing-country-text"": 66.67}"	75.76	
+u33	address	LV	models	address field F1	no hint	gating	66	93.6	[90.3, 96.52]	senzing	89.7	3.9	[0.28, 7.98]	above	reference	pass		"{""libpostal"": 88.19, ""senzing"": 89.7}"	93.25	
+u33	address	LV	models	address full parse	no hint	gating	66	77.27	[66.67, 86.36]	senzing	66.67	10.61	[1.52, 21.21]	above	reference	pass		"{""libpostal"": 63.64, ""senzing"": 66.67}"	75.76	
+u33	address	LT	models	address field F1	hinted	gating	19	91.57	[85.53, 97.04]	senzing-country-text	89.82	1.75	[-2.59, 7.14]	within	reference	pass		"{""libpostal"": 86.59, ""libpostal-country-text"": 87.95, ""senzing"": 88.62, ""senzing-country-text"": 89.82}"	91.57	
+u33	address	LT	models	address full parse	hinted	gating	19	68.42	[47.37, 89.47]	libpostal	63.16	5.26	[0.0, 15.79]	within (edge)	reference	pass		"{""libpostal"": 63.16, ""libpostal-country-text"": 63.16, ""senzing"": 63.16, ""senzing-country-text"": 63.16}"	68.42	
+u33	address	LT	models	address field F1	no hint	gating	19	86.79	[77.12, 94.74]	senzing	88.62	-1.83	[-11.47, 7.89]	within	reference	pass		"{""libpostal"": 86.59, ""senzing"": 88.62}"	88.05	
+u33	address	LT	models	address full parse	no hint	gating	19	63.16	[42.11, 84.21]	libpostal	63.16	0.0	[-15.79, 15.79]	within	reference	pass		"{""libpostal"": 63.16, ""senzing"": 63.16}"	63.16	
+u33	name	DK	models	person tokens		gating	31	93.59	[84.62, 100.0]	nameparser	93.59	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 93.59, ""probablepeople"": 69.23}"	93.59	
+u33	name	DK	models	company tokens		gating	24	72.73	[56.92, 89.06]	probablepeople	62.12	10.61	[-9.38, 31.82]	within	floor	set	72.73	"{""probablepeople"": 62.12}"	72.73	
+u33	name	DK	models	class		gating	55	89.09	[80.0, 96.36]	probablepeople	81.82	7.27	[-5.45, 20.0]	within	reference	pass		"{""probablepeople"": 81.82}"	89.09	
+u33	name	DK	models	legal form		gating	24	95.83	[87.5, 100.0]	cleanco	95.83	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 95.83}"	95.83	
+u33	name	SE	models	person tokens		gating	19	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 100.0, ""probablepeople"": 71.43}"	100.0	
+u33	name	SE	models	company tokens		gating	12	87.23	[76.09, 97.5]	probablepeople	72.34	14.89	[2.04, 25.0]	above	floor	set	87.23	"{""probablepeople"": 72.34}"	87.23	
+u33	name	SE	models	class		gating	31	100.0	[100.0, 100.0]	probablepeople	83.87	16.13	[3.23, 29.03]	above	reference	pass		"{""probablepeople"": 83.87}"	100.0	
+u33	name	SE	models	legal form		gating	12	83.33	[58.33, 100.0]	cleanco	83.33	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 83.33}"	83.33	
+u33	name	FI	models	person tokens		gating	36	89.61	[78.48, 100.0]	nameparser	89.61	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 89.61, ""probablepeople"": 72.73}"	89.61	
+u33	name	FI	models	company tokens		gating	18	87.04	[72.34, 98.04]	probablepeople	40.74	46.3	[31.25, 66.67]	above	floor	set	87.04	"{""probablepeople"": 40.74}"	87.04	
+u33	name	FI	models	class		gating	54	96.3	[90.74, 100.0]	probablepeople	66.67	29.63	[16.67, 40.74]	above	floor	set	96.30	"{""probablepeople"": 66.67}"	96.3	
+u33	name	FI	models	legal form		gating	18	88.89	[72.22, 100.0]	cleanco	83.33	5.56	[0.0, 16.67]	within (edge)	reference	pass		"{""cleanco"": 83.33}"	88.89	
+u33	name	NO	models	person tokens		gating	32	95.0	[87.8, 100.0]	nameparser	95.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 95.0, ""probablepeople"": 57.5}"	95.0	
+u33	name	NO	models	company tokens		gating	19	82.69	[64.81, 97.92]	probablepeople	57.69	25.0	[-1.79, 48.98]	within	floor	set	82.69	"{""probablepeople"": 57.69}"	82.69	
+u33	name	NO	models	class		gating	51	94.12	[86.27, 100.0]	probablepeople	68.63	25.49	[11.76, 41.18]	above	floor	set	94.12	"{""probablepeople"": 68.63}"	94.12	
+u33	name	NO	models	legal form		gating	19	100.0	[100.0, 100.0]	cleanco	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 100.0}"	100.0	
+u33	name	IS	models	person tokens		gating	9	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	info	info		"{""nameparser"": 100.0, ""probablepeople"": 42.86}"	100.0	
+u33	name	IS	models	company tokens		gating	11	96.15	[88.46, 100.0]	probablepeople	50.0	46.15	[32.14, 63.64]	above	floor	set	96.15	"{""probablepeople"": 50.0}"	96.15	
+u33	name	IS	models	class		gating	20	100.0	[100.0, 100.0]	probablepeople	70.0	30.0	[10.0, 50.0]	above	floor	set	100.00	"{""probablepeople"": 70.0}"	100.0	
+u33	name	IS	models	legal form		gating	11	100.0	[100.0, 100.0]	cleanco	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 100.0}"	100.0	
+u33	name	EE	models	person tokens		gating	26	96.23	[88.46, 100.0]	nameparser	100.0	-3.77	[-11.54, 0.0]	within (edge)	reference	pass		"{""nameparser"": 100.0, ""probablepeople"": 77.36}"	96.23	
+u33	name	EE	models	company tokens		gating	20	98.15	[94.55, 100.0]	probablepeople	55.56	42.59	[36.21, 50.0]	above	floor	set	98.15	"{""probablepeople"": 55.56}"	98.15	
+u33	name	EE	models	class		gating	46	97.83	[93.48, 100.0]	probablepeople	84.78	13.04	[2.17, 26.09]	above	reference	pass		"{""probablepeople"": 84.78}"	97.83	
+u33	name	EE	models	legal form		gating	20	100.0	[100.0, 100.0]	cleanco	95.0	5.0	[0.0, 15.0]	within (edge)	reference	pass		"{""cleanco"": 95.0}"	100.0	
+u33	name	LV	models	person tokens		gating	26	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 100.0, ""probablepeople"": 75.47}"	100.0	
+u33	name	LV	models	company tokens		gating	10	100.0	[100.0, 100.0]	probablepeople	26.92	73.08	[57.14, 88.46]	above	floor	set	100.00	"{""probablepeople"": 26.92}"	100.0	
+u33	name	LV	models	class		gating	36	100.0	[100.0, 100.0]	probablepeople	69.44	30.56	[16.67, 47.22]	above	floor	set	100.00	"{""probablepeople"": 69.44}"	100.0	
+u33	name	LV	models	legal form		gating	10	100.0	[100.0, 100.0]	cleanco	90.0	10.0	[0.0, 30.0]	within (edge)	reference	pass		"{""cleanco"": 90.0}"	100.0	
+u33	name	LT	models	person tokens		gating	22	91.3	[79.59, 100.0]	nameparser	95.65	-4.35	[-12.77, 0.0]	within (edge)	reference	pass		"{""nameparser"": 95.65, ""probablepeople"": 82.61}"	91.3	
+u33	name	LT	models	company tokens		gating	13	90.91	[77.14, 100.0]	probablepeople	42.42	48.48	[30.56, 69.7]	above	floor	set	90.91	"{""probablepeople"": 42.42}"	90.91	
+u33	name	LT	models	class		gating	35	100.0	[100.0, 100.0]	probablepeople	80.0	20.0	[8.57, 34.29]	above	reference	pass		"{""probablepeople"": 80.0}"	100.0	
+u33	name	LT	models	legal form		gating	13	84.62	[61.54, 100.0]	cleanco	38.46	46.15	[7.69, 76.92]	above	floor	set	84.62	"{""cleanco"": 38.46}"	84.62	
+u34	address	PL	models	address field F1	hinted	gating	128	97.92	[96.55, 99.06]	senzing	95.51	2.41	[0.49, 4.42]	above	reference	pass		"{""libpostal"": 95.4, ""libpostal-country-text"": 95.41, ""senzing"": 95.51, ""senzing-country-text"": 95.34}"	98.11	
+u34	address	PL	models	address full parse	hinted	gating	128	89.84	[84.38, 94.53]	libpostal	84.38	5.47	[0.0, 10.94]	within (edge)	reference	pass		"{""libpostal"": 84.38, ""libpostal-country-text"": 83.59, ""senzing"": 84.38, ""senzing-country-text"": 83.59}"	90.62	
+u34	address	PL	models	address field F1	no hint	gating	128	97.92	[96.55, 99.06]	senzing	95.51	2.41	[0.49, 4.42]	above	reference	pass		"{""libpostal"": 95.4, ""senzing"": 95.51}"	98.11	
+u34	address	PL	models	address full parse	no hint	gating	128	89.84	[84.38, 94.53]	libpostal	84.38	5.47	[0.0, 10.94]	within (edge)	reference	pass		"{""libpostal"": 84.38, ""senzing"": 84.38}"	90.62	
+u34	address	SI	models	address field F1	hinted	gating	114	96.62	[94.38, 98.4]	senzing-country-text	95.73	0.89	[-0.68, 2.64]	within	reference	pass		"{""libpostal"": 94.32, ""libpostal-country-text"": 95.63, ""senzing"": 94.83, ""senzing-country-text"": 95.73}"	96.32	
+u34	address	SI	models	address full parse	hinted	gating	114	88.6	[82.46, 93.86]	libpostal-country-text	87.72	0.88	[-4.39, 5.26]	within	reference	pass		"{""libpostal"": 83.33, ""libpostal-country-text"": 87.72, ""senzing"": 86.84, ""senzing-country-text"": 86.84}"	89.47	
+u34	address	SI	models	address field F1	no hint	gating	114	97.02	[95.19, 98.52]	senzing	94.83	2.19	[0.32, 4.49]	above	reference	pass		"{""libpostal"": 94.32, ""senzing"": 94.83}"	96.72	
+u34	address	SI	models	address full parse	no hint	gating	114	88.6	[82.46, 93.86]	senzing	86.84	1.75	[-3.51, 7.02]	within	reference	pass		"{""libpostal"": 83.33, ""senzing"": 86.84}"	89.47	
+u34	address	HU	models	address field F1	hinted	gating	103	92.38	[88.73, 95.86]	libpostal	91.4	0.98	[-2.22, 4.26]	within	reference	pass		"{""libpostal"": 91.4, ""libpostal-country-text"": 90.55, ""senzing"": 91.38, ""senzing-country-text"": 91.23}"	91.55	
+u34	address	HU	models	address full parse	hinted	gating	103	79.61	[71.84, 87.38]	senzing-country-text	73.79	5.83	[-0.97, 13.59]	within	reference	pass		"{""libpostal"": 72.82, ""libpostal-country-text"": 71.84, ""senzing"": 72.82, ""senzing-country-text"": 73.79}"	78.64	
+u34	address	HU	models	address field F1	no hint	gating	103	91.56	[87.74, 95.29]	libpostal	91.4	0.16	[-3.35, 3.76]	within	reference	pass		"{""libpostal"": 91.4, ""senzing"": 91.38}"	90.97	
+u34	address	HU	models	address full parse	no hint	gating	103	79.61	[71.84, 87.38]	libpostal	72.82	6.8	[-0.97, 14.56]	within	reference	pass		"{""libpostal"": 72.82, ""senzing"": 72.82}"	78.64	
+u34	address	AU	models	address field F1	hinted	gating	123	95.96	[94.03, 97.74]	libpostal	94.87	1.09	[-1.4, 3.31]	within	reference	pass		"{""libpostal"": 94.87, ""libpostal-country-text"": 94.87, ""senzing"": 94.24, ""senzing-country-text"": 94.24}"	95.96	
+u34	address	AU	models	address full parse	hinted	gating	123	86.18	[79.67, 91.87]	libpostal	80.49	5.69	[-1.63, 12.2]	within	reference	pass		"{""libpostal"": 80.49, ""libpostal-country-text"": 80.49, ""senzing"": 78.05, ""senzing-country-text"": 78.05}"	86.99	
+u34	address	AU	models	address field F1	no hint	gating	123	94.49	[91.8, 96.87]	libpostal	94.87	-0.38	[-3.68, 2.4]	within	reference	pass		"{""libpostal"": 94.87, ""senzing"": 94.24}"	94.49	
+u34	address	AU	models	address full parse	no hint	gating	123	84.55	[78.05, 90.24]	libpostal	80.49	4.07	[-4.07, 11.38]	within	reference	pass		"{""libpostal"": 80.49, ""senzing"": 78.05}"	85.37	
+u34	name	PL	models	person tokens		gating	26	100.0	[100.0, 100.0]	nameparser	89.39	10.61	[2.82, 20.29]	above	reference	pass		"{""nameparser"": 89.39, ""probablepeople"": 71.21}"	100.0	
+u34	name	PL	models	company tokens		gating	36	59.84	[42.61, 74.44]	probablepeople	42.62	17.21	[-3.57, 34.96]	within	floor	pass	59.84	"{""probablepeople"": 42.62}"	59.84	
+u34	name	PL	models	class		gating	62	70.97	[59.68, 82.26]	probablepeople	74.19	-3.23	[-14.52, 8.06]	within	floor	pass	70.97	"{""probablepeople"": 74.19}"	70.97	
+u34	name	PL	models	legal form		gating	36	86.11	[72.22, 97.22]	cleanco	77.78	8.33	[0.0, 19.44]	within (edge)	floor	pass	86.11	"{""cleanco"": 77.78}"	86.11	
+u34	name	CZ	models	person tokens		gating	54	100.0	[100.0, 100.0]	nameparser	96.95	3.05	[0.0, 7.83]	within (edge)	reference	pass		"{""nameparser"": 96.95, ""probablepeople"": 38.41}"	100.0	
+u34	name	CZ	models	company tokens		gating	33	90.74	[81.82, 98.15]	probablepeople	47.22	43.52	[31.48, 56.57]	above	floor	pass	90.74	"{""probablepeople"": 47.22}"	90.74	
+u34	name	CZ	models	class		gating	87	97.7	[94.25, 100.0]	probablepeople	55.17	42.53	[32.18, 54.02]	above	floor	pass	97.70	"{""probablepeople"": 55.17}"	97.7	
+u34	name	CZ	models	legal form		gating	33	100.0	[100.0, 100.0]	cleanco	84.85	15.15	[6.06, 27.27]	above	floor	pass	100.00	"{""cleanco"": 84.85}"	100.0	
+u34	name	SK	models	person tokens		gating	37	96.33	[90.74, 100.0]	nameparser	98.17	-1.83	[-5.56, 0.0]	within (edge)	reference	pass		"{""nameparser"": 98.17, ""probablepeople"": 51.38}"	96.33	
+u34	name	SK	models	company tokens		gating	25	98.59	[95.83, 100.0]	probablepeople	46.48	52.11	[38.24, 67.19]	above	floor	pass	98.59	"{""probablepeople"": 46.48}"	98.59	
+u34	name	SK	models	class		gating	62	100.0	[100.0, 100.0]	probablepeople	61.29	38.71	[27.42, 50.0]	above	floor	pass	100.00	"{""probablepeople"": 61.29}"	100.0	
+u34	name	SK	models	legal form		gating	25	100.0	[100.0, 100.0]	cleanco	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 100.0}"	100.0	
+u34	name	SI	models	person tokens		gating	18	93.18	[84.0, 100.0]	nameparser	97.73	-4.55	[-13.33, 0.0]	within (edge)	reference	pass		"{""nameparser"": 97.73, ""probablepeople"": 84.09}"	93.18	
+u34	name	SI	models	company tokens		gating	30	85.71	[71.59, 96.74]	probablepeople	33.33	52.38	[30.0, 73.97]	above	floor	pass	85.71	"{""probablepeople"": 33.33}"	85.71	
+u34	name	SI	models	class		gating	48	91.67	[83.33, 97.92]	probablepeople	47.92	43.75	[29.17, 58.33]	above	floor	pass	91.67	"{""probablepeople"": 47.92}"	91.67	
+u34	name	SI	models	legal form		gating	30	96.67	[90.0, 100.0]	cleanco	86.67	10.0	[0.0, 20.0]	within (edge)	floor	pass	96.67	"{""cleanco"": 86.67}"	96.67	
+u34	name	HR	models	person tokens		gating	17	97.73	[93.62, 100.0]	nameparser	97.73	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 97.73, ""probablepeople"": 72.73}"	97.73	
+u34	name	HR	models	company tokens		gating	31	80.0	[63.86, 93.42]	probablepeople	35.0	45.0	[18.07, 71.05]	above	floor	pass	80.00	"{""probablepeople"": 35.0}"	80.0	
+u34	name	HR	models	class		gating	48	87.5	[77.08, 95.83]	probablepeople	52.08	35.42	[16.67, 54.17]	above	floor	pass	87.50	"{""probablepeople"": 52.08}"	87.5	
+u34	name	HR	models	legal form		gating	31	96.77	[90.32, 100.0]	cleanco	96.77	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 96.77}"	96.77	
+u34	name	HU	models	person tokens		gating	20	96.08	[87.76, 100.0]	probablepeople	17.65	78.43	[68.42, 89.13]	above	floor	pass	96.08	"{""nameparser"": 15.69, ""probablepeople"": 17.65}"	96.08	
+u34	name	HU	models	company tokens		gating	24	94.81	[90.0, 98.72]	probablepeople	70.13	24.68	[15.85, 34.21]	above	floor	pass	94.81	"{""probablepeople"": 70.13}"	94.81	
+u34	name	HU	models	class		gating	44	100.0	[100.0, 100.0]	probablepeople	81.82	18.18	[6.82, 29.55]	above	reference	pass		"{""probablepeople"": 81.82}"	100.0	
+u34	name	HU	models	legal form		gating	24	83.33	[66.67, 95.83]	cleanco	83.33	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 83.33}"	83.33	
+u34	name	RO	models	person tokens		gating	20	80.43	[60.0, 95.74]	nameparser	80.43	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 80.43, ""probablepeople"": 65.22}"	80.43	
+u34	name	RO	models	company tokens		gating	27	87.5	[82.76, 92.47]	probablepeople	55.21	32.29	[21.78, 44.44]	above	floor	pass	87.50	"{""probablepeople"": 55.21}"	87.5	
+u34	name	RO	models	class		gating	47	97.87	[93.62, 100.0]	probablepeople	76.6	21.28	[10.64, 34.04]	above	floor	pass	97.87	"{""probablepeople"": 76.6}"	97.87	
+u34	name	RO	models	legal form		gating	27	85.19	[70.37, 96.3]	cleanco	85.19	0.0	[0.0, 0.0]	tie	reference	pass		"{""cleanco"": 85.19}"	85.19	
+u34	name	MX	models	person tokens		gating	23	93.55	[84.38, 100.0]	nameparser	88.71	4.84	[-3.33, 12.5]	within	reference	pass		"{""nameparser"": 88.71, ""probablepeople"": 77.42}"	93.55	
+u34	name	MX	models	company tokens		gating	28	91.26	[82.22, 97.41]	probablepeople	60.19	31.07	[16.1, 45.26]	above	floor	pass	91.26	"{""probablepeople"": 60.19}"	91.26	
+u34	name	MX	models	class		gating	51	86.27	[76.47, 94.12]	probablepeople	78.43	7.84	[-3.92, 19.61]	within	floor	pass	86.27	"{""probablepeople"": 78.43}"	86.27	
+u34	name	MX	models	legal form		gating	28	100.0	[100.0, 100.0]	cleanco	85.71	14.29	[3.57, 28.57]	above	floor	pass	100.00	"{""cleanco"": 85.71}"	100.0	
+u34	name	AU	models	person tokens		gating	19	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 100.0, ""probablepeople"": 96.15}"	100.0	
+u34	name	AU	models	company tokens		gating	32	83.33	[69.89, 93.52]	probablepeople	73.53	9.8	[-7.92, 26.32]	within	floor	pass (floor raised)	78.43 -> 83.33	"{""probablepeople"": 73.53}"	89.22	
+u34	name	AU	models	class		gating	51	86.27	[76.47, 94.12]	probablepeople	86.27	0.0	[-13.73, 11.76]	within	floor	pass (floor raised)	82.35 -> 86.27	"{""probablepeople"": 86.27}"	92.16	
+u34	name	AU	models	legal form		gating	32	100.0	[100.0, 100.0]	cleanco	81.25	18.75	[6.25, 34.38]	above	floor	pass	100.00	"{""cleanco"": 81.25}"	100.0	
+u53	address	ES	models	address field F1	hinted	gating	132	88.1	[84.88, 91.07]	libpostal	82.76	5.33	[1.71, 9.07]	above	reference	pass		"{""libpostal"": 82.76, ""libpostal-country-text"": 82.63, ""senzing"": 82.49, ""senzing-country-text"": 81.99}"	88.76	
+u53	address	ES	models	address full parse	hinted	gating	132	63.64	[55.3, 71.97]	libpostal	43.18	20.45	[12.12, 29.55]	above	reference	pass		"{""libpostal"": 43.18, ""libpostal-country-text"": 42.42, ""senzing"": 40.15, ""senzing-country-text"": 39.39}"	63.64	
+u53	address	ES	models	address field F1	no hint	gating	132	82.19	[78.84, 85.74]	libpostal	82.76	-0.57	[-3.88, 2.96]	within	reference	pass		"{""libpostal"": 82.76, ""senzing"": 82.49}"	82.84	
+u53	address	ES	models	address full parse	no hint	gating	132	48.48	[40.91, 57.58]	libpostal	43.18	5.3	[-3.03, 15.15]	within	reference	pass		"{""libpostal"": 43.18, ""senzing"": 40.15}"	49.24	
+u53	address	CZ	models	address field F1	hinted	gating	131	96.73	[95.05, 98.19]	libpostal	93.24	3.5	[1.63, 5.68]	above	reference	pass		"{""libpostal"": 93.24, ""libpostal-country-text"": 92.25, ""senzing"": 88.35, ""senzing-country-text"": 88.54}"	96.72	
+u53	address	CZ	models	address full parse	hinted	gating	131	87.02	[80.92, 92.37]	libpostal	77.86	9.16	[3.82, 15.27]	above	reference	pass		"{""libpostal"": 77.86, ""libpostal-country-text"": 74.81, ""senzing"": 65.65, ""senzing-country-text"": 67.18}"	87.02	
+u53	address	CZ	models	address field F1	no hint	gating	131	96.36	[94.65, 97.88]	libpostal	93.24	3.12	[1.26, 5.36]	above	reference	pass		"{""libpostal"": 93.24, ""senzing"": 88.35}"	96.34	
+u53	address	CZ	models	address full parse	no hint	gating	131	84.73	[78.63, 90.84]	libpostal	77.86	6.87	[0.76, 12.98]	above	reference	pass		"{""libpostal"": 77.86, ""senzing"": 65.65}"	84.73	
+u53	address	SK	models	address field F1	hinted	gating	134	95.58	[93.67, 97.37]	libpostal-country-text	94.15	1.43	[0.07, 2.95]	above	reference	pass		"{""libpostal"": 93.55, ""libpostal-country-text"": 94.15, ""senzing"": 90.25, ""senzing-country-text"": 90.09}"	96.25	
+u53	address	SK	models	address full parse	hinted	gating	134	83.58	[76.87, 89.55]	libpostal-country-text	82.09	1.49	[-2.99, 5.97]	within	reference	pass		"{""libpostal"": 79.85, ""libpostal-country-text"": 82.09, ""senzing"": 70.9, ""senzing-country-text"": 70.15}"	84.33	
+u53	address	SK	models	address field F1	no hint	gating	134	95.38	[93.45, 97.26]	libpostal	93.55	1.84	[-0.23, 4.25]	within	reference	pass		"{""libpostal"": 93.55, ""senzing"": 90.25}"	96.06	
+u53	address	SK	models	address full parse	no hint	gating	134	82.09	[75.37, 88.06]	libpostal	79.85	2.24	[-2.99, 7.46]	within	reference	pass		"{""libpostal"": 79.85, ""senzing"": 70.9}"	82.84	
+u53	address	HR	models	address field F1	hinted	gating	133	95.42	[93.31, 97.27]	senzing	93.81	1.61	[-0.61, 3.63]	within	reference	pass		"{""libpostal"": 93.71, ""libpostal-country-text"": 93.37, ""senzing"": 93.81, ""senzing-country-text"": 93.48}"	95.76	
+u53	address	HR	models	address full parse	hinted	gating	133	83.46	[76.69, 90.23]	libpostal	79.7	3.76	[-1.5, 9.02]	within	reference	pass		"{""libpostal"": 79.7, ""libpostal-country-text"": 78.2, ""senzing"": 78.95, ""senzing-country-text"": 78.2}"	84.96	
+u53	address	HR	models	address field F1	no hint	gating	133	95.31	[93.17, 97.08]	senzing	93.81	1.5	[-0.56, 3.49]	within	reference	pass		"{""libpostal"": 93.71, ""senzing"": 93.81}"	95.65	
+u53	address	HR	models	address full parse	no hint	gating	133	81.2	[74.44, 87.97]	libpostal	79.7	1.5	[-4.51, 7.52]	within	reference	pass		"{""libpostal"": 79.7, ""senzing"": 78.95}"	82.71	
+u53	address	BE	models	address field F1	hinted	gating	112	93.53	[90.39, 96.18]	senzing	92.88	0.65	[-2.25, 3.61]	within	reference	pass		"{""libpostal"": 92.6, ""libpostal-country-text"": 92.52, ""senzing"": 92.88, ""senzing-country-text"": 92.59}"	93.93	
+u53	address	BE	models	address full parse	hinted	gating	112	82.14	[74.11, 88.39]	libpostal-country-text	80.36	1.79	[-2.68, 6.25]	within	reference	pass		"{""libpostal"": 79.46, ""libpostal-country-text"": 80.36, ""senzing"": 80.36, ""senzing-country-text"": 79.46}"	81.25	
+u53	address	BE	models	address field F1	no hint	gating	112	92.18	[89.07, 94.98]	senzing	92.88	-0.7	[-3.54, 2.32]	within	reference	pass		"{""libpostal"": 92.6, ""senzing"": 92.88}"	92.6	
+u53	address	BE	models	address full parse	no hint	gating	112	78.57	[70.54, 85.71]	senzing	80.36	-1.79	[-8.04, 4.46]	within	reference	pass		"{""libpostal"": 79.46, ""senzing"": 80.36}"	77.68	
+u53	address	CH	models	address field F1	hinted	gating	122	94.48	[92.0, 96.74]	libpostal-country-text	91.84	2.64	[0.1, 5.13]	above	reference	pass		"{""libpostal"": 90.13, ""libpostal-country-text"": 91.84, ""senzing"": 90.98, ""senzing-country-text"": 91.19}"	95.17	
+u53	address	CH	models	address full parse	hinted	gating	122	83.61	[77.05, 90.16]	libpostal-country-text	75.41	8.2	[1.64, 14.75]	above	reference	pass		"{""libpostal"": 74.59, ""libpostal-country-text"": 75.41, ""senzing"": 74.59, ""senzing-country-text"": 73.77}"	84.43	
+u53	address	CH	models	address field F1	no hint	gating	122	93.66	[91.23, 95.93]	senzing	90.98	2.68	[-0.41, 5.73]	within	reference	pass		"{""libpostal"": 90.13, ""senzing"": 90.98}"	94.94	
+u53	address	CH	models	address full parse	no hint	gating	122	77.87	[70.49, 84.43]	libpostal	74.59	3.28	[-4.92, 11.48]	within	reference	pass		"{""libpostal"": 74.59, ""senzing"": 74.59}"	80.33	
+u53	address	DE	models	address field F1	hinted	gating	123	92.05	[89.47, 94.31]	libpostal	88.05	4.01	[1.12, 7.23]	above	reference	pass		"{""libpostal"": 88.05, ""libpostal-country-text"": 87.75, ""senzing"": 86.49, ""senzing-country-text"": 87.12}"	92.44	
+u53	address	DE	models	address full parse	hinted	gating	123	73.17	[65.04, 80.49]	senzing-country-text	64.23	8.94	[0.81, 17.07]	above	reference	pass		"{""libpostal"": 63.41, ""libpostal-country-text"": 63.41, ""senzing"": 61.79, ""senzing-country-text"": 64.23}"	73.98	
+u53	address	DE	models	address field F1	no hint	gating	123	91.3	[88.63, 93.89]	libpostal	88.05	3.25	[0.2, 6.55]	above	reference	pass		"{""libpostal"": 88.05, ""senzing"": 86.49}"	91.99	
+u53	address	DE	models	address full parse	no hint	gating	123	71.54	[63.41, 78.86]	libpostal	63.41	8.13	[0.81, 16.26]	above	reference	pass		"{""libpostal"": 63.41, ""senzing"": 61.79}"	72.36	
+u53	address	IM	models	address field F1	hinted	gating	25	87.55	[77.59, 95.76]	libpostal	91.91	-4.36	[-10.88, 0.88]	within	reference	pass		"{""libpostal"": 91.91, ""libpostal-country-text"": 82.55, ""senzing"": 91.06, ""senzing-country-text"": 91.06}"	86.7	
+u53	address	IM	models	address full parse	hinted	gating	25	72.0	[52.0, 88.0]	libpostal	76.0	-4.0	[-16.0, 8.0]	within	reference	pass		"{""libpostal"": 76.0, ""libpostal-country-text"": 64.0, ""senzing"": 76.0, ""senzing-country-text"": 76.0}"	68.0	
+u53	address	IM	models	address field F1	no hint	gating	25	85.34	[75.11, 93.62]	libpostal	91.91	-6.57	[-13.99, 0.0]	within (edge)	reference	pass		"{""libpostal"": 91.91, ""senzing"": 91.06}"	84.48	
+u53	address	IM	models	address full parse	no hint	gating	25	68.0	[48.0, 84.0]	libpostal	76.0	-8.0	[-24.0, 8.0]	within	reference	pass		"{""libpostal"": 76.0, ""senzing"": 76.0}"	64.0	

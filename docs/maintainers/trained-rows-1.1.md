@@ -3,7 +3,7 @@
 The model packages (`.Models.Tier1`, `.Models`, `.Models.Accurate`) ship only if their trained rows are within measured noise of the best
 reference, or at or above the rising floor where no reference supports the row (`docs/maintainers/evaluation-sets.md` describes the sets;
 the bar is stated in the project's measurement rules). This page records which frozen sets gate which rows, how the reference predictions
-were produced and pinned, and one information row. The results table follows once our predictions are scored with the shipped weights.
+were produced and pinned, one information row, and the results of the shipped weights on every row whose gating set exists. Rows that wait for fresh sets are listed under Pending.
 
 Everything here is aggregate: set sizes, hash prefixes, scores and intervals. Item text, gold labels and predictions stay in the private
 evaluation folder.
@@ -97,4 +97,342 @@ furniture). The sets are touched, so these rows inform a decision and gate nothi
 
 ## Results
 
-The table of our scores with the shipped weights is added when the weights run on OneNLP 1.0.
+Shipped weights, scored on the set files marked gating (and gating-hinted for hinted rows) in `tools/Eval/rows/sets.tsv`. Every row is in `docs/maintainers/trained-rows-1.1.tsv` (298 rows; the tables below are generated from it by `tools/Eval/rows/table.py`).
+
+- **What ours is.** The rules first and the model where the rules leave a decision open, with `.Models` (weights `models.onenlp`, sha256 c5cedca0d4d0991f272cdafa28471a7744423bd65e26f0dc5970dafc2ee9640d) for every country, and with `.Models.Tier1` (`tier1.onenlp`, ac7b695a72bca081…) for the United States and Canada rows (names so far; the address rows of both are pending). `.Models.Accurate` (`accurate.onenlp`, d3f78832…) is run alone for addresses and names as information (the last column of each table) and together with `.Models` for extraction. Built from main 33cb784 on OneNLP 1.0.0 and OneModel 1.3.0; the weights are unchanged from the earlier packs (the 13 differential outputs equal).
+- **Accurate with `.Models`.** With both packages referenced, the address and name predictions equal those of `.Models` alone: 106 of 106 prediction files byte-identical (`mixed-vs-models.tsv`), so the normalization rows are the `.Models` rows.
+- **Best reference.** The reference with the highest point score on that row and set, among libpostal 1.1.4 and Senzing 1.2.0 (each without a country, and with the country's name appended: hinted rows only; no-hint rows gate on the no-country runs), or among python-nameparser 2.8.2 and probablepeople 0.5.6 (person tokens), probablepeople (company tokens, class) and cleanco 2.3 (legal form). The difference to it has its own paired 95% interval (1000 resamples, seed 20261105, the same resamples for every system).
+- **Verdict.** *above*: the interval of the difference is above zero. *within*: it includes zero. *within (edge)*: it ends exactly at zero. *tie*: the same score. *losing*: below zero. A name row is a **floor row** when no reference reaches 80 on it and ours is above every reference (or when a floor was recorded earlier: floors only rise); it then passes when ours is at or above the recorded floor, and a row with no recorded floor takes its first value as the floor (`set`). Rows with fewer than 10 items, and the several-people sets of Romania and Mexico (9 and 12 items), are information.
+- **Scoring convention** for slash house numbers, as recorded earlier, applies to every system.
+
+### Summary
+
+- **No row loses to its best reference** beyond its interval: 0 *losing* among the 126 address rows and the 172 name rows. Address field F1, hinted: 16 above, 14 within, 1 floor raised (Malta). Without a hint: 13 above, 16 within, 1 within at the edge (Isle of Man, 25 items: −6.6 [−14.0, 0.0]). No full-parse row loses beyond its interval.
+- **Four floor rows are missed**, all in the group A names set (France and Liechtenstein): France company tokens 62.71 (floor 66.10) and class 79.31 (floor 81.03); Liechtenstein company tokens 67.61 (floor 74.65) and class 76.27 (floor 79.66). The floors were set with the earlier name heads (weights 0e31f3fd…); the shipped weights (the OSM-and-registers retrain) read one or two more class items wrong on these sets of 58 and 59 items, and 3 and 7 points of token accuracy fewer on the 27 and 30 company items (re-scored with both weights on the same sets: FR company tokens 66.10 against 62.71, FR class 81.03 against 79.31, LI company tokens 74.65 against 67.61, LI class 79.66 against 76.27). The rows still sit inside the intervals of the references; they miss because floors only rise. Whether to retrain or to lower the floors is an open decision.
+- **Floors met or raised:** Czech Republic, Slovakia, Slovenia, Croatia, Hungary, Romania, Mexico, Poland (every recorded floor on the set files that still gate), Australia company tokens raised from 78.43 to 83.33, Malta addresses (hinted) raised from 61.58 to 75.06; 26 name rows with no recorded floor take their first value (`set`).
+- **Tier 1 (United States and Canada names).** The Tier 1 package is within the interval of the best reference, or above it, on person tokens, company tokens, class and legal form for both countries, and slightly behind `.Models` on Canadian company tokens (83.7 against 87.0) and class (91.2 against 93.2) and United States class (93.4 against 94.5); both within the interval.
+- **Edge and small-n rows** to read with care: Isle of Man (25 items), Lithuania (19), Monaco (38), Andorra (46; hinted −4.1 [−10.5, +1.6]); Vatican City (6 items) is information. Names of Monaco, Vatican City and Andorra have 18 to 36 items.
+
+### Pending (not scored; waiting for fresh sets)
+
+- Addresses: **US, CA** (and the Tier 1 package's address rows), **GB, JE, GG, IE, DK, EE** (their sets are touched), and **AT without a hint**.
+- **Extraction**, web and text, per tier: the frozen sets are touched, so the rows below are information only.
+- Several-people name rows (Romania, Mexico): nine and twelve items, information.
+
+Scored rows: 298 (address 126, names 172). Status counts: address info 4, address pass 121, address pass (floor raised) 1, name FAIL 4, name info 9, name pass 131, name pass (floor raised) 2, name set 26.
+
+`.Models` with `.Models.Accurate` also referenced gives the same address and name predictions as `.Models` alone: 106 of 106 prediction files are byte-identical.
+
+### Addresses, with the country hint
+
+| Country | Set | n | Ours F1 [CI] | Best reference | Δ F1 [CI] | Verdict | Ours full parse | Best reference | Δ full parse [CI] | Verdict | Accurate alone F1 / full |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| AD | u32 | 46 | 78.89 [71.07, 86.23] | senzing-country-text 82.96 | -4.07 [-10.47, +1.65] | within | 54.35 | senzing 54.35 | +0.00 [-13.04, +13.04] | within | 83.79 / 58.70 |
+| AT | u31* | 90 | 92.23 [88.16, 96.12] | senzing 90.86 | +1.37 [-2.50, +5.18] | within | 83.33 | libpostal-country-text 76.67 | +6.67 [+0.00, +14.44] | within (edge) | 92.96 / 82.22 |
+| AU | u34 | 123 | 95.96 [94.03, 97.74] | libpostal 94.87 | +1.09 [-1.40, +3.31] | within | 86.18 | libpostal 80.49 | +5.69 [-1.63, +12.20] | within | 95.96 / 86.99 |
+| BE | u53 | 112 | 93.53 [90.39, 96.18] | senzing 92.88 | +0.65 [-2.25, +3.61] | within | 82.14 | libpostal-country-text 80.36 | +1.79 [-2.68, +6.25] | within | 93.93 / 81.25 |
+| CH | u53 | 122 | 94.48 [92.00, 96.74] | libpostal-country-text 91.84 | +2.64 [+0.10, +5.13] | above | 83.61 | libpostal-country-text 75.41 | +8.20 [+1.64, +14.75] | above | 95.17 / 84.43 |
+| CZ | u53 | 131 | 96.73 [95.05, 98.19] | libpostal 93.24 | +3.50 [+1.63, +5.68] | above | 87.02 | libpostal 77.86 | +9.16 [+3.82, +15.27] | above | 96.72 / 87.02 |
+| DE | u53 | 123 | 92.05 [89.47, 94.31] | libpostal 88.05 | +4.01 [+1.12, +7.23] | above | 73.17 | senzing-country-text 64.23 | +8.94 [+0.81, +17.07] | above | 92.44 / 73.98 |
+| ES | u53 | 132 | 88.10 [84.88, 91.07] | libpostal 82.76 | +5.33 [+1.71, +9.07] | above | 63.64 | libpostal 43.18 | +20.45 [+12.12, +29.55] | above | 88.76 / 63.64 |
+| FI | u33 | 103 | 96.26 [94.18, 98.30] | libpostal-country-text 88.84 | +7.42 [+3.80, +11.35] | above | 85.44 | libpostal-country-text 68.93 | +16.50 [+8.74, +25.24] | above | 96.72 / 86.41 |
+| FR | u31 | 101 | 86.23 [81.53, 89.94] | senzing 80.91 | +5.32 [+0.71, +9.74] | above | 62.38 | senzing 53.47 | +8.91 [+0.00, +17.82] | within (edge) | 85.91 / 61.39 |
+| HR | u53 | 133 | 95.42 [93.31, 97.27] | senzing 93.81 | +1.61 [-0.61, +3.63] | within | 83.46 | libpostal 79.70 | +3.76 [-1.50, +9.02] | within | 95.76 / 84.96 |
+| HU | u34 | 103 | 92.38 [88.73, 95.86] | libpostal 91.40 | +0.98 [-2.22, +4.26] | within | 79.61 | senzing-country-text 73.79 | +5.83 [-0.97, +13.59] | within | 91.55 / 78.64 |
+| IM | u53 | 25 | 87.55 [77.59, 95.76] | libpostal 91.91 | -4.36 [-10.88, +0.88] | within | 72.00 | libpostal 76.00 | -4.00 [-16.00, +8.00] | within | 86.70 / 68.00 |
+| IS | u33 | 40 | 91.33 [86.14, 96.25] | libpostal-country-text 92.44 | -1.11 [-6.83, +5.10] | within | 75.00 | libpostal 72.50 | +2.50 [-12.50, +17.50] | within | 91.33 / 75.00 |
+| IT | u32 | 60 | 96.03 [92.81, 98.61] | libpostal 89.34 | +6.69 [+3.31, +10.37] | above | 86.67 | senzing 40.00 | +46.67 [+35.00, +60.00] | above | 96.54 / 86.67 |
+| LI | u31 | 117 | 95.06 [92.77, 97.10] | libpostal 92.43 | +2.63 [-0.25, +5.69] | within | 84.62 | senzing 78.63 | +5.98 [-0.85, +12.82] | within | 94.29 / 83.76 |
+| LT | u33 | 19 | 91.57 [85.53, 97.04] | senzing-country-text 89.82 | +1.75 [-2.59, +7.14] | within | 68.42 | libpostal 63.16 | +5.26 [+0.00, +15.79] | within (edge) | 91.57 / 68.42 |
+| LU | u31 | 92 | 91.24 [86.93, 95.10] | libpostal 85.19 | +6.05 [+1.68, +10.36] | above | 81.52 | libpostal 53.26 | +28.26 [+18.48, +38.04] | above | 91.38 / 81.52 |
+| LV | u33 | 66 | 93.60 [90.30, 96.52] | senzing 89.70 | +3.90 [+0.28, +7.98] | above | 77.27 | senzing 66.67 | +10.61 [+1.52, +21.21] | above | 93.25 / 75.76 |
+| MC | u31 | 38 | 87.27 [81.35, 93.05] | senzing 78.11 | +9.17 [+1.71, +17.30] | above | 60.53 | senzing 50.00 | +10.53 [+0.00, +21.05] | within (edge) | 87.95 / 57.89 |
+| MT | u32 | 49 | 75.06 [68.71, 81.39] | senzing-country-text 42.71 | +32.34 [+22.19, +43.38] | floor 61.58 -> 75.06: pass (floor raised) | 30.61 | senzing 12.24 | +18.37 [+6.12, +32.65] | above | 73.71 / 26.53 |
+| MX | u50r | 144 | 78.09 [73.66, 82.29] | senzing 66.27 | +11.82 [+7.09, +16.39] | above | 45.14 | senzing 4.86 | +40.28 [+31.94, +49.31] | above | 82.02 / 51.39 |
+| NL | u31 | 117 | 97.58 [95.97, 98.94] | libpostal-country-text 58.16 | +39.42 [+34.94, +43.60] | above | 89.74 | libpostal-country-text 17.95 | +71.79 [+62.39, +79.49] | above | 97.68 / 90.60 |
+| NO | u33 | 85 | 93.37 [90.16, 96.47] | libpostal-country-text 94.81 | -1.44 [-4.27, +1.69] | within | 82.35 | libpostal-country-text 81.18 | +1.18 [-5.88, +9.41] | within | 92.76 / 80.00 |
+| PL | u34 | 128 | 97.92 [96.55, 99.06] | senzing 95.51 | +2.41 [+0.49, +4.42] | above | 89.84 | libpostal 84.38 | +5.47 [+0.00, +10.94] | within (edge) | 98.11 / 90.62 |
+| PT | u32 | 55 | 79.18 [72.80, 85.38] | senzing 73.75 | +5.44 [-1.14, +11.51] | within | 49.09 | senzing 29.09 | +20.00 [+5.45, +32.73] | above | 80.82 / 50.91 |
+| RO | u50r | 141 | 73.28 [69.41, 76.79] | libpostal-country-text 68.19 | +5.09 [+0.51, +9.69] | above | 29.08 | libpostal 26.95 | +2.13 [-5.67, +10.64] | within | 73.84 / 29.08 |
+| SE | u33 | 49 | 97.10 [93.37, 99.75] | libpostal-country-text 96.14 | +0.97 [-2.21, +5.12] | within | 89.80 | libpostal-country-text 89.80 | +0.00 [-6.12, +6.12] | within | 96.87 / 89.80 |
+| SI | u34 | 114 | 96.62 [94.38, 98.40] | senzing-country-text 95.73 | +0.89 [-0.68, +2.64] | within | 88.60 | libpostal-country-text 87.72 | +0.88 [-4.39, +5.26] | within | 96.32 / 89.47 |
+| SK | u53 | 134 | 95.58 [93.67, 97.37] | libpostal-country-text 94.15 | +1.43 [+0.07, +2.95] | above | 83.58 | libpostal-country-text 82.09 | +1.49 [-2.99, +5.97] | within | 96.25 / 84.33 |
+| SM | u32 | 61 | 85.66 [79.93, 90.85] | senzing 75.56 | +10.11 [+2.93, +16.53] | above | 60.66 | senzing 32.79 | +27.87 [+13.11, +40.98] | above | 85.87 / 59.02 |
+| VA | u32 | 6 | 85.11 [68.09, 97.87] | libpostal-country-text 78.43 | +6.68 [-11.79, +23.95] | information (n<10 or several-people set) | 50.00 | libpostal 0.00 | +50.00 [+16.67, +83.33] | information (n<10 or several-people set) | 89.36 / 50.00 |
+
+### Addresses, without a hint
+
+| Country | Set | n | Ours F1 [CI] | Best reference | Δ F1 [CI] | Verdict | Ours full parse | Best reference | Δ full parse [CI] | Verdict | Accurate alone F1 / full |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| AD | u32 | 46 | 79.90 [72.49, 86.82] | senzing 82.27 | -2.37 [-7.85, +2.82] | within | 54.35 | senzing 54.35 | +0.00 [-13.04, +13.04] | within | 83.76 / 58.70 |
+| AU | u34 | 123 | 94.49 [91.80, 96.87] | libpostal 94.87 | -0.38 [-3.68, +2.40] | within | 84.55 | libpostal 80.49 | +4.07 [-4.07, +11.38] | within | 94.49 / 85.37 |
+| BE | u53 | 112 | 92.18 [89.07, 94.98] | senzing 92.88 | -0.70 [-3.54, +2.32] | within | 78.57 | senzing 80.36 | -1.79 [-8.04, +4.46] | within | 92.60 / 77.68 |
+| CH | u53 | 122 | 93.66 [91.23, 95.93] | senzing 90.98 | +2.68 [-0.41, +5.73] | within | 77.87 | libpostal 74.59 | +3.28 [-4.92, +11.48] | within | 94.94 / 80.33 |
+| CZ | u53 | 131 | 96.36 [94.65, 97.88] | libpostal 93.24 | +3.12 [+1.26, +5.36] | above | 84.73 | libpostal 77.86 | +6.87 [+0.76, +12.98] | above | 96.34 / 84.73 |
+| DE | u53 | 123 | 91.30 [88.63, 93.89] | libpostal 88.05 | +3.25 [+0.20, +6.55] | above | 71.54 | libpostal 63.41 | +8.13 [+0.81, +16.26] | above | 91.99 / 72.36 |
+| ES | u53 | 132 | 82.19 [78.84, 85.74] | libpostal 82.76 | -0.57 [-3.88, +2.96] | within | 48.48 | libpostal 43.18 | +5.30 [-3.03, +15.15] | within | 82.84 / 49.24 |
+| FI | u33 | 103 | 94.59 [92.31, 96.70] | senzing 87.04 | +7.55 [+3.89, +11.76] | above | 71.84 | senzing 68.93 | +2.91 [-4.85, +10.68] | within | 95.16 / 72.82 |
+| FR | u31 | 101 | 85.62 [80.53, 89.70] | senzing 80.91 | +4.71 [-0.08, +9.26] | within | 62.38 | senzing 53.47 | +8.91 [+0.00, +17.82] | within (edge) | 85.59 / 61.39 |
+| HR | u53 | 133 | 95.31 [93.17, 97.08] | senzing 93.81 | +1.50 [-0.56, +3.49] | within | 81.20 | libpostal 79.70 | +1.50 [-4.51, +7.52] | within | 95.65 / 82.71 |
+| HU | u34 | 103 | 91.56 [87.74, 95.29] | libpostal 91.40 | +0.16 [-3.35, +3.76] | within | 79.61 | libpostal 72.82 | +6.80 [-0.97, +14.56] | within | 90.97 / 78.64 |
+| IM | u53 | 25 | 85.34 [75.11, 93.62] | libpostal 91.91 | -6.57 [-13.99, +0.00] | within (edge) | 68.00 | libpostal 76.00 | -8.00 [-24.00, +8.00] | within | 84.48 / 64.00 |
+| IS | u33 | 40 | 91.33 [86.14, 96.25] | libpostal 92.13 | -0.80 [-6.82, +5.76] | within | 75.00 | libpostal 72.50 | +2.50 [-12.50, +17.50] | within | 91.33 / 75.00 |
+| IT | u32 | 60 | 92.86 [89.50, 95.88] | libpostal 89.34 | +3.52 [-1.07, +7.79] | within | 71.67 | senzing 40.00 | +31.67 [+13.33, +48.33] | above | 93.02 / 71.67 |
+| LI | u31 | 117 | 95.06 [92.77, 97.10] | libpostal 92.43 | +2.63 [-0.25, +5.69] | within | 84.62 | senzing 78.63 | +5.98 [-0.85, +12.82] | within | 94.29 / 83.76 |
+| LT | u33 | 19 | 86.79 [77.12, 94.74] | senzing 88.62 | -1.83 [-11.47, +7.89] | within | 63.16 | libpostal 63.16 | +0.00 [-15.79, +15.79] | within | 88.05 / 63.16 |
+| LU | u31 | 92 | 91.95 [87.80, 95.47] | libpostal 85.19 | +6.75 [+2.53, +10.87] | above | 81.52 | libpostal 53.26 | +28.26 [+18.48, +38.04] | above | 91.95 / 81.52 |
+| LV | u33 | 66 | 93.60 [90.30, 96.52] | senzing 89.70 | +3.90 [+0.28, +7.98] | above | 77.27 | senzing 66.67 | +10.61 [+1.52, +21.21] | above | 93.25 / 75.76 |
+| MC | u31 | 38 | 87.27 [81.35, 93.05] | senzing 78.11 | +9.17 [+1.71, +17.30] | above | 60.53 | senzing 50.00 | +10.53 [+0.00, +21.05] | within (edge) | 87.95 / 57.89 |
+| MT | u32 | 49 | 78.52 [72.84, 83.79] | senzing 41.01 | +37.51 [+27.91, +48.59] | above | 32.65 | senzing 12.24 | +20.41 [+8.16, +34.69] | above | 77.63 / 30.61 |
+| MX | u50r | 144 | 77.22 [72.96, 81.64] | senzing 66.27 | +10.95 [+6.30, +15.73] | above | 41.67 | senzing 4.86 | +36.81 [+27.78, +45.83] | above | 80.77 / 47.22 |
+| NL | u31 | 117 | 97.58 [95.97, 98.94] | libpostal 56.08 | +41.50 [+37.15, +45.96] | above | 89.74 | libpostal 17.09 | +72.65 [+64.10, +80.34] | above | 97.68 / 90.60 |
+| NO | u33 | 85 | 92.24 [89.09, 95.32] | libpostal 93.49 | -1.25 [-4.73, +2.62] | within | 71.76 | senzing 77.65 | -5.88 [-15.29, +3.53] | within | 91.62 / 69.41 |
+| PL | u34 | 128 | 97.92 [96.55, 99.06] | senzing 95.51 | +2.41 [+0.49, +4.42] | above | 89.84 | libpostal 84.38 | +5.47 [+0.00, +10.94] | within (edge) | 98.11 / 90.62 |
+| PT | u32 | 55 | 79.18 [72.80, 85.38] | senzing 73.75 | +5.44 [-1.14, +11.51] | within | 49.09 | senzing 29.09 | +20.00 [+5.45, +32.73] | above | 80.82 / 50.91 |
+| RO | u50r | 141 | 72.95 [69.06, 76.59] | libpostal 67.49 | +5.46 [+0.63, +10.20] | above | 29.08 | libpostal 26.95 | +2.13 [-5.67, +10.64] | within | 73.85 / 29.08 |
+| SE | u33 | 49 | 95.59 [91.61, 98.56] | libpostal 95.65 | -0.06 [-4.04, +4.50] | within | 81.63 | libpostal 87.76 | -6.12 [-16.33, +4.08] | within | 95.35 / 81.63 |
+| SI | u34 | 114 | 97.02 [95.19, 98.52] | senzing 94.83 | +2.19 [+0.32, +4.49] | above | 88.60 | senzing 86.84 | +1.75 [-3.51, +7.02] | within | 96.72 / 89.47 |
+| SK | u53 | 134 | 95.38 [93.45, 97.26] | libpostal 93.55 | +1.84 [-0.23, +4.25] | within | 82.09 | libpostal 79.85 | +2.24 [-2.99, +7.46] | within | 96.06 / 82.84 |
+| SM | u32 | 61 | 86.13 [80.65, 91.12] | senzing 75.56 | +10.58 [+3.77, +16.77] | above | 60.66 | senzing 32.79 | +27.87 [+13.11, +40.98] | above | 85.87 / 59.02 |
+| VA | u32 | 6 | 85.11 [68.09, 97.87] | libpostal 58.82 | +26.28 [+0.25, +47.65] | information (n<10 or several-people set) | 50.00 | libpostal 0.00 | +50.00 [+16.67, +83.33] | information (n<10 or several-people set) | 89.36 / 50.00 |
+
+### Names: person tokens
+
+| Country | Set | Config | n | Ours [CI] | Best reference | Δ [CI] | Verdict / floor | Accurate alone |
+|---|---|---|---|---|---|---|---|---|
+| AD | u32 | models | 8 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) | 100.00 |
+| AT | u31 | models | 37 | 95.10 [87.00, 100.00] | nameparser 95.10 | +0.00 [+0.00, +0.00] | tie | 95.10 |
+| AU | u34 | models | 19 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| BE | u31 | models | 35 | 89.02 [79.27, 97.26] | nameparser 89.02 | +0.00 [+0.00, +0.00] | tie | 89.02 |
+| CA | u50n | models | 187 | 95.15 [91.19, 98.31] | nameparser 98.10 | -2.95 [-6.78, +0.43] | within | 95.15 |
+| CA | u50n | tier1 | 187 | 95.15 [91.19, 98.31] | nameparser 98.10 | -2.95 [-6.78, +0.43] | within | 95.15 |
+| CH | u31 | models | 35 | 95.56 [89.47, 100.00] | nameparser 100.00 | -4.44 [-10.53, +0.00] | within (edge) | 95.56 |
+| CZ | u34 | models | 54 | 100.00 [100.00, 100.00] | nameparser 96.95 | +3.05 [+0.00, +7.83] | within (edge) | 100.00 |
+| DE | u31 | models | 35 | 95.24 [87.64, 100.00] | nameparser 95.24 | +0.00 [+0.00, +0.00] | tie | 95.24 |
+| DK | u33 | models | 31 | 93.59 [84.62, 100.00] | nameparser 93.59 | +0.00 [+0.00, +0.00] | tie | 93.59 |
+| EE | u33 | models | 26 | 96.23 [88.46, 100.00] | nameparser 100.00 | -3.77 [-11.54, +0.00] | within (edge) | 96.23 |
+| ES | u32 | models | 42 | 100.00 [100.00, 100.00] | nameparser 89.23 | +10.77 [+6.45, +14.96] | above | 100.00 |
+| FI | u33 | models | 36 | 89.61 [78.48, 100.00] | nameparser 89.61 | +0.00 [+0.00, +0.00] | tie | 89.61 |
+| FR | u31 | models | 31 | 95.59 [88.73, 100.00] | nameparser 97.06 | -1.47 [-4.62, +0.00] | within (edge) | 95.59 |
+| GB | u32 | models | 37 | 91.58 [82.65, 100.00] | nameparser 96.84 | -5.26 [-13.27, +0.00] | within (edge) | 91.58 |
+| GG | u32 | models | 40 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| HR | u34 | models | 17 | 97.73 [93.62, 100.00] | nameparser 97.73 | +0.00 [+0.00, +0.00] | tie | 97.73 |
+| HU | u34 | models | 20 | 96.08 [87.76, 100.00] | probablepeople 17.65 | +78.43 [+68.42, +89.13] | floor 96.08: pass | 96.08 |
+| IE | u32 | models | 37 | 93.75 [86.54, 100.00] | nameparser 97.92 | -4.17 [-10.10, +0.00] | within (edge) | 93.75 |
+| IM | u32 | models | 39 | 100.00 [100.00, 100.00] | nameparser 98.85 | +1.15 [+0.00, +3.49] | within (edge) | 100.00 |
+| IS | u33 | models | 9 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) | 100.00 |
+| IT | u32 | models | 65 | 97.21 [93.68, 100.00] | nameparser 98.32 | -1.12 [-4.60, +2.34] | within | 97.21 |
+| JE | u32 | models | 44 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| LI | u31 | models | 29 | 92.68 [84.00, 100.00] | nameparser 93.90 | -1.22 [-9.88, +8.43] | within | 92.68 |
+| LT | u33 | models | 22 | 91.30 [79.59, 100.00] | nameparser 95.65 | -4.35 [-12.77, +0.00] | within (edge) | 91.30 |
+| LU | u31 | models | 29 | 97.10 [90.48, 100.00] | nameparser 91.30 | +5.80 [+0.00, +13.51] | within (edge) | 97.10 |
+| LV | u33 | models | 26 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| MC | u31 | models | 4 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) | 100.00 |
+| MT | u32 | models | 45 | 95.65 [89.43, 100.00] | nameparser 97.39 | -1.74 [-5.31, +0.00] | within (edge) | 95.65 |
+| MX | u34 | models | 23 | 93.55 [84.38, 100.00] | nameparser 88.71 | +4.84 [-3.33, +12.50] | within | 93.55 |
+| MX | u50r | models | 12 | 76.19 [62.16, 88.64] | nameparser 64.29 | +11.90 [-10.53, +31.91] | information (n<10 or several-people set) | 64.29 |
+| NL | u31 | models | 40 | 97.87 [93.33, 100.00] | nameparser 97.87 | +0.00 [+0.00, +0.00] | tie | 97.87 |
+| NO | u33 | models | 32 | 95.00 [87.80, 100.00] | nameparser 95.00 | +0.00 [+0.00, +0.00] | tie | 95.00 |
+| PL | u34 | models | 26 | 100.00 [100.00, 100.00] | nameparser 89.39 | +10.61 [+2.82, +20.29] | above | 100.00 |
+| PT | u32 | models | 41 | 98.04 [93.88, 100.00] | nameparser 94.12 | +3.92 [+0.00, +9.80] | within (edge) | 98.04 |
+| RO | u34 | models | 20 | 80.43 [60.00, 95.74] | nameparser 80.43 | +0.00 [+0.00, +0.00] | tie | 80.43 |
+| RO | u50r | models | 9 | 75.00 [55.56, 93.10] | nameparser 85.71 | -10.71 [-33.33, +13.33] | information (n<10 or several-people set) | 71.43 |
+| SE | u33 | models | 19 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| SI | u34 | models | 18 | 93.18 [84.00, 100.00] | nameparser 97.73 | -4.55 [-13.33, +0.00] | within (edge) | 93.18 |
+| SK | u34 | models | 37 | 96.33 [90.74, 100.00] | nameparser 98.17 | -1.83 [-5.56, +0.00] | within (edge) | 96.33 |
+| SM | u32 | models | 36 | 100.00 [100.00, 100.00] | nameparser 96.47 | +3.53 [+0.00, +10.47] | within (edge) | 100.00 |
+| US | u50n | models | 159 | 98.95 [97.35, 100.00] | nameparser 99.74 | -0.79 [-2.58, +0.53] | within | 97.91 |
+| US | u50n | tier1 | 159 | 99.48 [98.39, 100.00] | nameparser 99.74 | -0.26 [-1.56, +0.55] | within | 97.91 |
+| VA | u32 | models | 13 | 90.00 [80.95, 100.00] | nameparser 90.00 | +0.00 [+0.00, +0.00] | tie | 90.00 |
+
+### Names: company tokens
+
+| Country | Set | Config | n | Ours [CI] | Best reference | Δ [CI] | Verdict / floor | Accurate alone |
+|---|---|---|---|---|---|---|---|---|
+| AD | u32 | models | 10 | 97.14 [91.89, 100.00] | probablepeople 62.86 | +34.29 [+19.44, +55.88] | floor row, first value 97.14 | 97.14 |
+| AT | u31 | models | 31 | 54.93 [38.33, 70.67] | probablepeople 63.38 | -8.45 [-26.67, +10.26] | within | 54.93 |
+| AU | u34 | models | 32 | 83.33 [69.89, 93.52] | probablepeople 73.53 | +9.80 [-7.92, +26.32] | floor 78.43 -> 83.33: pass (floor raised) | 89.22 |
+| BE | u31 | models | 29 | 51.32 [31.65, 70.79] | probablepeople 61.84 | -10.53 [-33.85, +11.39] | within | 51.32 |
+| CA | u50n | models | 120 | 86.99 [80.25, 92.82] | probablepeople 87.24 | -0.26 [-7.46, +6.35] | within | 92.86 |
+| CA | u50n | tier1 | 120 | 83.67 [76.92, 89.87] | probablepeople 87.24 | -3.57 [-11.03, +3.94] | within | 92.86 |
+| CH | u31 | models | 35 | 68.18 [50.00, 81.25] | probablepeople 71.59 | -3.41 [-18.29, +10.00] | within | 68.18 |
+| CZ | u34 | models | 33 | 90.74 [81.82, 98.15] | probablepeople 47.22 | +43.52 [+31.48, +56.57] | floor 90.74: pass | 90.74 |
+| DE | u31 | models | 31 | 61.43 [44.62, 75.36] | probablepeople 64.29 | -2.86 [-21.25, +14.49] | within | 61.43 |
+| DK | u33 | models | 24 | 72.73 [56.92, 89.06] | probablepeople 62.12 | +10.61 [-9.38, +31.82] | floor row, first value 72.73 | 72.73 |
+| EE | u33 | models | 20 | 98.15 [94.55, 100.00] | probablepeople 55.56 | +42.59 [+36.21, +50.00] | floor row, first value 98.15 | 98.15 |
+| ES | u32 | models | 42 | 99.40 [98.15, 100.00] | probablepeople 72.89 | +26.51 [+17.71, +36.31] | floor row, first value 99.40 | 99.40 |
+| FI | u33 | models | 18 | 87.04 [72.34, 98.04] | probablepeople 40.74 | +46.30 [+31.25, +66.67] | floor row, first value 87.04 | 87.04 |
+| FR | u31 | models | 27 | 62.71 [42.59, 79.03] | probablepeople 49.15 | +13.56 [-14.75, +38.10] | floor 66.10: FAIL | 72.88 |
+| GB | u32 | models | 54 | 96.81 [93.33, 99.46] | probablepeople 81.38 | +15.43 [+8.42, +23.53] | above | 96.81 |
+| GG | u32 | models | 27 | 100.00 [100.00, 100.00] | probablepeople 91.11 | +8.89 [+3.12, +16.67] | above | 100.00 |
+| HR | u34 | models | 31 | 80.00 [63.86, 93.42] | probablepeople 35.00 | +45.00 [+18.07, +71.05] | floor 80.00: pass | 80.00 |
+| HU | u34 | models | 24 | 94.81 [90.00, 98.72] | probablepeople 70.13 | +24.68 [+15.85, +34.21] | floor 94.81: pass | 94.81 |
+| IE | u32 | models | 43 | 100.00 [100.00, 100.00] | probablepeople 90.12 | +9.88 [+5.45, +14.84] | above | 100.00 |
+| IM | u32 | models | 35 | 100.00 [100.00, 100.00] | probablepeople 92.56 | +7.44 [+2.48, +13.45] | above | 100.00 |
+| IS | u33 | models | 11 | 96.15 [88.46, 100.00] | probablepeople 50.00 | +46.15 [+32.14, +63.64] | floor row, first value 96.15 | 96.15 |
+| IT | u32 | models | 40 | 99.26 [97.67, 100.00] | probablepeople 57.35 | +41.91 [+30.86, +52.99] | floor row, first value 99.26 | 99.26 |
+| JE | u32 | models | 31 | 98.96 [96.88, 100.00] | probablepeople 83.33 | +15.62 [+8.57, +24.72] | above | 98.96 |
+| LI | u31 | models | 30 | 67.61 [49.21, 80.26] | probablepeople 71.83 | -4.23 [-18.42, +7.46] | floor 74.65: FAIL | 71.83 |
+| LT | u33 | models | 13 | 90.91 [77.14, 100.00] | probablepeople 42.42 | +48.48 [+30.56, +69.70] | floor row, first value 90.91 | 90.91 |
+| LU | u31 | models | 38 | 54.64 [35.80, 71.19] | probablepeople 59.79 | -5.15 [-27.17, +14.85] | within | 54.64 |
+| LV | u33 | models | 10 | 100.00 [100.00, 100.00] | probablepeople 26.92 | +73.08 [+57.14, +88.46] | floor row, first value 100.00 | 100.00 |
+| MC | u31 | models | 32 | 28.81 [12.07, 47.17] | probablepeople 27.12 | +1.69 [-17.31, +20.59] | floor row, first value 28.81 | 28.81 |
+| MT | u32 | models | 30 | 100.00 [100.00, 100.00] | probablepeople 89.69 | +10.31 [+5.56, +15.46] | above | 100.00 |
+| MX | u34 | models | 28 | 91.26 [82.22, 97.41] | probablepeople 60.19 | +31.07 [+16.10, +45.26] | floor 91.26: pass | 91.26 |
+| NL | u31 | models | 42 | 39.77 [22.67, 55.21] | probablepeople 45.45 | -5.68 [-25.29, +10.84] | within | 39.77 |
+| NO | u33 | models | 19 | 82.69 [64.81, 97.92] | probablepeople 57.69 | +25.00 [-1.79, +48.98] | floor row, first value 82.69 | 82.69 |
+| PL | u34 | models | 36 | 59.84 [42.61, 74.44] | probablepeople 42.62 | +17.21 [-3.57, +34.96] | floor 59.84: pass | 59.84 |
+| PT | u32 | models | 40 | 100.00 [100.00, 100.00] | probablepeople 75.86 | +24.14 [+13.64, +37.02] | floor row, first value 100.00 | 100.00 |
+| RO | u34 | models | 27 | 87.50 [82.76, 92.47] | probablepeople 55.21 | +32.29 [+21.78, +44.44] | floor 87.50: pass | 87.50 |
+| SE | u33 | models | 12 | 87.23 [76.09, 97.50] | probablepeople 72.34 | +14.89 [+2.04, +25.00] | floor row, first value 87.23 | 87.23 |
+| SI | u34 | models | 30 | 85.71 [71.59, 96.74] | probablepeople 33.33 | +52.38 [+30.00, +73.97] | floor 85.71: pass | 85.71 |
+| SK | u34 | models | 25 | 98.59 [95.83, 100.00] | probablepeople 46.48 | +52.11 [+38.24, +67.19] | floor 98.59: pass | 98.59 |
+| SM | u32 | models | 38 | 99.09 [96.64, 100.00] | probablepeople 60.00 | +39.09 [+29.82, +47.66] | floor row, first value 99.09 | 99.09 |
+| US | u50n | models | 112 | 89.18 [83.78, 93.61] | probablepeople 73.88 | +15.30 [+8.55, +22.28] | floor row, first value 89.18 | 90.24 |
+| US | u50n | tier1 | 112 | 86.81 [81.36, 91.46] | probablepeople 73.88 | +12.93 [+6.02, +20.16] | floor row, first value 86.81 | 90.24 |
+| VA | u32 | models | 8 | 100.00 [100.00, 100.00] | probablepeople 64.86 | +35.14 [+13.89, +58.97] | information (n<10 or several-people set) | 100.00 |
+
+### Names: class
+
+| Country | Set | Config | n | Ours [CI] | Best reference | Δ [CI] | Verdict / floor | Accurate alone |
+|---|---|---|---|---|---|---|---|---|
+| AD | u32 | models | 18 | 100.00 [100.00, 100.00] | probablepeople 88.89 | +11.11 [+0.00, +27.78] | within (edge) | 100.00 |
+| AT | u31 | models | 68 | 79.41 [69.12, 88.24] | probablepeople 69.12 | +10.29 [-1.47, +22.06] | floor row, first value 79.41 | 79.41 |
+| AU | u34 | models | 51 | 86.27 [76.47, 94.12] | probablepeople 86.27 | +0.00 [-13.73, +11.76] | floor 82.35 -> 86.27: pass (floor raised) | 92.16 |
+| BE | u31 | models | 64 | 73.44 [62.50, 84.38] | probablepeople 75.00 | -1.56 [-15.62, +12.50] | within | 73.44 |
+| CA | u50n | models | 307 | 93.16 [90.55, 95.77] | probablepeople 94.79 | -1.63 [-4.89, +1.95] | within | 96.42 |
+| CA | u50n | tier1 | 307 | 91.21 [87.95, 94.14] | probablepeople 94.79 | -3.58 [-7.17, +0.33] | within | 96.42 |
+| CH | u31 | models | 70 | 80.00 [70.00, 90.00] | probablepeople 72.86 | +7.14 [-4.29, +18.57] | floor row, first value 80.00 | 80.00 |
+| CZ | u34 | models | 87 | 97.70 [94.25, 100.00] | probablepeople 55.17 | +42.53 [+32.18, +54.02] | floor 97.70: pass | 97.70 |
+| DE | u31 | models | 66 | 78.79 [68.18, 87.88] | probablepeople 80.30 | -1.52 [-10.61, +7.58] | within | 78.79 |
+| DK | u33 | models | 55 | 89.09 [80.00, 96.36] | probablepeople 81.82 | +7.27 [-5.45, +20.00] | within | 89.09 |
+| EE | u33 | models | 46 | 97.83 [93.48, 100.00] | probablepeople 84.78 | +13.04 [+2.17, +26.09] | above | 97.83 |
+| ES | u32 | models | 84 | 100.00 [100.00, 100.00] | probablepeople 82.14 | +17.86 [+10.71, +26.19] | above | 100.00 |
+| FI | u33 | models | 54 | 96.30 [90.74, 100.00] | probablepeople 66.67 | +29.63 [+16.67, +40.74] | floor row, first value 96.30 | 96.30 |
+| FR | u31 | models | 58 | 79.31 [68.97, 89.66] | probablepeople 65.52 | +13.79 [+0.00, +27.59] | floor 81.03: FAIL | 82.76 |
+| GB | u32 | models | 91 | 98.90 [96.70, 100.00] | probablepeople 93.41 | +5.49 [+0.00, +10.99] | within (edge) | 98.90 |
+| GG | u32 | models | 67 | 100.00 [100.00, 100.00] | probablepeople 92.54 | +7.46 [+1.49, +13.43] | above | 100.00 |
+| HR | u34 | models | 48 | 87.50 [77.08, 95.83] | probablepeople 52.08 | +35.42 [+16.67, +54.17] | floor 87.50: pass | 87.50 |
+| HU | u34 | models | 44 | 100.00 [100.00, 100.00] | probablepeople 81.82 | +18.18 [+6.82, +29.55] | above | 100.00 |
+| IE | u32 | models | 80 | 100.00 [100.00, 100.00] | probablepeople 91.25 | +8.75 [+3.75, +15.00] | above | 100.00 |
+| IM | u32 | models | 74 | 100.00 [100.00, 100.00] | probablepeople 91.89 | +8.11 [+2.70, +14.86] | above | 100.00 |
+| IS | u33 | models | 20 | 100.00 [100.00, 100.00] | probablepeople 70.00 | +30.00 [+10.00, +50.00] | floor row, first value 100.00 | 100.00 |
+| IT | u32 | models | 105 | 100.00 [100.00, 100.00] | probablepeople 65.71 | +34.29 [+25.71, +42.86] | floor row, first value 100.00 | 100.00 |
+| JE | u32 | models | 75 | 100.00 [100.00, 100.00] | probablepeople 94.67 | +5.33 [+1.33, +10.67] | above | 100.00 |
+| LI | u31 | models | 59 | 76.27 [64.41, 86.44] | probablepeople 72.88 | +3.39 [-8.47, +15.25] | floor 79.66: FAIL | 77.97 |
+| LT | u33 | models | 35 | 100.00 [100.00, 100.00] | probablepeople 80.00 | +20.00 [+8.57, +34.29] | above | 100.00 |
+| LU | u31 | models | 67 | 65.67 [53.73, 77.61] | probablepeople 73.13 | -7.46 [-19.40, +4.48] | within | 65.67 |
+| LV | u33 | models | 36 | 100.00 [100.00, 100.00] | probablepeople 69.44 | +30.56 [+16.67, +47.22] | floor row, first value 100.00 | 100.00 |
+| MC | u31 | models | 36 | 30.56 [16.67, 44.44] | probablepeople 36.11 | -5.56 [-19.44, +8.33] | within | 30.56 |
+| MT | u32 | models | 75 | 100.00 [100.00, 100.00] | probablepeople 89.33 | +10.67 [+4.00, +18.67] | above | 100.00 |
+| MX | u34 | models | 51 | 86.27 [76.47, 94.12] | probablepeople 78.43 | +7.84 [-3.92, +19.61] | floor 86.27: pass | 86.27 |
+| MX | u50r | models | 12 | 50.00 [16.67, 75.00] | probablepeople 33.33 | +16.67 [-25.00, +50.00] | information (n<10 or several-people set) | 100.00 |
+| NL | u31 | models | 82 | 64.63 [53.66, 74.39] | probablepeople 67.07 | -2.44 [-13.41, +7.32] | within | 64.63 |
+| NO | u33 | models | 51 | 94.12 [86.27, 100.00] | probablepeople 68.63 | +25.49 [+11.76, +41.18] | floor row, first value 94.12 | 94.12 |
+| PL | u34 | models | 62 | 70.97 [59.68, 82.26] | probablepeople 74.19 | -3.23 [-14.52, +8.06] | floor 70.97: pass | 70.97 |
+| PT | u32 | models | 81 | 100.00 [100.00, 100.00] | probablepeople 81.48 | +18.52 [+9.88, +27.16] | above | 100.00 |
+| RO | u34 | models | 47 | 97.87 [93.62, 100.00] | probablepeople 76.60 | +21.28 [+10.64, +34.04] | floor 97.87: pass | 97.87 |
+| RO | u50r | models | 9 | 55.56 [22.22, 88.89] | probablepeople 55.56 | +0.00 [-33.33, +33.33] | information (n<10 or several-people set) | 88.89 |
+| SE | u33 | models | 31 | 100.00 [100.00, 100.00] | probablepeople 83.87 | +16.13 [+3.23, +29.03] | above | 100.00 |
+| SI | u34 | models | 48 | 91.67 [83.33, 97.92] | probablepeople 47.92 | +43.75 [+29.17, +58.33] | floor 91.67: pass | 91.67 |
+| SK | u34 | models | 62 | 100.00 [100.00, 100.00] | probablepeople 61.29 | +38.71 [+27.42, +50.00] | floor 100.00: pass | 100.00 |
+| SM | u32 | models | 74 | 100.00 [100.00, 100.00] | probablepeople 89.19 | +10.81 [+5.41, +18.92] | above | 100.00 |
+| US | u50n | models | 271 | 94.46 [91.88, 97.05] | probablepeople 95.20 | -0.74 [-3.69, +2.21] | within | 94.83 |
+| US | u50n | tier1 | 271 | 93.36 [90.41, 96.31] | probablepeople 95.20 | -1.85 [-4.80, +1.48] | within | 94.83 |
+| VA | u32 | models | 21 | 100.00 [100.00, 100.00] | probablepeople 80.95 | +19.05 [+4.76, +38.10] | above | 100.00 |
+
+### Names: legal form
+
+| Country | Set | Config | n | Ours [CI] | Best reference | Δ [CI] | Verdict / floor | Accurate alone |
+|---|---|---|---|---|---|---|---|---|
+| AD | u32 | models | 10 | 100.00 [100.00, 100.00] | cleanco 70.00 | +30.00 [+0.00, +60.00] | floor row, first value 100.00 | 100.00 |
+| AT | u31 | models | 31 | 96.77 [90.32, 100.00] | cleanco 96.77 | +0.00 [+0.00, +0.00] | tie | 96.77 |
+| AU | u34 | models | 32 | 100.00 [100.00, 100.00] | cleanco 81.25 | +18.75 [+6.25, +34.38] | floor 100.00: pass | 100.00 |
+| BE | u31 | models | 29 | 100.00 [100.00, 100.00] | cleanco 79.31 | +20.69 [+6.90, +37.93] | floor row, first value 100.00 | 100.00 |
+| CA | u50n | models | 120 | 99.17 [97.50, 100.00] | cleanco 96.67 | +2.50 [+0.00, +5.83] | within (edge) | 99.17 |
+| CA | u50n | tier1 | 120 | 99.17 [97.50, 100.00] | cleanco 96.67 | +2.50 [+0.00, +5.83] | within (edge) | 99.17 |
+| CH | u31 | models | 35 | 94.29 [85.71, 100.00] | cleanco 97.14 | -2.86 [-8.57, +0.00] | within (edge) | 94.29 |
+| CZ | u34 | models | 33 | 100.00 [100.00, 100.00] | cleanco 84.85 | +15.15 [+6.06, +27.27] | floor 100.00: pass | 100.00 |
+| DE | u31 | models | 31 | 96.77 [90.32, 100.00] | cleanco 93.55 | +3.23 [-6.45, +12.90] | within | 96.77 |
+| DK | u33 | models | 24 | 95.83 [87.50, 100.00] | cleanco 95.83 | +0.00 [+0.00, +0.00] | tie | 95.83 |
+| EE | u33 | models | 20 | 100.00 [100.00, 100.00] | cleanco 95.00 | +5.00 [+0.00, +15.00] | within (edge) | 100.00 |
+| ES | u32 | models | 42 | 100.00 [100.00, 100.00] | cleanco 92.86 | +7.14 [+0.00, +16.67] | within (edge) | 100.00 |
+| FI | u33 | models | 18 | 88.89 [72.22, 100.00] | cleanco 83.33 | +5.56 [+0.00, +16.67] | within (edge) | 88.89 |
+| FR | u31 | models | 27 | 92.59 [81.48, 100.00] | cleanco 88.89 | +3.70 [+0.00, +11.11] | within (edge) | 92.59 |
+| GB | u32 | models | 54 | 100.00 [100.00, 100.00] | cleanco 90.74 | +9.26 [+1.85, +16.67] | above | 100.00 |
+| GG | u32 | models | 27 | 100.00 [100.00, 100.00] | cleanco 81.48 | +18.52 [+3.70, +33.33] | above | 100.00 |
+| HR | u34 | models | 31 | 96.77 [90.32, 100.00] | cleanco 96.77 | +0.00 [+0.00, +0.00] | tie | 96.77 |
+| HU | u34 | models | 24 | 83.33 [66.67, 95.83] | cleanco 83.33 | +0.00 [+0.00, +0.00] | tie | 83.33 |
+| IE | u32 | models | 43 | 100.00 [100.00, 100.00] | cleanco 93.02 | +6.98 [+0.00, +16.28] | within (edge) | 100.00 |
+| IM | u32 | models | 35 | 100.00 [100.00, 100.00] | cleanco 85.71 | +14.29 [+2.86, +25.71] | above | 100.00 |
+| IS | u33 | models | 11 | 100.00 [100.00, 100.00] | cleanco 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| IT | u32 | models | 40 | 100.00 [100.00, 100.00] | cleanco 95.00 | +5.00 [+0.00, +12.50] | within (edge) | 100.00 |
+| JE | u32 | models | 31 | 100.00 [100.00, 100.00] | cleanco 93.55 | +6.45 [+0.00, +16.13] | within (edge) | 100.00 |
+| LI | u31 | models | 30 | 96.67 [90.00, 100.00] | cleanco 86.67 | +10.00 [+0.00, +23.33] | within (edge) | 96.67 |
+| LT | u33 | models | 13 | 84.62 [61.54, 100.00] | cleanco 38.46 | +46.15 [+7.69, +76.92] | floor row, first value 84.62 | 84.62 |
+| LU | u31 | models | 38 | 100.00 [100.00, 100.00] | cleanco 81.58 | +18.42 [+5.26, +31.58] | above | 100.00 |
+| LV | u33 | models | 10 | 100.00 [100.00, 100.00] | cleanco 90.00 | +10.00 [+0.00, +30.00] | within (edge) | 100.00 |
+| MC | u31 | models | 32 | 100.00 [100.00, 100.00] | cleanco 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| MT | u32 | models | 30 | 100.00 [100.00, 100.00] | cleanco 96.67 | +3.33 [+0.00, +10.00] | within (edge) | 100.00 |
+| MX | u34 | models | 28 | 100.00 [100.00, 100.00] | cleanco 85.71 | +14.29 [+3.57, +28.57] | floor 100.00: pass | 100.00 |
+| NL | u31 | models | 42 | 95.24 [88.10, 100.00] | cleanco 95.24 | +0.00 [+0.00, +0.00] | tie | 95.24 |
+| NO | u33 | models | 19 | 100.00 [100.00, 100.00] | cleanco 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| PL | u34 | models | 36 | 86.11 [72.22, 97.22] | cleanco 77.78 | +8.33 [+0.00, +19.44] | floor 86.11: pass | 86.11 |
+| PT | u32 | models | 40 | 100.00 [100.00, 100.00] | cleanco 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| RO | u34 | models | 27 | 85.19 [70.37, 96.30] | cleanco 85.19 | +0.00 [+0.00, +0.00] | tie | 85.19 |
+| SE | u33 | models | 12 | 83.33 [58.33, 100.00] | cleanco 83.33 | +0.00 [+0.00, +0.00] | tie | 83.33 |
+| SI | u34 | models | 30 | 96.67 [90.00, 100.00] | cleanco 86.67 | +10.00 [+0.00, +20.00] | floor 96.67: pass | 96.67 |
+| SK | u34 | models | 25 | 100.00 [100.00, 100.00] | cleanco 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| SM | u32 | models | 38 | 100.00 [100.00, 100.00] | cleanco 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
+| US | u50n | models | 112 | 93.75 [89.29, 97.32] | cleanco 98.21 | -4.46 [-8.93, +0.00] | within (edge) | 93.75 |
+| US | u50n | tier1 | 112 | 93.75 [89.29, 97.32] | cleanco 98.21 | -4.46 [-8.93, +0.00] | within (edge) | 93.75 |
+| VA | u32 | models | 8 | 100.00 [100.00, 100.00] | cleanco 75.00 | +25.00 [+0.00, +62.50] | information (n<10 or several-people set) | 100.00 |
+
+
+### Extraction (information: the sets are touched)
+
+| Type (web) | gold | rules [CI] | tier1 [CI] | models [CI] | accurate [CI] | Best reference | Δ rules | Δ models | Δ accurate |
+|---|---|---|---|---|---|---|---|---|---|
+| phone | 104 | 99.03 [97.41, 100.00] | 99.03 [97.41, 100.00] | 99.03 [97.41, 100.00] | 99.03 [97.41, 100.00] | libphonenumber 99.03 | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| email | 88 | 98.88 [97.01, 100.00] | 98.88 [97.01, 100.00] | 98.88 [97.01, 100.00] | 98.88 [97.01, 100.00] | recognizers 92.22 | +6.66 [+2.25, +13.47] | +6.66 [+2.25, +13.47] | +6.66 [+2.25, +13.47] |
+| website | 16 | 58.18 [41.56, 73.33] | 58.18 [41.56, 73.33] | 58.18 [41.56, 73.33] | 58.18 [41.56, 73.33] | recognizers 58.18 | +0.00 [-3.16, +2.82] | +0.00 [-3.16, +2.82] | +0.00 [-3.16, +2.82] |
+| person | 15 | 17.91 [4.17, 32.65] | 19.35 [4.55, 34.37] | 20.34 [5.00, 36.07] | 20.34 [5.00, 36.07] | spacy 8.41 | +9.50 [-1.42, +21.50] | +11.92 [-0.53, +24.92] | +11.92 [-0.53, +24.92] |
+| org | 69 | 36.67 [27.75, 46.07] | 35.87 [26.90, 44.92] | 35.29 [26.74, 44.55] | 35.29 [26.74, 44.55] | spacy 10.95 | +25.71 [+16.46, +34.29] | +24.34 [+15.28, +32.53] | +24.34 [+15.28, +32.53] |
+| address | 73 | 83.97 [76.64, 90.28] | 83.97 [76.64, 90.28] | 83.97 [76.64, 90.28] | 83.97 [76.64, 90.28] |  |  |  |  |
+| record |  | 24.56 [16.51, 32.00] | 25.44 [17.14, 32.79] | 25.55 [17.22, 32.91] | 25.55 [17.22, 32.91] |  |  |  |  |
+
+| Type (text) | gold | rules [CI] | tier1 [CI] | models [CI] | accurate [CI] | Best reference | Δ rules | Δ models | Δ accurate |
+|---|---|---|---|---|---|---|---|---|---|
+| phone | 53 | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | libphonenumber 100.00 | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| email | 29 | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | 100.00 [100.00, 100.00] | recognizers 96.55 | +3.45 [+0.00, +11.11] | +3.45 [+0.00, +11.11] | +3.45 [+0.00, +11.11] |
+| website | 6 | 34.48 [9.52, 56.00] | 34.48 [9.52, 56.00] | 33.33 [9.09, 55.00] | 40.00 [16.22, 61.90] | recognizers 34.48 | +0.00 [-3.64, +3.13] | -1.15 [-4.15, +0.00] | +5.52 [-2.55, +18.42] |
+| person | 20 | 40.00 [17.78, 59.57] | 34.78 [15.38, 52.17] | 41.03 [19.51, 60.47] | 39.02 [17.65, 58.06] | spacy 61.29 | -21.29 [-47.13, +3.66] | -20.26 [-46.26, +4.10] | -22.27 [-46.42, +2.94] |
+| org | 38 | 60.32 [44.44, 72.46] | 55.56 [40.00, 68.66] | 53.52 [37.50, 66.67] | 52.63 [39.18, 65.06] | spacy 32.86 | +27.46 [+7.69, +45.43] | +20.66 [+0.89, +38.93] | +19.77 [+3.18, +35.05] |
+| address | 29 | 46.15 [24.39, 64.00] | 71.70 [53.85, 88.52] | 84.62 [71.79, 94.92] | 75.47 [60.00, 88.89] |  |  |  |  |
+| record |  | 31.68 [19.57, 43.24] | 31.48 [19.05, 42.74] | 35.29 [22.22, 47.06] | 31.48 [19.47, 42.86] |  |  |  |  |
+
+## Indicative speed rows for the model packages
+
+Not gate rows: those run once as `--class bench` at the gate. Heavy-class run, AMD Ryzen 9 7950X3D (16 cores, 32 threads), .NET SDK 10.0.403 (runtime 10.0.14), OneNLP 1.0.0, OneModel 1.3.0, one thread, load average 0.5 before and 19.9 after the run (other jobs arrived late in it, so the extraction rows are pessimistic). `tools/Eval/Speed` on 5,000 US training-dev addresses and 5,000 name-list dev names (never evaluation text); `tools/Eval/SpeedExtraction` on the benchmark project's eight synthetic pages of 24 staff blocks (steady state: 3 s warm-up, median of seven loops). Comparators: AddressParser 1.0.3, NameParserSharp 1.5.0, Microsoft.Recognizers.Text.Sequence 1.8.13.
+
+| Row | Ours | Comparator | Ours / comparator | Matched or better accuracy? |
+|---|---|---|---|---|
+| US address, `.Models.Tier1`, country given | 15,017 /s, 17.8 KB per item | AddressParser 4,393 /s | 0.29 (faster) | not measured on real sets (the comparator is US only); on the earlier synthetic US gold set it scored 92.6 field F1 against ours 100 |
+| US address, `.Models`, country given | 14,278 /s | same | 0.31 (faster) | as above |
+| US address, either package, no country (works the country out) | 7,716 /s Tier 1, 7,595 /s Models | same | 0.57 / 0.57 (faster) | as above |
+| Person and company name, `.Models.Tier1` (rules + model) | 15,946 /s, 17.6 KB per item | NameParserSharp 120,692 /s | **7.6 (slower)** | person tokens within the interval of python-nameparser (NameParserSharp is its port), below it in point score; it also classifies and parses companies |
+| Name, `.Models` | 15,404 /s | same | **7.8 (slower)** | as above |
+| Name, rules only | 72,751 /s | same | 1.7 (slower on this mix) | the earlier gate row (0.70) used the benchmark names |
+| Extraction from HTML, any tier | 1.13 ms/page | Recognizers 1.48 ms/page | 0.76 (faster) | the model is not used on web pages |
+| Extraction from text, rules only | 0.74 ms/page | same | 0.50 (faster) | |
+| Extraction from text, `.Models.Tier1` | 6.59 ms/page | same | **4.5 (slower)** | Recognizers finds phone, email and URL only |
+| Extraction from text, `.Models` | 5.91 ms/page | same | **4.0 (slower)** | |
+| Extraction from text, `.Models.Accurate` with `.Models` | 68.9 ms/page, 1.2 GB peak | same | **47 (slower)** | |
+| Model load and first call | Tier 1 105 ms, `.Models` 125 ms, Accurate 822 ms (extraction process: 689, 688, 2336 ms) | | | |
+| Peak working set (address and name run) | Tier 1 254 MB, `.Models` 314 MB, Accurate 808 MB | | | |
+
+The names and text-extraction rows with a model are slower than their managed comparator; the matched-or-better-accuracy clause is not met for names in point score (within the interval), so these are speed rows that miss for the gate. With a model the rules ask the model only where they refuse or leave a class open; on this name mix that is most items.
+
+## Text person, as shipped
+
+Rules only, which is what 1.0 ships and what the extraction package does without a model package: text person 40.00 [17.78, 59.57] against spaCy 61.29 [45.83, 75.76]: −21.29 [−47.13, +3.66]. With `.Models` 41.03, `.Models.Tier1` 34.78, `.Models.Accurate` (with `.Models`) 39.02. The four configurations are 20 to 26 points below spaCy (34.78 to 41.03); the interval of the difference includes zero only because the set has 20 gold persons. No claim of parity is made. Organization on text is above spaCy for the rules, `.Models` and `.Models.Accurate` (+27.5, +20.7 and +19.8, intervals above zero). OneNLP 1.0's multilingual model reads 50.00 on the same text (information row above); nothing from it ships.

@@ -6,11 +6,13 @@ using NameParser;
 using RecursiveAI.OneContact;
 using RecursiveAI.OneContact.Addresses.Parsing;
 using RecursiveAI.OneContact.Models;
+using RecursiveAI.OneContact.Models.Accurate;
 using RecursiveAI.OneContact.Models.Superset;
 using RecursiveAI.OneContact.Models.Tier1;
 using RecursiveAI.OneContact.Names;
 
 // usage: eval-speed <model.onenlp> <address dev jsonl> <names dev jsonl> [count]
+// With the environment variable ACCURATE=1 the file is the accurate-tier model (registered as the only model package, as the tool of its own project does).
 // With the environment variable SUPERSET=1 the file is the Tier 1 + Tier 2 model (registered at rank 2); otherwise it is the Tier 1 model.
 // Prints the SHA-256 of what the model says about every text (labels, offsets and the bits of every confidence), so two builds can be compared byte for byte.
 // Times parsing of the first <count> texts of each file with rules only, with rules and the Tier 1 model, and with the comparators; prints
@@ -22,13 +24,19 @@ List<string> names = Read(args[2], count);
 
 var load = Stopwatch.StartNew();
 bool superset = Environment.GetEnvironmentVariable("SUPERSET") == "1";
+bool accurate = Environment.GetEnvironmentVariable("ACCURATE") == "1";
 IAddressFieldModel addressModel;
 INameModel nameModel;
 string packageId;
 int rank;
 using (FileStream stream = File.OpenRead(modelPath))
 {
-    if (superset)
+    if (accurate)
+    {
+        AccurateModel m = AccurateModel.Load(stream);
+        (addressModel, nameModel, packageId, rank) = (m, m, AccurateModel.PackageId, 3);
+    }
+    else if (superset)
     {
         SupersetModel m = SupersetModel.Load(stream);
         (addressModel, nameModel, packageId, rank) = (m, m, SupersetModel.PackageId, 2);
@@ -48,11 +56,13 @@ Console.WriteLine("outputs sha256: " + OutputsHash(addressModel, nameModel, addr
 
 Time("address, rules only", addresses, t => RuleAddressParser.TryParse(t, Region.Unknown, out _, out _));
 USAddress.AddressParser theirs = new();
+Time("address, rules only, region US", addresses, t => RuleAddressParser.TryParse(t, Region.US, out _, out _));
 Time("address, AddressParser 1.0.3 (US regex)", addresses, t => theirs.ParseAddress(t.Replace("\n", ", ", StringComparison.Ordinal)));
 Time("name, rules only", names, t => NameParsing.Split(t));
 Time("name, NameParserSharp 1.5.0", names, t => _ = new HumanName(t));
 ContactModels.Register(packageId, rank, addressModel, nameModel);
 Time("address, rules + model", addresses, t => RuleAddressParser.TryParse(t, Region.Unknown, out _, out _));
+Time("address, rules + model, region US", addresses, t => RuleAddressParser.TryParse(t, Region.US, out _, out _));
 Time("name, rules + model", names, t => NameParsing.Split(t));
 Time("model.Tag alone", addresses, t => addressModel.Tag(t));
 Time("model.Analyze alone", names, t => nameModel.Analyze(t));

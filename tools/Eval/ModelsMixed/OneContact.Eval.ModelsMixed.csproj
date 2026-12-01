@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The same prediction writer as the rules tool, with the Tier 1 + Tier 2 model and the accurate-tier model both registered, as a project that
+       references both packages would have them. The accurate tier is the most specific for extraction and the fast tier stays the one used for
+       addresses and names, so this tool's address and name predictions should equal the fast tier's. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <NoWarn>$(NoWarn);CA1303;CA1848;CA2255</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Rules/Program.cs" Link="Program.cs" />
+    <ProjectReference Include="../../../src/OneContact.Models/OneContact.Models.csproj" />
+    <ProjectReference Include="../../../src/OneContact.Models.Accurate/OneContact.Models.Accurate.csproj" />
+  </ItemGroup>
+
+</Project>
