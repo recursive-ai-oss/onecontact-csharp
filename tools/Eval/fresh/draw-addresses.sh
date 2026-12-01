@@ -2,7 +2,8 @@
 # Draws the candidate pages and address drafts of fresh address evaluation sets, leaving out every host already used by any evaluation set,
 # and writes the rules' hinted pre-label next to each draft.
 #
-# usage: draw-addresses.sh <set root> <rules dll> <seed> <CC>=<blocks> [<CC>=<blocks> ...]
+# usage: draw-addresses.sh <set root> <rules dll> <seed> <CC>=<blocks>[:<pages>] [<CC>=<blocks>[:<pages>] ...]
+#   <pages> caps the captures read for that country (the fetch is slow when the crawl server throttles; a later run with a larger cap resumes).
 #   <set root> is a private directory (pages and drafts hold personal data). Countries ES CZ SK HR IM GB JE GG IE are drawn with the Tier 2 south
 #   selector (one folder per country; the blocks count 0 takes every block of the TLD); DE BE CH AT with the Tier 2 selector into <set root>/t2
 #   (pages carry their country); DK EE with the north selector (one folder per country); US and CA with the first selector (one folder per
@@ -28,6 +29,8 @@ if [ ! -f exclude-hosts.txt ]; then
 fi
 for spec in "$@"; do
   c=${spec%%=*}; n=${spec#*=}
+  export FETCH_TOTAL=1000000
+  case $n in *:*) export FETCH_TOTAL=${n#*:}; n=${n%%:*} ;; esac
   case $c in
     ES|CZ|SK|HR|IM|GB|JE|GG|IE)
       mkdir -p "$c"
