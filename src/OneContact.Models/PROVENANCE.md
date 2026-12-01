@@ -83,3 +83,7 @@ Each source's licence was read at the publisher before use; the quoted terms, ve
 ## Attribution
 
 See `THIRD-PARTY-NOTICES.md`.
+
+## Runtime
+
+The weights were trained on preview builds of OneNLP and OneModel and are unchanged. Loaded and run on RecursiveAI.OneNlp 1.0.0 and RecursiveAI.OneModel 1.3.0 they give byte-identical output to the preview build they were trained on: the address model's labels for 12,313 register-rendered development addresses (read with and without a country hint) and the extractor's output for 269 extraction inputs (web pages and plain text).

@@ -9,7 +9,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 work=${1:?usage: run-aot-gate.sh <work dir>}
 mkdir -p "$work"
 status=0
-for app in OneContact.AotSmoke OneContact.AotSmoke.Models OneContact.AotSmoke.ModelsSuperset OneContact.AotSmoke.ModelsAccurate OneContact.AotSmoke.ModelsMixed; do
+# AOT_APPS names a subset (space separated); the default is all five.
+for app in ${AOT_APPS:-OneContact.AotSmoke OneContact.AotSmoke.Models OneContact.AotSmoke.ModelsSuperset OneContact.AotSmoke.ModelsAccurate OneContact.AotSmoke.ModelsMixed}; do
   out=$work/$app
   # shellcheck disable=SC2086
   dotnet publish "$root/samples/$app" -c Release -r linux-x64 -o "$out" -warnaserror ${CPP_LINKER_ARGS:-} > "$work/$app.publish.log" 2>&1

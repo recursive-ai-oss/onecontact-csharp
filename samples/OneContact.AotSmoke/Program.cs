@@ -211,5 +211,10 @@ static async IAsyncEnumerable<ContactPage> Pages(ContactPage[] pages)
     }
 }
 
+// No model package is referenced here: text only a model could split is refused, and the reason names the package to add.
+OperationStatus modelStatus = PostalAddress.TryParse("100 broadway new york ny 10001", Region.US, out _, out ParseDetail modelDetail);
+Check(modelStatus == OperationStatus.InvalidData && modelDetail.PrimaryReason == ReasonCode.AddressModelRequired, "a text only a model can read is refused without one");
+Check(ReasonCode.AddressModelRequired.Description.Contains("RecursiveAI.OneContact.Models.Tier1", StringComparison.Ordinal), "the refusal names the package to add");
+
 Console.WriteLine(failures == 0 ? "OneContact AOT smoke: ok" : $"OneContact AOT smoke: {failures} failure(s)");
 return failures == 0 ? 0 : 1;

@@ -22,8 +22,26 @@ All packages share one version.
 | `RecursiveAI.OneContact` | the .NET base class library only | The value types, `Contacts`, keys and flags, JSON converters; phones, email, web addresses, addresses (structural layer for every country; rules for the Tier 1 and Tier 2 countries), names and companies |
 | `RecursiveAI.OneContact.Phones.Geo` | core | Geocoder, carrier and time-zone mappers for phone numbers |
 | `RecursiveAI.OneContact.Extraction` | core, OneHtml | `ContactExtractor`: markup readers, visible-text reading, obfuscation decoding, records, site merge |
+| `RecursiveAI.OneContact.Models.Tier1` | core, OneNLP, OneModel | Trained models for the United States and Canada: an address-field head, a name head and a contact-span head on one small shared encoder (about 10 MB) |
+| `RecursiveAI.OneContact.Models` | core, OneNLP, OneModel | The same heads for the United States, Canada, Mexico, Australia, the United Kingdom and the Latin-script countries of Europe (about 23 MB) |
+| `RecursiveAI.OneContact.Models.Accurate` | core, OneNLP, OneModel, the OneNLP distilled multilingual encoder | The same heads over a larger multilingual encoder, for contact details in running text (about 10 MB of heads plus the 136 MB encoder package) |
 
-The rules read what is certain (phone metadata, postcode patterns, region names, authority abbreviations, legal forms, titles, line structure) and say so in `ParseDetail`. They never read a text in the wrong country and never print a value the text does not contain. Text they cannot read is refused with a reason: when only a trained model could fill a field, the reason names the package that does so, available from 1.1; when the country cannot be told, `address.country-undetermined` asks you to give one.
+The rules read what is certain (phone metadata, postcode patterns, region names, authority abbreviations, legal forms, titles, line structure) and say so in `ParseDetail`. They never read a text in the wrong country and never print a value the text does not contain. Text they cannot read is refused with a reason: when only a trained model could fill a field, the reason names the package that does so; when the country cannot be told, `address.country-undetermined` asks you to give one.
+
+### Model packages
+
+```
+dotnet add package RecursiveAI.OneContact.Models
+```
+
+Reference one model package next to `RecursiveAI.OneContact` and nothing else changes in your code: the package registers itself, the parsers ask it only for what the rules leave open, and a model never overrules a rule hit. `ParseDetail` says for each field whether a rule or the model decided it. The weights are embedded in the package's assembly, so there is no download and no file to ship, and the package works in NativeAOT and trimmed applications. Models run on OneNLP and OneModel in managed code.
+
+- `RecursiveAI.OneContact.Models.Tier1` covers the United States and Canada. `RecursiveAI.OneContact.Models` covers those and the other countries with full address support; when both are referenced the larger one is used.
+- `RecursiveAI.OneContact.Models.Accurate` reads contact details in running text with a larger encoder. Referenced next to a fast-tier package it serves `RecursiveAI.OneContact.Extraction` on plain text, and the fast-tier package keeps serving address and name normalization.
+- Without a model package, text only a model could read is refused with `address.model-required`, which names the package to add.
+- The registers, name lists and other data the weights were trained on, with their licences, are in each package's `PROVENANCE.md` and `THIRD-PARTY-NOTICES.md`. `RecursiveAI.OneContact.Models` and `.Accurate` were trained in part on OpenStreetMap addresses: © OpenStreetMap contributors, ODbL 1.0.
+
+Details: [docs/models.md](docs/models.md), [docs/models-superset.md](docs/models-superset.md), [docs/models-accurate.md](docs/models-accurate.md).
 
 ## Quick start
 
@@ -137,7 +155,7 @@ The library is measured against the leaders it replaces. Every number below was 
 | Address standardization, Tier 2 countries | the posts' and UPU's published examples, five example sets | examples reproduced | 316 / 316 (five example sets of 57, 54, 51, 65 and 89) | national postal authorities, UPU addressing sheets | exact |
 | Structural address layer | every libaddressinput region, generated cases | mismatches | 0 of 32,883, with 4 documented intended differences | libaddressinput (released build) | exact, with the 4 differences |
 
-Fuzzing: every parser and loader the packages ship (20 targets: phone strings, the matcher, as-you-type, phone and short-number metadata, email, web addresses, IDNA, addresses, names, companies, `Contacts.Normalize`, HTML and text extraction, the model-file loader that ships with the 1.1 packages, JSON converters and the compiled-table reader) was fuzzed for 600 seconds each with AFL++ and SharpFuzz. One bug turned up (a negative span length in the address reader) and is fixed with a regression test; the rerun of that target found none. See [fuzz/README.md](fuzz/README.md).
+Fuzzing: every parser and loader the packages ship (20 targets: phone strings, the matcher, as-you-type, phone and short-number metadata, email, web addresses, IDNA, addresses, names, companies, `Contacts.Normalize`, HTML and text extraction, the model-file loader of the model packages, JSON converters and the compiled-table reader) was fuzzed for 600 seconds each with AFL++ and SharpFuzz. One bug turned up (a negative span length in the address reader) and is fixed with a regression test; the rerun of that target found none. See [fuzz/README.md](fuzz/README.md).
 
 The four intended differences of the structural layer: (1) we ship a newer data snapshot than the reference build's built-in table; (2) a country with no separate Latin layout uses its main layout, where the reference uses a default one; (3) any language tag with a `Latn` script subtag selects the Latin layout; (4) the convenience `Create` lowercases tags and maps `_` to `-`.
 
@@ -177,6 +195,9 @@ The US-only comparator assumes a US address, so the address row gives OneContact
 | `RecursiveAI.OneContact` | 1.39 MB | about 2 GB of data |
 | `RecursiveAI.OneContact.Phones.Geo` | 1.52 MB | |
 | `RecursiveAI.OneContact.Extraction` | 0.21 MB | |
+| `RecursiveAI.OneContact.Models.Tier1` | 9.43 MB | |
+| `RecursiveAI.OneContact.Models` | 21.2 MB | |
+| `RecursiveAI.OneContact.Models.Accurate` | 9.27 MB, plus the 136 MB encoder package | |
 
 Trained-model quality rows (address parsing, names, legal forms and extraction against libpostal, probablepeople, python-nameparser, cleanco and spaCy) are published with the model packages in 1.1.
 
@@ -189,7 +210,7 @@ dotnet build OneContact.Release.slnx -c Release
 dotnet test --solution OneContact.Release.slnx -c Release
 ```
 
-`OneContact.Release.slnx` holds the packages, their tests and samples, and restores from nuget.org; `OneContact.slnx` adds the model packages, tools and benchmarks, which need preview packages that are not on nuget.org yet. Build output goes outside the source tree: set `ONECONTACT_ARTIFACTS` to a directory, or leave it unset to use `artifacts/`. How the code and its data fit together: [docs/architecture.md](docs/architecture.md). Where the tools keep data, models and evaluation sets: [docs/tools-environment.md](docs/tools-environment.md). All documentation: [docs/index.md](docs/index.md).
+`OneContact.Release.slnx` holds the six packages, their tests and samples, and restores from nuget.org; `OneContact.slnx` adds the training recipes, tools, benchmarks and the model samples. The model packages embed trained weights, which are not in git: they are the assets of a GitHub release, and `tools/weights/fetch.sh` downloads them and checks each against the manifest in its package ([docs/models.md](docs/models.md)). Without them the model projects still build and their tests skip. Build output goes outside the source tree: set `ONECONTACT_ARTIFACTS` to a directory, or leave it unset to use `artifacts/`. How the code and its data fit together: [docs/architecture.md](docs/architecture.md). Where the tools keep data, models and evaluation sets: [docs/tools-environment.md](docs/tools-environment.md). All documentation: [docs/index.md](docs/index.md).
 
 Licensed `MIT OR Apache-2.0`. Copyright (c) Recursive AI, LLC. Third-party data is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

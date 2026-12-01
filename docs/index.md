@@ -1,6 +1,6 @@
 # OneContact documentation
 
-Start with the [README](../README.md) for the packages, the quick start and the results. Documents about the trained model packages are marked *from 1.1*. Coming from another library? Read [migrating.md](migrating.md) first. The rest of this folder is ordered the way you will probably need it. Documents marked *maintainer* describe how the project is built and measured, not how to use it.
+Start with the [README](../README.md) for the packages, the quick start and the results. Coming from another library? Read [migrating.md](migrating.md) first. The rest of this folder is ordered the way you will probably need it. Documents marked *maintainer* describe how the project is built and measured, not how to use it.
 
 ## Using the library
 
@@ -33,8 +33,8 @@ Start with the [README](../README.md) for the packages, the quick start and the 
 ### Extraction
 - [extraction.md](extraction.md): `ContactExtractor`: structured markup, visible text, obfuscation decoding, records, site merge, disagreements, limits. It carries the data-protection note.
 
-### Models (from 1.1)
-Version 1.0 runs on rules and markup alone. The model packages follow in 1.1, after OneNLP 1.0; these documents describe them and the seam in core that they plug into.
+### Models
+The model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models` and `.Models.Accurate`) read what the rules leave open. Without one, the rules and markup work alone. These documents describe the packages and the seam in core that they plug into.
 - [models.md](models.md): how a model package reaches the parsers, what the Tier 1 model is, how it was trained.
 - [models-superset.md](models-superset.md): the `RecursiveAI.OneContact.Models` package (United States, Canada and the Tier 2 countries).
 - [models-accurate.md](models-accurate.md): the `RecursiveAI.OneContact.Models.Accurate` package.
