@@ -3,8 +3,10 @@
 # and writes the rules' hinted pre-label next to each draft.
 #
 # usage: draw-addresses.sh <set root> <rules dll> <seed> <CC>=<blocks> [<CC>=<blocks> ...]
-#   <set root> is a private directory (pages and drafts hold personal data). Countries ES CZ SK HR IM are drawn with the Tier 2 south selector
-#   (one folder per country); DE BE CH with the Tier 2 selector into <set root>/t2 (pages carry their country).
+#   <set root> is a private directory (pages and drafts hold personal data). Countries ES CZ SK HR IM GB JE GG IE are drawn with the Tier 2 south
+#   selector (one folder per country; the blocks count 0 takes every block of the TLD); DE BE CH AT with the Tier 2 selector into <set root>/t2
+#   (pages carry their country); DK EE with the north selector (one folder per country); US and CA with the first selector (one folder per
+#   country: US from the .com/.org/.net/.us/.edu/.gov/.biz/.info hosts balanced across those TLDs, CA from .ca hosts).
 #   Environment: PRIVATE_ROOT (default $ONECONTACT_EVAL, then ~/onecontact/eval/private) is scanned for existing page stores;
 #   EXTRA_EXCLUDE names a file of further hosts to skip, one per line (for example the hosts of a training crawl);
 #   CRAWL (default CC-MAIN-2026-43); FETCH_THREADS (default 2, the polite limit); ADDRESSES (drafts per country, default 150).
@@ -27,13 +29,34 @@ fi
 for spec in "$@"; do
   c=${spec%%=*}; n=${spec#*=}
   case $c in
-    ES|CZ|SK|HR|IM)
+    ES|CZ|SK|HR|IM|GB|JE|GG|IE)
       mkdir -p "$c"
+      [ "$n" -gt 0 ] || n=100000
       [ -s "$c/candidates.jsonl" ] || python3 "$here/../tier2-south/select-pages.py" "$crawl" "$c" "$seed" "$c" "$n" "$root/exclude-hosts.txt"
       python3 "$here/../crawl/fetch-pages.py" "$c" 1000000 "$threads"
       python3 "$here/../tier2-south/extract-candidates.py" "$c" "$c/pages.jsonl" drafts "$seed" "$na" 0 0
       ;;
-    DE|BE|CH)
+    US|CA)
+      mkdir -p "$c"
+      if [ ! -s "$c/candidates.jsonl" ]; then
+        if [ "$c" = US ]; then us=$n; ca=0; else us=0; ca=$n; fi
+        EXCLUDE_HOSTS="$root/exclude-hosts.txt" python3 "$here/../crawl/select-pages.py" "$crawl" "$c" "$seed" "$us" "$ca" balanced
+      fi
+      python3 "$here/../crawl/fetch-pages.py" "$c" 1000000 "$threads"
+      python3 "$here/../crawl/extract-candidates.py" "$c" "$seed" "$na" 0 0
+      mv "$c/draft-address-$c.jsonl" drafts/
+      rm -f "$c"/draft-name-*.jsonl "$c"/draft-address-*.jsonl
+      ;;
+    DK|EE)
+      mkdir -p "$c"
+      lc=$(echo "$c" | tr 'A-Z' 'a-z')
+      [ -s "$c/candidates.jsonl" ] || { python3 "$here/../tier2-north/select-pages.py" "$crawl" "$c" "$seed" "$root/exclude-hosts.txt" "$lc:$([ "$n" -gt 0 ] && echo "$n" || echo all)"; cat "$c"/candidates-*.jsonl > "$c/candidates.jsonl"; }
+      python3 "$here/../crawl/fetch-pages.py" "$c" 1000000 "$threads"
+      python3 "$here/../tier2-north/extract-candidates.py" "$c" "$seed" "$lc" "$na" 0 0
+      mv "$c/draft-address-$c.jsonl" drafts/
+      rm -f "$c"/draft-name-*.jsonl
+      ;;
+    DE|BE|CH|AT)
       mkdir -p t2
       lc=$(echo "$c" | tr 'A-Z' 'a-z')
       [ -f "t2/.selected-$c" ] || { EXCLUDE_HOSTS="$root/exclude-hosts.txt" python3 "$here/../crawl/select-pages-t2.py" "$crawl" t2 "$seed" "$lc=$n"; touch "t2/.selected-$c"; }
