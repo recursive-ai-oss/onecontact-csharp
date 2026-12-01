@@ -6,7 +6,8 @@ usage: select.py <crawl-id> <out-dir> <seed> web|ugc <blocks-us> <blocks-ca> [--
 Like the address and name selection (tools/Eval/crawl/select-pages.py), it reads the crawl's cluster.idx and draws random index
 blocks with a fixed seed, then keeps HTML captures with status 200 from those blocks, at most two per host per block. Hosts that
 appear in any `candidates.jsonl` of an `--exclude` directory are skipped, so a page or host used for another evaluation set can
-never be drawn again.
+never be drawn again. The hosts listed (one per line) in the file named by EXCLUDE_HOSTS are skipped too (see ../fresh/exclude.py
+build); a leading `www.` is ignored when comparing.
 
 web: contact, about, team, staff and location paths, the site root, and (about one in six) pages with any other path, so that
      pages with no contact data are in the draw.
@@ -36,6 +37,9 @@ for d in exclude_dirs:
     if os.path.exists(p):
         for line in open(p, encoding="utf-8"):
             excluded.add(json.loads(line)["host"])
+
+if os.environ.get("EXCLUDE_HOSTS"):
+    excluded |= {l.strip().lower().removeprefix("www.") for l in open(os.environ["EXCLUDE_HOSTS"], encoding="utf-8") if l.strip()}
 
 base = f"{cc.DATA}cc-index/collections/{crawl}/indexes/"
 idx_path = os.path.join(out, "cluster.idx")
@@ -88,7 +92,7 @@ with open(os.path.join(out, "candidates.jsonl"), "w", encoding="utf-8") as fo:
             if not m:
                 continue
             host, path = m.group(1).lower(), (m.group(2) or "/") + (m.group(3) or "")
-            if host in excluded:
+            if host in excluded or host.removeprefix("www.") in excluded:
                 continue
             if kind == "web":
                 ok = bool(WEB.search(path)) or path in ("/", "/index.html", "/index.php") or rng.random() < 0.02
