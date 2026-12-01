@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Information row: the person and organization entities of OneNLP 1.0's English fast-tier model and of its distilled multilingual model, over the visible text of
+       the extraction evaluation sets, in the format the extraction scorer reads. Nothing here ships. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <AssemblyName>$(PackagePrefix)$(LibName).Eval</AssemblyName>
+    <!-- The extraction library lets the assembly of this name see its internals (the page view helpers need them). -->
+    <RootNamespace>OneContact.Eval.Extract</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CA1303;CA1848;CA1031</NoWarn>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../Extract/Io.cs" Link="Io.cs" />
+    <PackageReference Include="RecursiveAI.OneNlp" />
+    <PackageReference Include="RecursiveAI.OneNlp.Models.English" />
+    <PackageReference Include="RecursiveAI.OneNlp.Models.Multilingual" />
+    <ProjectReference Include="../../../src/OneContact.Extraction/OneContact.Extraction.csproj" />
+  </ItemGroup>
+
+</Project>

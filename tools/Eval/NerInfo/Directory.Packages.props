@@ -1,0 +1,9 @@
+<Project>
+  <!-- An information-only tool: the released OneNLP 1.0 packages are named here, so the repository's own package list stays as it is. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
+  <ItemGroup>
+    <PackageVersion Include="RecursiveAI.OneNlp" Version="1.0.0" />
+    <PackageVersion Include="RecursiveAI.OneNlp.Models.English" Version="1.0.0" />
+    <PackageVersion Include="RecursiveAI.OneNlp.Models.Multilingual" Version="1.0.0" />
+  </ItemGroup>
+</Project>

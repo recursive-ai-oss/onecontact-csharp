@@ -15,6 +15,7 @@
     <PackageReference Include="NameParserSharp" />
     <ProjectReference Include="../../../src/OneContact.Models.Tier1/OneContact.Models.Tier1.csproj" />
     <ProjectReference Include="../../../src/OneContact.Models/OneContact.Models.csproj" />
+    <ProjectReference Include="../../../src/OneContact.Models.Accurate/OneContact.Models.Accurate.csproj" />
   </ItemGroup>
 
 </Project>

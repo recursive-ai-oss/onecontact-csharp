@@ -1,0 +1,97 @@
+# Frozen evaluation sets behind the trained rows. dir is relative to the private evaluation root (ONECONTACT_EVAL, default ~/onecontact/eval/private).
+# status: gating | gating-hinted (no-hint rows touched) | touched | superseded | retired. Item text never appears here, only counts and hash prefixes.
+key	dir	kind	country	items	sha256_8	status	note
+t1	sets	address	US	229	acda9231	touched	policy candidates cand1-3 were scored on it
+t1	sets	address	CA	231	2bd42432	touched	policy candidates cand1-3 were scored on it
+t1	sets	name	US	203	f81eb427	retired	training mix chosen on it; manifest status touched
+t1	sets	name	CA	208	1439ede7	retired	training mix chosen on it; manifest status touched
+u50n	u50/sets-names	name	US	271	66282ba7	gating	fresh; replaces the u11 name sets
+u50n	u50/sets-names	name	CA	307	cb68d437	gating	fresh; replaces the u11 name sets
+u50r	u50/sets-ro-mx	address	MX	144	955cc190	gating	fresh; replaces the n=27 u34 set
+u50r	u50/sets-ro-mx	address	RO	141	40e36a55	gating	fresh; replaces the n=28 u34 set
+u50r	u50/sets-ro-mx	name	MX	12	ac270d63	gating	several-people strings only (class multiple)
+u50r	u50/sets-ro-mx	name	RO	9	5492b3e9	gating	several-people strings only (class multiple)
+u31	tier2/u31/ctx/sets	address	FR	101	183786fe	gating	
+u31	tier2/u31/ctx/sets	address	DE	117	c3e805aa	superseded	u53 gates (tuned in development)
+u31	tier2/u31/ctx/sets	address	NL	117	66a6fc68	gating	
+u31	tier2/u31/ctx/sets	address	BE	95	9171cfc4	superseded	u53 gates
+u31	tier2/u31/ctx/sets	address	AT	90	9b622375	gating-hinted	no-hint rows were diagnosed on it (country inference work)
+u31	tier2/u31/ctx/sets	address	CH	99	dcf92336	superseded	u53 gates
+u31	tier2/u31/ctx/sets	address	LU	92	9d802e2d	gating	
+u31	tier2/u31/ctx/sets	address	LI	117	1b9f0221	gating	
+u31	tier2/u31/ctx/sets	address	MC	38	3538595a	gating	small
+u31	tier2/u31/ctx/sets	name	FR	58	f9663acb	gating	
+u31	tier2/u31/ctx/sets	name	DE	66	417c1ffa	gating	
+u31	tier2/u31/ctx/sets	name	NL	82	688d68c4	gating	
+u31	tier2/u31/ctx/sets	name	BE	64	5d21f50c	gating	
+u31	tier2/u31/ctx/sets	name	AT	68	62d52694	gating	
+u31	tier2/u31/ctx/sets	name	CH	70	59b47d4d	gating	
+u31	tier2/u31/ctx/sets	name	LU	67	23d17e68	gating	
+u31	tier2/u31/ctx/sets	name	LI	59	f78761d2	gating	
+u31	tier2/u31/ctx/sets	name	MC	36	5de48725	gating	
+u32	tier2/u32/sets	address	GB	142	eb13c309	touched	u61 rules work scored on it
+u32	tier2/u32/sets	address	JE	51	e6fcdd7f	touched	u61
+u32	tier2/u32/sets	address	GG	24	b005d969	touched	u61
+u32	tier2/u32/sets	address	IM	59	0538d8c1	superseded	u61 tuned on it; u53 gates (n=25)
+u32	tier2/u32/sets	address	IE	92	2a5404a6	touched	u61 no-hint inference scored on it
+u32	tier2/u32/sets	address	ES	69	47d26c41	superseded	u53 gates
+u32	tier2/u32/sets	address	PT	55	85ba576f	gating	u39 web-form rules for PT/IT/MT/IE/ES were written after failures on this set: check with the u39 report
+u32	tier2/u32/sets	address	IT	60	08e00c31	gating	as PT
+u32	tier2/u32/sets	address	MT	49	55e1dc61	gating	as PT
+u32	tier2/u32/sets	address	SM	61	6179c8a4	gating	
+u32	tier2/u32/sets	address	VA	6	981e8104	gating	n=6: floor only
+u32	tier2/u32/sets	address	AD	46	f7a3918b	gating	
+u32	tier2/u32/sets	name	GB	91	d519b47c	gating	
+u32	tier2/u32/sets	name	JE	75	e133993d	gating	
+u32	tier2/u32/sets	name	GG	67	330e519e	gating	
+u32	tier2/u32/sets	name	IM	74	c4282faf	gating	
+u32	tier2/u32/sets	name	IE	80	f56a5107	gating	
+u32	tier2/u32/sets	name	ES	84	c47449a3	gating	
+u32	tier2/u32/sets	name	PT	81	578d2ed1	gating	
+u32	tier2/u32/sets	name	IT	105	ab220963	gating	
+u32	tier2/u32/sets	name	MT	75	1cbab657	gating	
+u32	tier2/u32/sets	name	SM	74	284cc3d4	gating	
+u32	tier2/u32/sets	name	VA	21	5e65c22b	gating	
+u32	tier2/u32/sets	name	AD	18	eea71dee	gating	
+u33	tier2/u33/sets	address	DK	81	a092aff1	touched	scored twice; a rule was tightened between the scores
+u33	tier2/u33/sets	address	SE	49	f9bd6572	gating	
+u33	tier2/u33/sets	address	FI	103	b07d4dd3	gating	
+u33	tier2/u33/sets	address	NO	85	a031a8c2	gating	
+u33	tier2/u33/sets	address	IS	40	d5e99958	gating	
+u33	tier2/u33/sets	address	EE	91	e3bc489b	touched	u61/u62 inference work scored on it
+u33	tier2/u33/sets	address	LV	66	9160cf71	gating	
+u33	tier2/u33/sets	address	LT	19	ac459bbb	gating	n=19
+u33	tier2/u33/sets	name	DK	55	6f51c69a	gating	
+u33	tier2/u33/sets	name	SE	31	38c367fe	gating	
+u33	tier2/u33/sets	name	FI	54	53052c6a	gating	
+u33	tier2/u33/sets	name	NO	51	5a8b37d0	gating	
+u33	tier2/u33/sets	name	IS	20	c505184b	gating	
+u33	tier2/u33/sets	name	EE	46	143a99d5	gating	
+u33	tier2/u33/sets	name	LV	36	e4eaee70	gating	
+u33	tier2/u33/sets	name	LT	35	18092961	gating	
+u34	tier2/u34/sets	address	PL	128	61f2a6a9	gating	the slash house-number scoring convention was chosen after the first PL score (applies to every system)
+u34	tier2/u34/sets	address	CZ	92	ffa23364	superseded	u53 gates
+u34	tier2/u34/sets	address	SK	121	f9fe7cb4	superseded	u53 gates
+u34	tier2/u34/sets	address	SI	114	bbf461ca	gating	
+u34	tier2/u34/sets	address	HR	116	edca5043	superseded	u53 gates
+u34	tier2/u34/sets	address	HU	103	776fbc21	gating	
+u34	tier2/u34/sets	address	RO	28	5204df1e	superseded	u50 (n=141) gates
+u34	tier2/u34/sets	address	MX	27	5d51075d	superseded	u50 (n=144) gates
+u34	tier2/u34/sets	address	AU	123	d94adace	gating	
+u34	tier2/u34/sets	name	PL	62	38eba6bd	gating	
+u34	tier2/u34/sets	name	CZ	87	d497807a	gating	
+u34	tier2/u34/sets	name	SK	62	9759d3a1	gating	
+u34	tier2/u34/sets	name	SI	48	98e8563f	gating	
+u34	tier2/u34/sets	name	HR	48	298efb7b	gating	
+u34	tier2/u34/sets	name	HU	44	e9b52947	gating	
+u34	tier2/u34/sets	name	RO	47	5f60e4c0	gating	
+u34	tier2/u34/sets	name	MX	51	15d0c1e9	gating	
+u34	tier2/u34/sets	name	AU	51	3aa5bc16	gating	
+u53	u53/sets	address	ES	132	3ae40723	gating	scored once with the u43 weights before this unit
+u53	u53/sets	address	CZ	131	869e33bd	gating	scored once with the u43 weights before this unit
+u53	u53/sets	address	SK	134	eef37373	gating	scored once with the u43 weights before this unit
+u53	u53/sets	address	HR	133	1a392f75	gating	scored once with the u43 weights before this unit
+u53	u53/sets	address	BE	112	ddada59e	gating	scored once with the u43 weights before this unit
+u53	u53/sets	address	CH	122	d11c8efd	gating	scored once with the u43 weights before this unit
+u53	u53/sets	address	DE	123	e42086c1	gating	scored once with the u43 weights before this unit
+u53	u53/sets	address	IM	25	f0b1bd5b	gating	scored once with the u43 weights before this unit; n=25

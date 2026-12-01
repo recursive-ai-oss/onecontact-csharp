@@ -199,7 +199,92 @@ The US-only comparator assumes a US address, so the address row gives OneContact
 | `RecursiveAI.OneContact.Models` | 21.2 MB | |
 | `RecursiveAI.OneContact.Models.Accurate` | 9.27 MB, plus the 136 MB encoder package | |
 
-Trained-model quality rows (address parsing, names, legal forms and extraction against libpostal, probablepeople, python-nameparser, cleanco and spaCy) are published with the model packages in 1.1.
+### Trained models
+
+What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Models.Accurate`) add to the rules, measured on frozen pages of real websites (Common Crawl, each item checked and labelled by a reviewer; the sets are private, only aggregates are published). The rules read first and the model only decides what they leave open. The tables show the `.Models` package; the others, the sets and the 95% intervals (a paired bootstrap, 1000 resamples) are in [docs/maintainers/trained-rows-1.1.md](docs/maintainers/trained-rows-1.1.md) and its `.tsv`.
+
+**Address parsing**, field F1 on the coarse labels, against the better of libpostal 1.1.4 and Senzing's model 1.2.0 (the reference runs with and without the country's name added to its input). Where the interval of the difference includes zero the row is within noise; the sets are small, so read the item counts.
+
+| Country | Items | Ours, country given | Best of libpostal 1.1.4 and Senzing 1.2.0 | Difference [95% CI] | Ours, no country | Difference [95% CI] |
+|---|---|---|---|---|---|---|
+| AD | 46 | 78.9 | 83.0 | -4.1 [-10.5, +1.6] | 79.9 | -2.4 [-7.8, +2.8] |
+| AT | 90 | 92.2 | 90.9 | +1.4 [-2.5, +5.2] | not gated | |
+| AU | 123 | 96.0 | 94.9 | +1.1 [-1.4, +3.3] | 94.5 | -0.4 [-3.7, +2.4] |
+| BE | 112 | 93.5 | 92.9 | +0.7 [-2.2, +3.6] | 92.2 | -0.7 [-3.5, +2.3] |
+| CH | 122 | 94.5 | 91.8 | +2.6 [+0.1, +5.1] | 93.7 | +2.7 [-0.4, +5.7] |
+| CZ | 131 | 96.7 | 93.2 | +3.5 [+1.6, +5.7] | 96.4 | +3.1 [+1.3, +5.4] |
+| DE | 123 | 92.0 | 88.0 | +4.0 [+1.1, +7.2] | 91.3 | +3.2 [+0.2, +6.5] |
+| ES | 132 | 88.1 | 82.8 | +5.3 [+1.7, +9.1] | 82.2 | -0.6 [-3.9, +3.0] |
+| FI | 103 | 96.3 | 88.8 | +7.4 [+3.8, +11.3] | 94.6 | +7.5 [+3.9, +11.8] |
+| FR | 101 | 86.2 | 80.9 | +5.3 [+0.7, +9.7] | 85.6 | +4.7 [-0.1, +9.3] |
+| HR | 133 | 95.4 | 93.8 | +1.6 [-0.6, +3.6] | 95.3 | +1.5 [-0.6, +3.5] |
+| HU | 103 | 92.4 | 91.4 | +1.0 [-2.2, +4.3] | 91.6 | +0.2 [-3.4, +3.8] |
+| IM | 25 | 87.5 | 91.9 | -4.4 [-10.9, +0.9] | 85.3 | -6.6 [-14.0, +0.0] |
+| IS | 40 | 91.3 | 92.4 | -1.1 [-6.8, +5.1] | 91.3 | -0.8 [-6.8, +5.8] |
+| IT | 60 | 96.0 | 89.3 | +6.7 [+3.3, +10.4] | 92.9 | +3.5 [-1.1, +7.8] |
+| LI | 117 | 95.1 | 92.4 | +2.6 [-0.2, +5.7] | 95.1 | +2.6 [-0.2, +5.7] |
+| LT | 19 | 91.6 | 89.8 | +1.8 [-2.6, +7.1] | 86.8 | -1.8 [-11.5, +7.9] |
+| LU | 92 | 91.2 | 85.2 | +6.0 [+1.7, +10.4] | 92.0 | +6.8 [+2.5, +10.9] |
+| LV | 66 | 93.6 | 89.7 | +3.9 [+0.3, +8.0] | 93.6 | +3.9 [+0.3, +8.0] |
+| MC | 38 | 87.3 | 78.1 | +9.2 [+1.7, +17.3] | 87.3 | +9.2 [+1.7, +17.3] |
+| MT | 49 | 75.1 | 42.7 | +32.3 [+22.2, +43.4] | 78.5 | +37.5 [+27.9, +48.6] |
+| MX | 144 | 78.1 | 66.3 | +11.8 [+7.1, +16.4] | 77.2 | +10.9 [+6.3, +15.7] |
+| NL | 117 | 97.6 | 58.2 | +39.4 [+34.9, +43.6] | 97.6 | +41.5 [+37.1, +46.0] |
+| NO | 85 | 93.4 | 94.8 | -1.4 [-4.3, +1.7] | 92.2 | -1.2 [-4.7, +2.6] |
+| PL | 128 | 97.9 | 95.5 | +2.4 [+0.5, +4.4] | 97.9 | +2.4 [+0.5, +4.4] |
+| PT | 55 | 79.2 | 73.8 | +5.4 [-1.1, +11.5] | 79.2 | +5.4 [-1.1, +11.5] |
+| RO | 141 | 73.3 | 68.2 | +5.1 [+0.5, +9.7] | 73.0 | +5.5 [+0.6, +10.2] |
+| SE | 49 | 97.1 | 96.1 | +1.0 [-2.2, +5.1] | 95.6 | -0.1 [-4.0, +4.5] |
+| SI | 114 | 96.6 | 95.7 | +0.9 [-0.7, +2.6] | 97.0 | +2.2 [+0.3, +4.5] |
+| SK | 134 | 95.6 | 94.2 | +1.4 [+0.1, +3.0] | 95.4 | +1.8 [-0.2, +4.2] |
+| SM | 61 | 85.7 | 75.6 | +10.1 [+2.9, +16.5] | 86.1 | +10.6 [+3.8, +16.8] |
+
+**Names**, accuracy per word for person and company names, classification (person, company, several people) and legal-form detection, against python-nameparser 2.8.2, probablepeople 0.5.6 and cleanco 2.3 (the best of them in brackets). Where no reference reaches 80 the row is held to our own first score, its floor (shown as `floor`).
+
+| Country | Person tokens | Company tokens | Class | Legal form |
+|---|---|---|---|---|
+| AD |  | 97.1 (floor 97.14) | 100.0 (probablepeopl 88.9) | 100.0 (floor 100.00) |
+| AT | 95.1 (nameparser 95.1) | 54.9 (probablepeopl 63.4) | 79.4 (floor 79.41) | 96.8 (cleanco 96.8) |
+| AU | 100.0 (nameparser 100.0) | 83.3 (floor 83.33) | 86.3 (floor 86.27) | 100.0 (floor 100.00) |
+| BE | 89.0 (nameparser 89.0) | 51.3 (probablepeopl 61.8) | 73.4 (probablepeopl 75.0) | 100.0 (floor 100.00) |
+| CA | 95.2 (nameparser 98.1) | 87.0 (probablepeopl 87.2) | 93.2 (probablepeopl 94.8) | 99.2 (cleanco 96.7) |
+| CH | 95.6 (nameparser 100.0) | 68.2 (probablepeopl 71.6) | 80.0 (floor 80.00) | 94.3 (cleanco 97.1) |
+| CZ | 100.0 (nameparser 97.0) | 90.7 (floor 90.74) | 97.7 (floor 97.70) | 100.0 (floor 100.00) |
+| DE | 95.2 (nameparser 95.2) | 61.4 (probablepeopl 64.3) | 78.8 (probablepeopl 80.3) | 96.8 (cleanco 93.5) |
+| DK | 93.6 (nameparser 93.6) | 72.7 (floor 72.73) | 89.1 (probablepeopl 81.8) | 95.8 (cleanco 95.8) |
+| EE | 96.2 (nameparser 100.0) | 98.2 (floor 98.15) | 97.8 (probablepeopl 84.8) | 100.0 (cleanco 95.0) |
+| ES | 100.0 (nameparser 89.2) | 99.4 (floor 99.40) | 100.0 (probablepeopl 82.1) | 100.0 (cleanco 92.9) |
+| FI | 89.6 (nameparser 89.6) | 87.0 (floor 87.04) | 96.3 (floor 96.30) | 88.9 (cleanco 83.3) |
+| FR | 95.6 (nameparser 97.1) |  |  | 92.6 (cleanco 88.9) |
+| GB | 91.6 (nameparser 96.8) | 96.8 (probablepeopl 81.4) | 98.9 (probablepeopl 93.4) | 100.0 (cleanco 90.7) |
+| GG | 100.0 (nameparser 100.0) | 100.0 (probablepeopl 91.1) | 100.0 (probablepeopl 92.5) | 100.0 (cleanco 81.5) |
+| HR | 97.7 (nameparser 97.7) | 80.0 (floor 80.00) | 87.5 (floor 87.50) | 96.8 (cleanco 96.8) |
+| HU | 96.1 (floor 96.08) | 94.8 (floor 94.81) | 100.0 (probablepeopl 81.8) | 83.3 (cleanco 83.3) |
+| IE | 93.8 (nameparser 97.9) | 100.0 (probablepeopl 90.1) | 100.0 (probablepeopl 91.2) | 100.0 (cleanco 93.0) |
+| IM | 100.0 (nameparser 98.8) | 100.0 (probablepeopl 92.6) | 100.0 (probablepeopl 91.9) | 100.0 (cleanco 85.7) |
+| IS |  | 96.2 (floor 96.15) | 100.0 (floor 100.00) | 100.0 (cleanco 100.0) |
+| IT | 97.2 (nameparser 98.3) | 99.3 (floor 99.26) | 100.0 (floor 100.00) | 100.0 (cleanco 95.0) |
+| JE | 100.0 (nameparser 100.0) | 99.0 (probablepeopl 83.3) | 100.0 (probablepeopl 94.7) | 100.0 (cleanco 93.5) |
+| LI | 92.7 (nameparser 93.9) |  |  | 96.7 (cleanco 86.7) |
+| LT | 91.3 (nameparser 95.7) | 90.9 (floor 90.91) | 100.0 (probablepeopl 80.0) | 84.6 (floor 84.62) |
+| LU | 97.1 (nameparser 91.3) | 54.6 (probablepeopl 59.8) | 65.7 (probablepeopl 73.1) | 100.0 (cleanco 81.6) |
+| LV | 100.0 (nameparser 100.0) | 100.0 (floor 100.00) | 100.0 (floor 100.00) | 100.0 (cleanco 90.0) |
+| MC |  | 28.8 (floor 28.81) | 30.6 (probablepeopl 36.1) | 100.0 (cleanco 100.0) |
+| MT | 95.7 (nameparser 97.4) | 100.0 (probablepeopl 89.7) | 100.0 (probablepeopl 89.3) | 100.0 (cleanco 96.7) |
+| MX | 93.5 (nameparser 88.7) | 91.3 (floor 91.26) | 86.3 (floor 86.27) | 100.0 (floor 100.00) |
+| NL | 97.9 (nameparser 97.9) | 39.8 (probablepeopl 45.5) | 64.6 (probablepeopl 67.1) | 95.2 (cleanco 95.2) |
+| NO | 95.0 (nameparser 95.0) | 82.7 (floor 82.69) | 94.1 (floor 94.12) | 100.0 (cleanco 100.0) |
+| PL | 100.0 (nameparser 89.4) | 59.8 (floor 59.84) | 71.0 (floor 70.97) | 86.1 (floor 86.11) |
+| PT | 98.0 (nameparser 94.1) | 100.0 (floor 100.00) | 100.0 (probablepeopl 81.5) | 100.0 (cleanco 100.0) |
+| RO | 80.4 (nameparser 80.4) | 87.5 (floor 87.50) | 97.9 (floor 97.87) | 85.2 (cleanco 85.2) |
+| SE | 100.0 (nameparser 100.0) | 87.2 (floor 87.23) | 100.0 (probablepeopl 83.9) | 83.3 (cleanco 83.3) |
+| SI | 93.2 (nameparser 97.7) | 85.7 (floor 85.71) | 91.7 (floor 91.67) | 96.7 (floor 96.67) |
+| SK | 96.3 (nameparser 98.2) | 98.6 (floor 98.59) | 100.0 (floor 100.00) | 100.0 (cleanco 100.0) |
+| SM | 100.0 (nameparser 96.5) | 99.1 (floor 99.09) | 100.0 (probablepeopl 89.2) | 100.0 (cleanco 100.0) |
+| US | 99.0 (nameparser 99.7) | 89.2 (floor 89.18) | 94.5 (probablepeopl 95.2) | 93.8 (cleanco 98.2) |
+| VA | 90.0 (nameparser 90.0) |  | 100.0 (probablepeopl 81.0) |  |
+
+Not in these tables, and listed with their numbers in the maintainers document: the United States and Canadian address rows, Great Britain, Jersey, Guernsey, Ireland, Denmark, Estonia and Austria without a country, and extraction, which are being measured again on fresh pages; four name rows (company tokens and class in France and Liechtenstein) that fall short of the floors set earlier; and speed, where parsing names or reading running text with a model package is slower than NameParserSharp and Microsoft.Recognizers.Text.
 
 How the rows are measured is described in [docs/index.md](docs/index.md) under evaluation.
 

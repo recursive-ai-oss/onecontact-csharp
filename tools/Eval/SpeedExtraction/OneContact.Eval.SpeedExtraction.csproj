@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Indicative timing of extraction from text and from HTML with each model tier registered, next to Microsoft.Recognizers.Text sequence finding on the same
+       pages. Information only: the publishable rows are the benchmark project's. The pages are the benchmark project's synthetic staff-block pages. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <NoWarn>$(NoWarn);CA1303;CA1848;CA1031</NoWarn>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../../bench/OneContact.Bench/Inputs.cs" Link="Inputs.cs" />
+    <PackageReference Include="Microsoft.Recognizers.Text.Sequence" />
+    <ProjectReference Include="../../../src/OneContact/OneContact.csproj" />
+    <ProjectReference Include="../../../src/OneContact.Extraction/OneContact.Extraction.csproj" />
+    <ProjectReference Include="../../../src/OneContact.Models.Tier1/OneContact.Models.Tier1.csproj" />
+    <ProjectReference Include="../../../src/OneContact.Models/OneContact.Models.csproj" />
+    <ProjectReference Include="../../../src/OneContact.Models.Accurate/OneContact.Models.Accurate.csproj" />
+  </ItemGroup>
+
+</Project>
