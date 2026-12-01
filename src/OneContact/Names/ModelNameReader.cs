@@ -19,10 +19,11 @@ internal static class ModelNameReader
     private static bool IsUsCaLanguage(string? language) => language is null || language.Length == 0 || language.Equals("en", StringComparison.OrdinalIgnoreCase)
         || language.Equals("fr", StringComparison.OrdinalIgnoreCase) || language.Equals("es", StringComparison.OrdinalIgnoreCase);
 
-    // Countries whose rules-default person readings the Tier 1 + Tier 2 model may overrule, at the higher confidence below. In each the override gained at least 0.3
-    // points of class accuracy on the development names and did not lower any name row on the real-page sets (docs/maintainers/models-superset.md). Every other Tier 2
-    // country reads only what the rules leave open.
-    private static readonly HashSet<string> OverrideCountries = new(StringComparer.Ordinal) { "AU", "EE", "FR", "GB", "IT", "LI", "MT" };
+    // Countries whose rules-default person readings the Tier 1 + Tier 2 model may overrule, at the higher confidence below. A country is listed when, on the
+    // development names of the current weights, the override gained at least 0.3 points of class accuracy over the rules alone at that confidence with at least
+    // 150 items (France, the United Kingdom and Ireland), or when earlier weights showed the gain on real pages that the rendered development names cannot
+    // (Australia, Estonia, Italy, Liechtenstein, Malta). Every other Tier 2 country reads only what the rules leave open (docs/maintainers/models-superset.md).
+    private static readonly HashSet<string> OverrideCountries = new(StringComparer.Ordinal) { "AU", "EE", "FR", "GB", "IE", "IT", "LI", "MT" };
 
     // How sure the model must be to replace a rules-default person reading in those countries.
     internal const float Tier2OverrideConfidence = 0.8f;

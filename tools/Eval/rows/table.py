@@ -116,7 +116,7 @@ def main():
     parts.append(f"`.Models` with `.Models.Accurate` also referenced gives the same address and name predictions as `.Models` alone: {eq} of {len(mixed)} prediction files are byte-identical.\n")
     parts.append("### Addresses, with the country hint\n\n" + address_table(rows, "hinted") + "\n")
     parts.append("### Addresses, without a hint\n\n" + address_table(rows, "no hint") + "\n")
-    for metric in ("person tokens", "company tokens", "class", "legal form"):
+    for metric in ("person tokens", "company tokens", "class", "legal form", "person tokens vs NameParserSharp"):
         parts.append(f"### Names: {metric}\n\n" + name_table(rows, metric) + "\n")
     parts.append("### Extraction (information: the sets are touched)\n\n" + extraction_table(args.extract, "web") + "\n\n" + extraction_table(args.extract, "text") + "\n")
     open(args.out, "w", encoding="utf-8").write("\n".join(parts))

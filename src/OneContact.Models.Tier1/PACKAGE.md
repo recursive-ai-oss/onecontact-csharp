@@ -12,3 +12,5 @@ The trained models for free-text address and name parsing in the United States a
 Documentation: https://github.com/recursive-ai-oss/onecontact-csharp/blob/main/docs/models.md. Changelog: https://github.com/recursive-ai-oss/onecontact-csharp/blob/main/CHANGELOG.md. Source: <https://github.com/recursive-ai-oss/onecontact-csharp>
 
 Licensed `MIT OR Apache-2.0`. Copyright (c) Recursive AI, LLC. Notices: https://github.com/recursive-ai-oss/onecontact-csharp/blob/main/src/OneContact.Models.Tier1/THIRD-PARTY-NOTICES.md
+
+**Speed.** Parsing names with this package is slower than without it, about 6 to 8 times NameParserSharp's time (rules alone: 0.70 times). Each name the rules leave open runs the encoder, about 0.14 ms per call. It buys person, company and several-people classification and legal-form detection, with person-token accuracy at or above NameParserSharp's on our evaluation sets.

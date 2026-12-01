@@ -4,7 +4,10 @@ using NameParser;
 using RecursiveAI.OneContact;
 using RecursiveAI.OneContact.Names;
 
-// Usage: oracles-names (ours|nps) <gold.tsv> <out.jsonl>
+// Usage: oracles-names (ours|nps) <gold.tsv|gold.jsonl> <out.jsonl>
+//
+// A .jsonl gold file (the evaluation sets' gold-name files: one object per line with "id" and "text") is read for nps only; its output is the same
+// {"id", "parts"} lines the python-nameparser run writes, so the scorer can take it as another person-token reference.
 //
 // Writes one JSON object per gold row: {"id", "class", "parts": {"T": [...], ...}, "has_form", "elf"}. Part letters are the gold
 // label letters (T title, G given, M middle, F family, S suffix, N nickname, B company base, L legal form).
@@ -16,12 +19,31 @@ if (args.Length != 3 || args[0] is not ("ours" or "nps"))
 
 bool ours = args[0] == "ours";
 using StreamWriter output = new(args[2], false, new UTF8Encoding(false));
-foreach (string line in File.ReadLines(args[1]).Skip(1))
+bool jsonGold = args[1].EndsWith(".jsonl", StringComparison.Ordinal);
+if (jsonGold && ours)
 {
-    string[] f = line.Split('\t');
-    string id = f[0];
-    string hint = f[2];
-    string text = f[4];
+    Console.Error.WriteLine("a .jsonl gold file is read for nps only");
+    return 64;
+}
+
+foreach (string line in jsonGold ? File.ReadLines(args[1]).Where(l => l.Length > 0) : File.ReadLines(args[1]).Skip(1))
+{
+    string id, hint, text;
+    if (jsonGold)
+    {
+        using JsonDocument gold = JsonDocument.Parse(line);
+        id = gold.RootElement.GetProperty("id").GetString()!;
+        text = gold.RootElement.GetProperty("text").GetString()!;
+        hint = string.Empty;
+    }
+    else
+    {
+        string[] f = line.Split('\t');
+        id = f[0];
+        hint = f[2];
+        text = f[4];
+    }
+
     using MemoryStream ms = new();
     using (Utf8JsonWriter w = new(ms))
     {
