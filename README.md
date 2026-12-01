@@ -188,6 +188,17 @@ Median time, ours divided by the comparator's (below 1 is faster), measured with
 
 **Name parsing with a model package is slower than NameParserSharp**, about 6 to 8 times its time (rules only: 0.70, in the table above). Each name the rules leave open runs the model's encoder, about 0.14 ms per call, and about a third of ordinary names reach it. What it buys: person, company and several-people classification and legal-form detection, which NameParserSharp does not do, with person-token accuracy at or above NameParserSharp's on our evaluation sets. Reading running text with a model package is likewise slower than Microsoft.Recognizers.Text, which finds no names, organizations or addresses.
 
+With a model package referenced (the same inputs; ours divided by the comparator's, x64 / arm64):
+
+| Operation | Comparator | Tier1 | `.Models` | Verdict |
+|---|---|---|---|---|
+| Person name parse (38 curated names) | NameParserSharp 1.5.0 | 0.74 / 0.74 | 0.74 / 0.75 | faster on these names; on ordinary names 6 to 8 times its time, as above |
+| US address parse, country given | AddressParser 1.0.3 | 1.20 / 1.77 | 1.19 / 1.77 | slower: the model reads the 8.5 % of the test addresses whose recipient lines the rules leave open (about 0.2 ms each) |
+| Extraction from HTML | Microsoft.Recognizers.Text 1.8.13 | 0.77 / 0.51 | 0.77 / 0.51 | faster (web pages are read by markup and rules) |
+| Extraction from text | same | 3.66 / 3.61 | 3.59 / 3.49 | slower; finds names, organizations and addresses too |
+
+Extraction from text with `.Models.Accurate` costs about 154 ms (x64) and 228 ms (arm64) per page and 9 MB of allocation, about 100 times Recognizers. Loading a model and the first calls in a fresh process: Tier1 about 70 ms and 250 ms, `.Models` about 80 ms and 270 ms, Accurate about 740 ms and 370 ms; peak resident set 180, 240 and 840 MB on x64. Method and the load of the machines: [docs/maintainers/speed-gate.md](docs/maintainers/speed-gate.md).
+
 The US-only comparator assumes a US address, so the address row gives OneContact the country too; without it, OneContact first works out which country the text is in (0.96 on x64, 1.05 on arm64). First call in a fresh process: 13 to 75 ms per kind, 359 ms for HTML extraction (x64).
 
 ### Size

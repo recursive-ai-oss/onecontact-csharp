@@ -113,3 +113,65 @@ The x64 first-call times were taken with the machine's load average near 20 (oth
 | `RecursiveAI.OneContact.Extraction` | 0.21 MB |
 
 libpostal's model and data files are about 2 GB on disk.
+
+## 1.1: speed with a model package
+
+What 1.1 adds is the model packages, so these rows time the same inputs as the rules-only rows above with a model package registered. The core, `.Phones.Geo` and `.Extraction` rows above are not run again. Ratio = ours / comparator (below 1 is faster).
+
+**Method.** Same harness, job and queue as above (`ModelRows.cs`: `AddressModelRow`, `NameTierRow`, `ExtractionTierRow`; `ModelFirstUse`). A tier is loaded and registered the way a project referencing the package has it: `tier1` is `.Models.Tier1`; `models` is `.Models`; `accurate` is `.Models` with `.Models.Accurate` (the fast tier reads addresses and names, the accurate tier reads running text). Weights: `.Models` 8850e921…, Tier1 ac7b695a…, Accurate d3f78832…. Pins: OneNLP 1.0.0, OneNLP.Models.Multilingual.FrozenEncoder 1.0.0, OneModel 1.3.0, AddressParser 1.0.3, NameParserSharp 1.5.0, Microsoft.Recognizers.Text.Sequence 1.8.13, BenchmarkDotNet 0.15.8, .NET SDK 10.0.403. Allocations are per operation and the same on both machines to a few bytes.
+
+| Row | Comparator | Ours, x64 | Ours, arm64 | Ratio x64 / arm64 | Allocated (ours; comparator) | Verdict |
+|---|---|---|---|---|---|---|
+| US address, country given, Tier1 / `.Models` | AddressParser 1.0.3: 15.44 µs / 15.12 µs | 18.51 / 18.44 µs | 26.73 / 26.72 µs | 1.20 / 1.19 and 1.77 / 1.77 | 9.15 KB; 5.67 KB | slower, as measured (see below) |
+| same, no country given (information) | same | 33.23 / 33.19 µs | 41.45 / 41.48 µs | 2.15 / 2.15 and 2.74 / 2.74 | 23.97 KB | information |
+| Person name parse, Tier1 / `.Models` (38 curated names) | NameParserSharp 1.5.0: 3.047 µs / 2.720 µs | 2.243 / 2.240 µs | 2.023 / 2.030 µs | 0.74 / 0.74 and 0.74 / 0.75 | 6.46 KB; 8.04 KB | faster on these names; clause row for ordinary names |
+| Extraction from HTML, any tier | Recognizers 1.8.13: 1474 µs / 2119 µs | 1.139–1.142 ms | 1.064–1.081 ms | 0.77 and 0.50–0.51 | 1.55 MB; 465 KB | faster (the model is not read on web pages) |
+| Extraction from text, Tier1 | same | 5.395 ms | 7.643 ms | 3.66 and 3.61 | 2.08 MB | slower; clause |
+| Extraction from text, `.Models` | same | 5.292 ms | 7.398 ms | 3.59 and 3.49 | 2.05 MB | slower; clause |
+| Extraction from text, `.Models` + Accurate | same | 154.09 ms | 228.21 ms | 104.5 and 107.7 | 9.01 MB | slower; clause (cost reported, not gated) |
+
+Rules-only rows for comparison: US address 1.595 µs x64 / 1.440 µs arm64 (0.10), names 2.297 µs x64 (0.70 / 0.73), extraction text 0.746 ms x64 (0.51 / 0.34).
+
+**Why the US address row is slower with a model than the earlier indicative figure (0.29) and the rules-only row (0.10).** The bench program command `address-paths <tier>` (indicative, `wq --class heavy`, x64, load about 1.3) reads each of the 212 US addresses of the gold file with the country given, with and without the model registered. The rules answer all 212 on their own; the model is asked on 18 of them (8.5 %), the rows where a recipient or organization line stays as the rules wrote it. Those 18 cost about 216–225 µs each with the model, the other 194 about 1.8 µs, which gives the 18.4 µs mean: the model path is the whole of the row. AddressParser reads every address in 15.4 µs, so the row is slower once more than about 6 % of the addresses reach the model (15.4 = 1.8 + f × 215, f = 6.3 %). The gold file is built to carry hard rows (many recipient lines); on register-rendered text, where a recipient line is rare, the model is asked far less often and the same code gave 0.29. On arm64 the model path costs more (one encoder pass is about 1.5× slower there: 26.7 µs mean), which gives 1.77×. The probe's own first pass over the rules-only reading is not a figure to cite (the compiler had not settled; a second pass reads 1.5 µs, which is the benchmark's 1.6 µs); the with-model figures are.
+
+**The clause.** The rows that count under the matched-or-better-accuracy clause: names with a model package (NameParserSharp does no classification or legal forms; on 44 gating sets ours is above its person-token accuracy on 16, ties on 15, is within noise on 11 and below on none) and text extraction with a model package (Recognizers finds phone, email and URL sequences only, no persons, organizations or addresses). Rules-only names (0.70) stay the published names row; on ordinary names the model path is 6–8× NameParserSharp, because about a third of them reach the model's fixed per-call cost (indicative, `tools/Eval/Speed`). The curated 38-name list above rarely reaches the model, which is why its row is 0.74. The US address row is **not** covered by an agreed clause: AddressParser is US-only and less accurate on our gold (field F1 92.6 against 100 for the rules; full parse 73.6), but the ruling is the orchestrator's.
+
+### Model load, first call and peak memory
+
+`tools/bench/model-load.sh`: three fresh processes per tier; load = reading the weights file and registering the tier; first calls = one address, one name and one text extraction; peak resident set from the operating system's `time` (includes the runtime and harness, 32 MB idle on x64).
+
+| Tier | x64 load | x64 first calls | x64 peak resident | arm64 load | arm64 first calls | arm64 peak resident |
+|---|---|---|---|---|---|---|
+| `.Models.Tier1` | 66–71 ms | 251–288 ms | 180–181 MB | 41 ms | 231–236 ms | 150 MB |
+| `.Models` | 81–83 ms | 264–273 ms | 240–241 MB | 51–52 ms | 238 ms | 215–216 MB |
+| `.Models` + Accurate | 717–762 ms | 352–379 ms | 837–842 MB | 601–623 ms | 283–288 ms | 775–838 MB |
+
+### Package sizes (1.1.0-preview.1 packs in the local feed)
+
+| Package | Size |
+|---|---|
+| `RecursiveAI.OneContact.Models.Tier1` | 9.43 MB |
+| `RecursiveAI.OneContact.Models` | 21.16 MB |
+| `RecursiveAI.OneContact.Models.Accurate` | 9.27 MB, plus the 136 MB FrozenEncoder package it depends on |
+
+libpostal's model and data files are about 2 GB on disk. (`.Models` weights 8850e921… are the same size within 600 bytes as the packed c5cedca0….)
+
+### Jobs and load
+
+| Group | Machine | wq job (remote id) | Load before / during / after |
+|---|---|---|---|
+| Address rows | x64 | bench 019066 (2s1k39n8) | 0.91 1.20 1.20 / 1.1–1.5 / 1.12 1.25 1.22 |
+| Name rows | x64 | bench 019067 (xznh0vod) | 0.94 1.20 1.20 / 0.96–1.12 / 1.07 1.18 1.19 |
+| Extraction rows | x64 | bench 019068 (vp0rqkuf) | 0.90 1.13 1.18 / 0.93–2.25 / 2.01 1.50 1.30 (another job arrived late) |
+| Model load | x64 | bench 019075 (ob4breuf) | CPU idle at start; 1.47 1.34 1.26 after |
+| Address paths probe | x64 | heavy 019071/019072, indicative | about 1.2–1.5 |
+| Address rows | arm64 | bench (3y48f0ng) | 1.57 1.59 1.58 / 1.6–1.9 / 1.89 1.70 1.62 |
+| Name rows | arm64 | bench 002721 (zvqufau0) | 1.74 1.67 1.61 / 1.7–2.0 / 2.46 1.87 1.68 |
+| Extraction rows | arm64 | bench 002722 (a7hwupa0) | 1.91 1.78 1.65 / 1.9–4.1 / 3.71 2.62 2.02 |
+| Model load | arm64 | bench 002723 (b66vicv9) | 3.76 2.66 2.04 before; 4.21 2.86 2.13 after |
+
+The Mac was not idle (load about 1.6 before every group, rising to 4 during extraction and 3.8 before the load group, from work that was not ours and that `wq` could not see), so the arm64 figures are pessimistic by some percent; the extraction text rows with models carry the widest risk. Results per group: `~/onecontact/work/bench/results/u69-*/` on each machine. x64: AMD Ryzen 9 7950X3D, 16 cores / 32 threads, `DOTNET_PROCESSOR_COUNT=4`; arm64: Apple M2, 8 cores.
+
+### Fuzzing the model loaders (600 s each, AFL++ 4.35c + SharpFuzz 2.3.0)
+
+Tier1: 219,347 executions, 1,535 edges; `.Models`: 106,075, 1,338 edges; Accurate (heads found, encoder shared): 1,290,532, 694 edges (most mutated inputs are refused early). 0 crashes, 0 hangs.
