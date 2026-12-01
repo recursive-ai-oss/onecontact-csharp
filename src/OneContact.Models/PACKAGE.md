@@ -17,3 +17,5 @@ The weights are licensed `MIT OR Apache-2.0`, with every training source credite
 © OpenStreetMap contributors, ODbL 1.0. The address model was trained in part on OpenStreetMap addresses, which are made available under the Open Database License: <https://opendatacommons.org/licenses/odbl/1-0/>, <https://www.openstreetmap.org/copyright>. The weights are a produced work of that data (ODbL section 4.3); the data itself is not redistributed.
 
 The weights that use no OpenStreetMap data can be rebuilt from the committed recipe (`recipes/models`, `run.sh` without an OpenStreetMap folder).
+
+**Speed.** Parsing names with this package is slower than without it, about 6 to 8 times NameParserSharp's time (rules alone: 0.70 times). Each name the rules leave open runs the encoder, about 0.14 ms per call. It buys person, company and several-people classification and legal-form detection, with person-token accuracy at or above NameParserSharp's on our evaluation sets.

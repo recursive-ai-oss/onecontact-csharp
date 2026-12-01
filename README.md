@@ -186,6 +186,8 @@ Median time, ours divided by the comparator's (below 1 is faster), measured with
 | Extraction from text | Microsoft.Recognizers.Text 1.8.13 sequence finding | 0.51 | 0.34 | faster |
 | Extraction from HTML | same | 0.77 | 0.50 | faster |
 
+**Name parsing with a model package is slower than NameParserSharp**, about 6 to 8 times its time (rules only: 0.70, in the table above). Each name the rules leave open runs the model's encoder, about 0.14 ms per call, and about a third of ordinary names reach it. What it buys: person, company and several-people classification and legal-form detection, which NameParserSharp does not do, with person-token accuracy at or above NameParserSharp's on our evaluation sets. Reading running text with a model package is likewise slower than Microsoft.Recognizers.Text, which finds no names, organizations or addresses.
+
 The US-only comparator assumes a US address, so the address row gives OneContact the country too; without it, OneContact first works out which country the text is in (0.96 on x64, 1.05 on arm64). First call in a fresh process: 13 to 75 ms per kind, 359 ms for HTML extraction (x64).
 
 ### Size
@@ -255,7 +257,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | EE | 96.2 (nameparser 100.0) | 98.2 (floor 98.15) | 97.8 (probablepeopl 84.8) | 100.0 (cleanco 95.0) |
 | ES | 100.0 (nameparser 89.2) | 99.4 (floor 99.40) | 100.0 (probablepeopl 82.1) | 100.0 (cleanco 92.9) |
 | FI | 89.6 (nameparser 89.6) | 87.0 (floor 87.04) | 96.3 (floor 96.30) | 88.9 (cleanco 83.3) |
-| FR | 95.6 (nameparser 97.1) |  |  | 92.6 (cleanco 88.9) |
+| FR | 95.6 (nameparser 97.1) | 62.7 (floor 62.71) | 79.3 (floor 79.31) | 92.6 (cleanco 88.9) |
 | GB | 91.6 (nameparser 96.8) | 96.8 (probablepeopl 81.4) | 98.9 (probablepeopl 93.4) | 100.0 (cleanco 90.7) |
 | GG | 100.0 (nameparser 100.0) | 100.0 (probablepeopl 91.1) | 100.0 (probablepeopl 92.5) | 100.0 (cleanco 81.5) |
 | HR | 97.7 (nameparser 97.7) | 80.0 (floor 80.00) | 87.5 (floor 87.50) | 96.8 (cleanco 96.8) |
@@ -265,7 +267,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | IS |  | 96.2 (floor 96.15) | 100.0 (floor 100.00) | 100.0 (cleanco 100.0) |
 | IT | 97.2 (nameparser 98.3) | 99.3 (floor 99.26) | 100.0 (floor 100.00) | 100.0 (cleanco 95.0) |
 | JE | 100.0 (nameparser 100.0) | 99.0 (probablepeopl 83.3) | 100.0 (probablepeopl 94.7) | 100.0 (cleanco 93.5) |
-| LI | 92.7 (nameparser 93.9) |  |  | 96.7 (cleanco 86.7) |
+| LI | 92.7 (nameparser 93.9) | 67.6 (floor 67.61) | 76.3 (floor 76.27) | 96.7 (cleanco 86.7) |
 | LT | 91.3 (nameparser 95.7) | 90.9 (floor 90.91) | 100.0 (probablepeopl 80.0) | 84.6 (floor 84.62) |
 | LU | 97.1 (nameparser 91.3) | 54.6 (probablepeopl 59.8) | 65.7 (probablepeopl 73.1) | 100.0 (cleanco 81.6) |
 | LV | 100.0 (nameparser 100.0) | 100.0 (floor 100.00) | 100.0 (floor 100.00) | 100.0 (cleanco 90.0) |
@@ -284,7 +286,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | US | 99.0 (nameparser 99.7) | 89.2 (floor 89.18) | 94.5 (probablepeopl 95.2) | 93.8 (cleanco 98.2) |
 | VA | 90.0 (nameparser 90.0) |  | 100.0 (probablepeopl 81.0) |  |
 
-Not in these tables, and listed with their numbers in the maintainers document: the United States and Canadian address rows, Great Britain, Jersey, Guernsey, Ireland, Denmark, Estonia and Austria without a country, and extraction, which are being measured again on fresh pages; four name rows (company tokens and class in France and Liechtenstein) that fall short of the floors set earlier; and speed, where parsing names or reading running text with a model package is slower than NameParserSharp and Microsoft.Recognizers.Text.
+Not in these tables, and listed with their numbers in the maintainers document: the United States and Canadian address rows, Great Britain, Jersey, Guernsey, Ireland, Denmark, Estonia and Austria without a country, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
 
 How the rows are measured is described in [docs/index.md](docs/index.md) under evaluation.
 

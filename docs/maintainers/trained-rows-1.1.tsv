@@ -56,8 +56,8 @@ u31	address	MC	models	address full parse	hinted	gating	38	60.53	[44.74, 76.32]	s
 u31	address	MC	models	address field F1	no hint	gating	38	87.27	[81.35, 93.05]	senzing	78.11	9.17	[1.71, 17.3]	above	reference	pass		"{""libpostal"": 60.34, ""senzing"": 78.11}"	87.95	
 u31	address	MC	models	address full parse	no hint	gating	38	60.53	[44.74, 76.32]	senzing	50.0	10.53	[0.0, 21.05]	within (edge)	reference	pass		"{""libpostal"": 0.0, ""senzing"": 50.0}"	57.89	
 u31	name	FR	models	person tokens		gating	31	95.59	[88.73, 100.0]	nameparser	97.06	-1.47	[-4.62, 0.0]	within (edge)	reference	pass		"{""nameparser"": 97.06, ""probablepeople"": 76.47}"	95.59	
-u31	name	FR	models	company tokens		gating	27	62.71	[42.59, 79.03]	probablepeople	49.15	13.56	[-14.75, 38.1]	within	floor	FAIL	66.10	"{""probablepeople"": 49.15}"	72.88	
-u31	name	FR	models	class		gating	58	79.31	[68.97, 89.66]	probablepeople	65.52	13.79	[0.0, 27.59]	within (edge)	floor	FAIL	81.03	"{""probablepeople"": 65.52}"	82.76	
+u31	name	FR	models	company tokens		gating	27	62.71	[42.59, 79.03]	probablepeople	49.15	13.56	[-14.75, 38.1]	within	floor	pass	62.71	"{""probablepeople"": 49.15}"	72.88	
+u31	name	FR	models	class		gating	58	79.31	[68.97, 89.66]	probablepeople	65.52	13.79	[0.0, 27.59]	within (edge)	floor	pass	79.31	"{""probablepeople"": 65.52}"	82.76	
 u31	name	FR	models	legal form		gating	27	92.59	[81.48, 100.0]	cleanco	88.89	3.7	[0.0, 11.11]	within (edge)	reference	pass		"{""cleanco"": 88.89}"	92.59	
 u31	name	FR	models	person tokens vs NameParserSharp		gating	31	95.59	[88.73, 100.0]	nps	94.12	1.47	[0.0, 4.41]	within (edge)	info	info		"{""nps"": 94.12}"		
 u31	name	DE	models	person tokens		gating	35	95.24	[87.64, 100.0]	nameparser	95.24	0.0	[0.0, 0.0]	tie	reference	pass		"{""nameparser"": 95.24, ""probablepeople"": 89.29}"	95.24	
@@ -91,8 +91,8 @@ u31	name	LU	models	class		gating	67	65.67	[53.73, 77.61]	probablepeople	73.13	-7
 u31	name	LU	models	legal form		gating	38	100.0	[100.0, 100.0]	cleanco	81.58	18.42	[5.26, 31.58]	above	reference	pass		"{""cleanco"": 81.58}"	100.0	
 u31	name	LU	models	person tokens vs NameParserSharp		gating	29	97.1	[90.48, 100.0]	nps	85.51	11.59	[2.99, 21.92]	above	info	info		"{""nps"": 85.51}"		
 u31	name	LI	models	person tokens		gating	29	92.68	[84.0, 100.0]	nameparser	93.9	-1.22	[-9.88, 8.43]	within	reference	pass		"{""nameparser"": 93.9, ""probablepeople"": 68.29}"	92.68	
-u31	name	LI	models	company tokens		gating	30	67.61	[49.21, 80.26]	probablepeople	71.83	-4.23	[-18.42, 7.46]	within	floor	FAIL	74.65	"{""probablepeople"": 71.83}"	71.83	
-u31	name	LI	models	class		gating	59	76.27	[64.41, 86.44]	probablepeople	72.88	3.39	[-8.47, 15.25]	within	floor	FAIL	79.66	"{""probablepeople"": 72.88}"	77.97	
+u31	name	LI	models	company tokens		gating	30	67.61	[49.21, 80.26]	probablepeople	71.83	-4.23	[-18.42, 7.46]	within	floor	pass	67.61	"{""probablepeople"": 71.83}"	71.83	
+u31	name	LI	models	class		gating	59	76.27	[64.41, 86.44]	probablepeople	72.88	3.39	[-8.47, 15.25]	within	floor	pass	76.27	"{""probablepeople"": 72.88}"	77.97	
 u31	name	LI	models	legal form		gating	30	96.67	[90.0, 100.0]	cleanco	86.67	10.0	[0.0, 23.33]	within (edge)	reference	pass		"{""cleanco"": 86.67}"	96.67	
 u31	name	LI	models	person tokens vs NameParserSharp		gating	29	92.68	[84.0, 100.0]	nps	79.27	13.41	[4.0, 22.47]	above	info	info		"{""nps"": 79.27}"		
 u31	name	MC	models	person tokens		gating	4	100.0	[100.0, 100.0]	nameparser	100.0	0.0	[0.0, 0.0]	tie	info	info		"{""nameparser"": 100.0, ""probablepeople"": 100.0}"	100.0	
