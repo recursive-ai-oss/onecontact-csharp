@@ -70,8 +70,11 @@ earlier files are valid under the same pins. The country-text files exist only h
 draw had them already, and again match). The extraction reference files (jar, Recognizers, spaCy) are the stored files from the extraction
 set's first baseline run, copied unchanged: their ids equal the frozen gold's ids and the gold's content equals the frozen files'; they
 were not produced again because the Java and PyTorch installs were no longer runnable on the machine when this was done (their
-launcher directories were missing). The libpostal and name installs ran through the CPython of the same minor version with the
-install's own packages on the path.
+launcher directories were missing). The installs were restored afterwards with `tools/Oracles/install.sh` (below), and one stored input of each system was re-run: the jar on both extraction sets, spaCy on the text set, one name set and one address set (libpostal and Senzing) all reproduce the stored predictions byte for byte.
+
+## Reference installs
+
+`tools/Oracles/install.sh` installs or repairs every reference system (Temurin 21.0.13+9 checked against Adoptium's published SHA-256; the six jars checked against their pinned SHA-256; python-nameparser 2.8.2, probablepeople 0.5.6 and cleanco 2.3 at their wheel hashes; spaCy 3.8.18 with `en_core_web_trf` 3.8.0 (wheel 272a31e9…35bf5); micromamba 2.10.0 with libpostal 1.1.4 build `h96aee8b_0` and `postal` 1.1.10) and prints one version line each. The executables of the Python environments, the conda environment and the JDK had disappeared from the evaluation machine while their libraries stayed; the cause was not found (no log names them; the machine's scheduled clean-ups list other folders).
 
 ## Information row: OneNLP 1.0's entities on the extraction sets
 
