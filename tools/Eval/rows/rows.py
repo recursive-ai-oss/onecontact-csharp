@@ -106,8 +106,8 @@ def main():
     sets = [r for r in csv.reader(open(args.sets, encoding="utf-8"), delimiter="\t") if r and not r[0].startswith("#")][1:]
     rows = []
 
-    def add(key, kind, cc, config, metric, mode, sstatus, res, accurate=None, note=""):
-        info_only = (kind == "name" and key == "u50r") or res["n"] < 10
+    def add(key, kind, cc, config, metric, mode, sstatus, res, accurate=None, note="", info=False):
+        info_only = info or (kind == "name" and key == "u50r") or res["n"] < 10
         v, fnote, gate, status = floor_verdict(metric if kind == "name" else metric + (" hinted" if mode == "hinted" else ""), cc, res, info_only, kind)
         rows.append({"set": key, "kind": kind, "country": cc, "config": config, "metric": metric, "mode": mode, "set_status": sstatus,
                      "n": res["n"], "ours": res["ours"], "ours_ci": res["ours_ci"], "best_ref": res.get("best", ""), "best_score": res.get("best_score", ""),
@@ -145,7 +145,7 @@ def main():
             gold = score.load(os.path.join(args.eval_root, d, f"gold-name-{cc}.jsonl"))
             ids = sorted(gold)
             cfgs = [("models", "models-name.jsonl")] + ([("tier1", "tier1-name.jsonl")] if cc in ("US", "CA") else [])
-            refs = {n: load_opt(os.path.join(r, "names", n + ".jsonl")) for n in ("nameparser", "probablepeople", "cleanco")}
+            refs = {n: load_opt(os.path.join(r, "names", n + ".jsonl")) for n in ("nameparser", "probablepeople", "cleanco", "nps")}
             systems = {n: dd for n, dd in refs.items() if dd}
             for cfg, f in cfgs:
                 systems[cfg] = load_opt(os.path.join(o, f))
@@ -186,6 +186,11 @@ def main():
                     res = compare(sub, score.ratio_stat, len(sub[cfg]), "ours", refn, args.seed, args.resamples)
                     accv = round(100 * score.ratio_stat(sub["accurate"]), 2) if "accurate" in sub else None
                     add(key, kind, cc, cfg, metric, "", sstatus, res, accv)
+                # Information only: NameParserSharp (a port of python-nameparser, run as a released package) on the same person items, when its predictions are present.
+                if "nps" in tok and tok["nps"] and tok.get(cfg) and len(tok["nps"]) == len(tok[cfg]):
+                    sub = {"ours": tok[cfg], "nps": tok["nps"]}
+                    res = compare(sub, score.ratio_stat, len(tok[cfg]), "ours", ["nps"], args.seed, args.resamples)
+                    add(key, kind, cc, cfg, "person tokens vs NameParserSharp", "", sstatus, res, None, info=True)
 
     cols = ["set", "kind", "country", "config", "metric", "mode", "set_status", "n", "ours", "ours_ci", "best_ref", "best_score", "diff", "diff_ci", "verdict", "gate", "status", "floor", "refs", "accurate_alone", "note"]
     with open(args.tsv, "w", encoding="utf-8", newline="") as f:

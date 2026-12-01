@@ -97,9 +97,9 @@ furniture). The sets are touched, so these rows inform a decision and gate nothi
 
 ## Results
 
-Shipped weights, scored on the set files marked gating (and gating-hinted for hinted rows) in `tools/Eval/rows/sets.tsv`. Every row is in `docs/maintainers/trained-rows-1.1.tsv` (298 rows; the tables below are generated from it by `tools/Eval/rows/table.py`).
+Shipped weights, scored on the set files marked gating (and gating-hinted for hinted rows) in `tools/Eval/rows/sets.tsv`. Every row is in `docs/maintainers/trained-rows-1.1.tsv` (342 rows; the tables below are generated from it by `tools/Eval/rows/table.py`).
 
-- **What ours is.** The rules first and the model where the rules leave a decision open, with `.Models` (weights `models.onenlp`, sha256 c5cedca0d4d0991f272cdafa28471a7744423bd65e26f0dc5970dafc2ee9640d) for every country, and with `.Models.Tier1` (`tier1.onenlp`, ac7b695a72bca081…) for the United States and Canada rows (names so far; the address rows of both are pending). `.Models.Accurate` (`accurate.onenlp`, d3f78832…) is run alone for addresses and names as information (the last column of each table) and together with `.Models` for extraction. Built from main 33cb784 on OneNLP 1.0.0 and OneModel 1.3.0; the weights are unchanged from the earlier packs (the 13 differential outputs equal).
+- **What ours is.** The rules first and the model where the rules leave a decision open, with `.Models` (weights `models.onenlp`, sha256 8850e921085137ded2b3aa1cb767a987ba96a7fc9bc4a435395cef7fd5ad495a, the name heads retrained once more on the shipped encoder; see `models-superset.md`) for every country, and with `.Models.Tier1` (`tier1.onenlp`, ac7b695a72bca081…) for the United States and Canada rows (names so far; the address rows of both are pending). `.Models.Accurate` (`accurate.onenlp`, d3f78832…) is run alone for addresses and names as information (the last column of each table) and together with `.Models` for extraction. Built on OneNLP 1.0.0 and OneModel 1.3.0. Against the weights of the first 1.1 measurement (`c5cedca0…`) only the two name heads differ; the 13 differential outputs (address with and without a hint, web and text extraction, all three packages) are byte-identical, and 8 of 9,104 name predictions differ.
 - **Accurate with `.Models`.** With both packages referenced, the address and name predictions equal those of `.Models` alone: 106 of 106 prediction files byte-identical (`mixed-vs-models.tsv`), so the normalization rows are the `.Models` rows.
 - **Best reference.** The reference with the highest point score on that row and set, among libpostal 1.1.4 and Senzing 1.2.0 (each without a country, and with the country's name appended: hinted rows only; no-hint rows gate on the no-country runs), or among python-nameparser 2.8.2 and probablepeople 0.5.6 (person tokens), probablepeople (company tokens, class) and cleanco 2.3 (legal form). The difference to it has its own paired 95% interval (1000 resamples, seed 20261105, the same resamples for every system).
 - **Verdict.** *above*: the interval of the difference is above zero. *within*: it includes zero. *within (edge)*: it ends exactly at zero. *tie*: the same score. *losing*: below zero. A name row is a **floor row** when no reference reaches 80 on it and ours is above every reference (or when a floor was recorded earlier: floors only rise); it then passes when ours is at or above the recorded floor, and a row with no recorded floor takes its first value as the floor (`set`). Rows with fewer than 10 items, and the several-people sets of Romania and Mexico (9 and 12 items), are information.
@@ -108,7 +108,7 @@ Shipped weights, scored on the set files marked gating (and gating-hinted for hi
 ### Summary
 
 - **No row loses to its best reference** beyond its interval: 0 *losing* among the 126 address rows and the 172 name rows. Address field F1, hinted: 16 above, 14 within, 1 floor raised (Malta). Without a hint: 13 above, 16 within, 1 within at the edge (Isle of Man, 25 items: −6.6 [−14.0, 0.0]). No full-parse row loses beyond its interval.
-- **Four floor rows are missed**, all in the group A names set (France and Liechtenstein): France company tokens 62.71 (floor 66.10) and class 79.31 (floor 81.03); Liechtenstein company tokens 67.61 (floor 74.65) and class 76.27 (floor 79.66). The floors were set with the earlier name heads (weights 0e31f3fd…); the shipped weights (the OSM-and-registers retrain) read one or two more class items wrong on these sets of 58 and 59 items, and 3 and 7 points of token accuracy fewer on the 27 and 30 company items (re-scored with both weights on the same sets: FR company tokens 66.10 against 62.71, FR class 81.03 against 79.31, LI company tokens 74.65 against 67.61, LI class 79.66 against 76.27). The rows still sit inside the intervals of the references; they miss because floors only rise. Whether to retrain or to lower the floors is an open decision.
+- **Four floor rows are still missed** after the name heads were retrained once more on the shipped encoder (dev score 0.9781 to 0.9785; every other name row unchanged but IE person tokens 93.75 to 91.67 and IE class 100.0 to 98.75, both inside their intervals and above probablepeople on class): all in the group A names set. France company tokens 62.71 (floor 66.10) and class 79.31 (floor 81.03); Liechtenstein company tokens 67.61 (floor 74.65) and class 76.27 (floor 79.66). The numbers are exactly those of the weights before the retraining. The floors were set with the earlier encoder (weights 0e31f3fd…, trained on the open registers alone); the shipped encoder reads one or two more class items of these sets of 58 and 59 items wrong, and 3 and 7 points of token accuracy fewer on the 27 and 30 company items. The rows sit inside the intervals of the references (FR class within the edge of probablepeople's interval; company tokens within), so they miss only because floors only rise. Three seeds of the retraining gave the same development scores within 0.0003, and the development names cannot tell the encoders apart (class accuracy 98 to 99 on every Tier 2 country), so no further choice on development data could change these rows; scoring them again with another seed would be choosing on the evaluation sets. Whether to record these four floors again at the shipped values (FR 62.71 and 79.31, LI 67.61 and 76.27) or to retrain the encoder is an open decision.
 - **Floors met or raised:** Czech Republic, Slovakia, Slovenia, Croatia, Hungary, Romania, Mexico, Poland (every recorded floor on the set files that still gate), Australia company tokens raised from 78.43 to 83.33, Malta addresses (hinted) raised from 61.58 to 75.06; 26 name rows with no recorded floor take their first value (`set`).
 - **Tier 1 (United States and Canada names).** The Tier 1 package is within the interval of the best reference, or above it, on person tokens, company tokens, class and legal form for both countries, and slightly behind `.Models` on Canadian company tokens (83.7 against 87.0) and class (91.2 against 93.2) and United States class (93.4 against 94.5); both within the interval.
 - **Edge and small-n rows** to read with care: Isle of Man (25 items), Lithuania (19), Monaco (38), Andorra (46; hinted −4.1 [−10.5, +1.6]); Vatican City (6 items) is information. Names of Monaco, Vatican City and Andorra have 18 to 36 items.
@@ -119,7 +119,7 @@ Shipped weights, scored on the set files marked gating (and gating-hinted for hi
 - **Extraction**, web and text, per tier: the frozen sets are touched, so the rows below are information only.
 - Several-people name rows (Romania, Mexico): nine and twelve items, information.
 
-Scored rows: 298 (address 126, names 172). Status counts: address info 4, address pass 121, address pass (floor raised) 1, name FAIL 4, name info 9, name pass 131, name pass (floor raised) 2, name set 26.
+Scored rows: 342 (address 126, names 216: 172 gating or information rows and 44 information rows against NameParserSharp). Status counts: address info 4, address pass 121, address pass (floor raised) 1, name FAIL 4, name info 53, name pass 131, name pass (floor raised) 2, name set 26.
 
 `.Models` with `.Models.Accurate` also referenced gives the same address and name predictions as `.Models` alone: 106 of 106 prediction files are byte-identical.
 
@@ -218,7 +218,7 @@ Scored rows: 298 (address 126, names 172). Status counts: address info 4, addres
 | GG | u32 | models | 40 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
 | HR | u34 | models | 17 | 97.73 [93.62, 100.00] | nameparser 97.73 | +0.00 [+0.00, +0.00] | tie | 97.73 |
 | HU | u34 | models | 20 | 96.08 [87.76, 100.00] | probablepeople 17.65 | +78.43 [+68.42, +89.13] | floor 96.08: pass | 96.08 |
-| IE | u32 | models | 37 | 93.75 [86.54, 100.00] | nameparser 97.92 | -4.17 [-10.10, +0.00] | within (edge) | 93.75 |
+| IE | u32 | models | 37 | 91.67 [83.02, 97.92] | nameparser 97.92 | -6.25 [-13.59, +0.00] | within (edge) | 93.75 |
 | IM | u32 | models | 39 | 100.00 [100.00, 100.00] | nameparser 98.85 | +1.15 [+0.00, +3.49] | within (edge) | 100.00 |
 | IS | u33 | models | 9 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) | 100.00 |
 | IT | u32 | models | 65 | 97.21 [93.68, 100.00] | nameparser 98.32 | -1.12 [-4.60, +2.34] | within | 97.21 |
@@ -236,7 +236,7 @@ Scored rows: 298 (address 126, names 172). Status counts: address info 4, addres
 | PL | u34 | models | 26 | 100.00 [100.00, 100.00] | nameparser 89.39 | +10.61 [+2.82, +20.29] | above | 100.00 |
 | PT | u32 | models | 41 | 98.04 [93.88, 100.00] | nameparser 94.12 | +3.92 [+0.00, +9.80] | within (edge) | 98.04 |
 | RO | u34 | models | 20 | 80.43 [60.00, 95.74] | nameparser 80.43 | +0.00 [+0.00, +0.00] | tie | 80.43 |
-| RO | u50r | models | 9 | 75.00 [55.56, 93.10] | nameparser 85.71 | -10.71 [-33.33, +13.33] | information (n<10 or several-people set) | 71.43 |
+| RO | u50r | models | 9 | 78.57 [60.71, 93.55] | nameparser 85.71 | -7.14 [-32.14, +17.24] | information (n<10 or several-people set) | 71.43 |
 | SE | u33 | models | 19 | 100.00 [100.00, 100.00] | nameparser 100.00 | +0.00 [+0.00, +0.00] | tie | 100.00 |
 | SI | u34 | models | 18 | 93.18 [84.00, 100.00] | nameparser 97.73 | -4.55 [-13.33, +0.00] | within (edge) | 93.18 |
 | SK | u34 | models | 37 | 96.33 [90.74, 100.00] | nameparser 98.17 | -1.83 [-5.56, +0.00] | within (edge) | 96.33 |
@@ -251,7 +251,7 @@ Scored rows: 298 (address 126, names 172). Status counts: address info 4, addres
 |---|---|---|---|---|---|---|---|---|
 | AD | u32 | models | 10 | 97.14 [91.89, 100.00] | probablepeople 62.86 | +34.29 [+19.44, +55.88] | floor row, first value 97.14 | 97.14 |
 | AT | u31 | models | 31 | 54.93 [38.33, 70.67] | probablepeople 63.38 | -8.45 [-26.67, +10.26] | within | 54.93 |
-| AU | u34 | models | 32 | 83.33 [69.89, 93.52] | probablepeople 73.53 | +9.80 [-7.92, +26.32] | floor 78.43 -> 83.33: pass (floor raised) | 89.22 |
+| AU | u34 | models | 32 | 83.33 [69.70, 93.75] | probablepeople 73.53 | +9.80 [-8.70, +26.61] | floor 78.43 -> 83.33: pass (floor raised) | 89.22 |
 | BE | u31 | models | 29 | 51.32 [31.65, 70.79] | probablepeople 61.84 | -10.53 [-33.85, +11.39] | within | 51.32 |
 | CA | u50n | models | 120 | 86.99 [80.25, 92.82] | probablepeople 87.24 | -0.26 [-7.46, +6.35] | within | 92.86 |
 | CA | u50n | tier1 | 120 | 83.67 [76.92, 89.87] | probablepeople 87.24 | -3.57 [-11.03, +3.94] | within | 92.86 |
@@ -314,7 +314,7 @@ Scored rows: 298 (address 126, names 172). Status counts: address info 4, addres
 | GG | u32 | models | 67 | 100.00 [100.00, 100.00] | probablepeople 92.54 | +7.46 [+1.49, +13.43] | above | 100.00 |
 | HR | u34 | models | 48 | 87.50 [77.08, 95.83] | probablepeople 52.08 | +35.42 [+16.67, +54.17] | floor 87.50: pass | 87.50 |
 | HU | u34 | models | 44 | 100.00 [100.00, 100.00] | probablepeople 81.82 | +18.18 [+6.82, +29.55] | above | 100.00 |
-| IE | u32 | models | 80 | 100.00 [100.00, 100.00] | probablepeople 91.25 | +8.75 [+3.75, +15.00] | above | 100.00 |
+| IE | u32 | models | 80 | 98.75 [96.25, 100.00] | probablepeople 91.25 | +7.50 [+2.50, +13.75] | above | 100.00 |
 | IM | u32 | models | 74 | 100.00 [100.00, 100.00] | probablepeople 91.89 | +8.11 [+2.70, +14.86] | above | 100.00 |
 | IS | u33 | models | 20 | 100.00 [100.00, 100.00] | probablepeople 70.00 | +30.00 [+10.00, +50.00] | floor row, first value 100.00 | 100.00 |
 | IT | u32 | models | 105 | 100.00 [100.00, 100.00] | probablepeople 65.71 | +34.29 [+25.71, +42.86] | floor row, first value 100.00 | 100.00 |
@@ -388,6 +388,54 @@ Scored rows: 298 (address 126, names 172). Status counts: address info 4, addres
 | US | u50n | tier1 | 112 | 93.75 [89.29, 97.32] | cleanco 98.21 | -4.46 [-8.93, +0.00] | within (edge) | 93.75 |
 | VA | u32 | models | 8 | 100.00 [100.00, 100.00] | cleanco 75.00 | +25.00 [+0.00, +62.50] | information (n<10 or several-people set) | 100.00 |
 
+### Names: person tokens vs NameParserSharp
+
+| Country | Set | Config | n | Ours [CI] | Best reference | Δ [CI] | Verdict / floor | Accurate alone |
+|---|---|---|---|---|---|---|---|---|
+| AD | u32 | models | 8 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| AT | u31 | models | 37 | 95.10 [87.00, 100.00] | nps 78.43 | +16.67 [+5.21, +28.85] | information (n<10 or several-people set) |  |
+| AU | u34 | models | 19 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| BE | u31 | models | 35 | 89.02 [79.27, 97.26] | nps 89.02 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| CA | u50n | models | 187 | 95.15 [91.19, 98.31] | nps 92.83 | +2.32 [-0.21, +5.12] | information (n<10 or several-people set) |  |
+| CA | u50n | tier1 | 187 | 95.15 [91.19, 98.31] | nps 92.83 | +2.32 [-0.21, +5.12] | information (n<10 or several-people set) |  |
+| CH | u31 | models | 35 | 95.56 [89.47, 100.00] | nps 86.67 | +8.89 [+2.38, +15.79] | information (n<10 or several-people set) |  |
+| CZ | u34 | models | 54 | 100.00 [100.00, 100.00] | nps 60.98 | +39.02 [+30.00, +47.27] | information (n<10 or several-people set) |  |
+| DE | u31 | models | 35 | 95.24 [87.64, 100.00] | nps 90.48 | +4.76 [+0.00, +11.24] | information (n<10 or several-people set) |  |
+| DK | u33 | models | 31 | 93.59 [84.62, 100.00] | nps 93.59 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| EE | u33 | models | 26 | 96.23 [88.46, 100.00] | nps 100.00 | -3.77 [-11.54, +0.00] | information (n<10 or several-people set) |  |
+| ES | u32 | models | 42 | 100.00 [100.00, 100.00] | nps 76.15 | +23.85 [+15.62, +32.00] | information (n<10 or several-people set) |  |
+| FI | u33 | models | 36 | 89.61 [78.48, 100.00] | nps 89.61 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| FR | u31 | models | 31 | 95.59 [88.73, 100.00] | nps 94.12 | +1.47 [+0.00, +4.41] | information (n<10 or several-people set) |  |
+| GB | u32 | models | 37 | 91.58 [82.65, 100.00] | nps 91.58 | +0.00 [-6.25, +6.25] | information (n<10 or several-people set) |  |
+| GG | u32 | models | 40 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| HR | u34 | models | 17 | 97.73 [93.62, 100.00] | nps 81.82 | +15.91 [+2.63, +27.27] | information (n<10 or several-people set) |  |
+| HU | u34 | models | 20 | 96.08 [87.76, 100.00] | nps 15.69 | +80.39 [+71.43, +91.11] | information (n<10 or several-people set) |  |
+| IE | u32 | models | 37 | 91.67 [83.02, 97.92] | nps 91.67 | +0.00 [-8.33, +8.16] | information (n<10 or several-people set) |  |
+| IM | u32 | models | 39 | 100.00 [100.00, 100.00] | nps 98.85 | +1.15 [+0.00, +3.49] | information (n<10 or several-people set) |  |
+| IS | u33 | models | 9 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| IT | u32 | models | 65 | 97.21 [93.68, 100.00] | nps 64.25 | +32.96 [+25.14, +40.21] | information (n<10 or several-people set) |  |
+| JE | u32 | models | 44 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| LI | u31 | models | 29 | 92.68 [84.00, 100.00] | nps 79.27 | +13.41 [+4.00, +22.47] | information (n<10 or several-people set) |  |
+| LT | u33 | models | 22 | 91.30 [79.59, 100.00] | nps 91.30 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| LU | u31 | models | 29 | 97.10 [90.48, 100.00] | nps 85.51 | +11.59 [+2.99, +21.92] | information (n<10 or several-people set) |  |
+| LV | u33 | models | 26 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| MC | u31 | models | 4 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| MT | u32 | models | 45 | 95.65 [89.43, 100.00] | nps 95.65 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| MX | u34 | models | 23 | 93.55 [84.38, 100.00] | nps 72.58 | +20.97 [+9.43, +32.84] | information (n<10 or several-people set) |  |
+| MX | u50r | models | 12 | 76.19 [62.16, 88.64] | nps 50.00 | +26.19 [+10.53, +40.82] | information (n<10 or several-people set) |  |
+| NL | u31 | models | 40 | 97.87 [93.33, 100.00] | nps 97.87 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| NO | u33 | models | 32 | 95.00 [87.80, 100.00] | nps 93.75 | +1.25 [+0.00, +4.00] | information (n<10 or several-people set) |  |
+| PL | u34 | models | 26 | 100.00 [100.00, 100.00] | nps 74.24 | +25.76 [+12.50, +37.50] | information (n<10 or several-people set) |  |
+| PT | u32 | models | 41 | 98.04 [93.88, 100.00] | nps 90.20 | +7.84 [+1.94, +15.24] | information (n<10 or several-people set) |  |
+| RO | u34 | models | 20 | 80.43 [60.00, 95.74] | nps 76.09 | +4.35 [+0.00, +12.50] | information (n<10 or several-people set) |  |
+| RO | u50r | models | 9 | 78.57 [60.71, 93.55] | nps 60.71 | +17.86 [-3.57, +35.71] | information (n<10 or several-people set) |  |
+| SE | u33 | models | 19 | 100.00 [100.00, 100.00] | nps 100.00 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| SI | u34 | models | 18 | 93.18 [84.00, 100.00] | nps 93.18 | +0.00 [+0.00, +0.00] | information (n<10 or several-people set) |  |
+| SK | u34 | models | 37 | 96.33 [90.74, 100.00] | nps 53.21 | +43.12 [+32.43, +53.04] | information (n<10 or several-people set) |  |
+| SM | u32 | models | 36 | 100.00 [100.00, 100.00] | nps 80.00 | +20.00 [+9.64, +30.68] | information (n<10 or several-people set) |  |
+| US | u50n | models | 159 | 98.95 [97.35, 100.00] | nps 98.69 | +0.26 [-1.85, +2.09] | information (n<10 or several-people set) |  |
+| US | u50n | tier1 | 159 | 99.48 [98.39, 100.00] | nps 98.69 | +0.79 [-0.79, +2.39] | information (n<10 or several-people set) |  |
+| VA | u32 | models | 13 | 90.00 [80.95, 100.00] | nps 70.00 | +20.00 [+4.88, +36.84] | information (n<10 or several-people set) |  |
 
 ### Extraction (information: the sets are touched)
 
@@ -432,6 +480,25 @@ Not gate rows: those run once as `--class bench` at the gate. Heavy-class run, A
 | Peak working set (address and name run) | Tier 1 254 MB, `.Models` 314 MB, Accurate 808 MB | | | |
 
 The names and text-extraction rows with a model are slower than their managed comparator; the matched-or-better-accuracy clause is not met for names in point score (within the interval), so these are speed rows that miss for the gate. With a model the rules ask the model only where they refuse or leave a class open; on this name mix that is most items.
+
+### Names with a model package: where the time goes, and NameParserSharp's accuracy
+
+Indicative, heavy-class runs (two threads, load average about 1, same machine and inputs as the table above; 5,000 name-list dev names). Name parsing with the model (rules first, the model only where the rules refuse or took a person for want of evidence):
+
+| | Rules only | Rules + model | NameParserSharp 1.5.0 | Rules + model / NameParserSharp |
+|---|---|---|---|---|
+| `.Models.Tier1`, first measurement | 71,497 /s | 15,431 /s | 102,009 /s | 6.6 |
+| `.Models.Tier1`, after | 70,488 /s | 16,091 /s | 128,269 /s | 8.0 |
+| `.Models`, first measurement | 72,503 /s | 15,128 /s | 95,264 /s | 6.3 |
+| `.Models`, after | 72,919 /s | 15,431 /s | 128,056 /s | 8.3 |
+
+NameParserSharp's rate moves between runs of the same code (95,000 to 128,000 /s); ours do not. The retraining changed nothing in speed, as expected: the cost is not in the heads.
+
+- **About a third of the items reach the model** (the rules' reading is a default for a person with no evidence, or the rules refuse). One call to the model takes 139 µs on this machine (7,200 /s alone); the rules take 14 µs per item.
+- **The shared encoder is 95% of that call, and almost all of it is fixed.** Timed inside the call: word cutting 0.3 µs, the two heads together 2 µs, the encoder 137 µs. A synthetic text of 1, 3, 10 and 30 words costs 117, 134, 145 and 207 µs in the encoder: about 115 µs per call whatever the length, and 3 µs per word on top. The tensor thread count (1, 2 or 4) changes nothing. The rate of an address call is the same (6,400 /s). So the model's price is OneNLP's per-call cost of the fast encoder for a tiny document (each window layer is a matrix product of the document by a 128 x 384 weight, through OneModel's general product), which neither our weights nor our wiring can reduce.
+- **What the wiring can still save is small.** A rules-only decision cannot say which default persons the model would turn into companies (a sixth of the US and Canada development names are such defaults, and the override gains 3.4 points of class accuracy there), so a lexical gate in front of the model would trade accuracy for time; it was not added. With the model's price fixed, `.Models` and `.Models.Tier1` parse names at about 8 times NameParserSharp's time on this mix, and the rules alone at 1.8 times (the 0.70 of the 1.0 gate row used the benchmark's own names).
+
+NameParserSharp is a port of python-nameparser and parses person names only. Its person-token accuracy, run as a released package on the same frozen name sets (information rows `person tokens vs NameParserSharp` in the table above, 44 sets and configurations, same resamples): ours is **above it on 16, equal on 15 and within the interval on 11** (six of them at the edge of the interval; the only point score below NameParserSharp's is Estonia, 96.2 against 100.0 on 26 items, interval [-11.5, 0.0]); no row is below its interval. On the sets of the United States and Canada: US 98.95 against 98.69 (`.Models`; Tier 1 99.48), CA 95.15 against 92.83 (both packages). Where NameParserSharp is far behind (SK 53.2, CZ 61.0, HU 15.7, IT 64.3, ES 76.2 against ours 96.3, 100, 96.1, 97.2, 100) it has English patterns only. So with a model package the library parses names about 8 times slower than NameParserSharp, at person-token accuracy equal to or above NameParserSharp's on every gating set (Estonia within its interval), and it also tells person from company and finds legal forms, which NameParserSharp does not.
 
 ## Text person, as shipped
 

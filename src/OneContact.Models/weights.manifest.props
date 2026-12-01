@@ -3,7 +3,7 @@
        To use retrained weights, replace the row (and PROVENANCE.md); no code changes. Weights are never committed.
        Weights are fetched or rebuilt with recipes/models; their sha256 is the one below. -->
   <ItemGroup>
-    <ModelsWeight Include="models.onenlp" Size="22785395" Sha256="c5cedca0d4d0991f272cdafa28471a7744423bd65e26f0dc5970dafc2ee9640d"
+    <ModelsWeight Include="models.onenlp" Size="22785395" Sha256="8850e921085137ded2b3aa1cb767a987ba96a7fc9bc4a435395cef7fd5ad495a"
                   Recipe="recipes/models" Data="open address registers of the United States, Canada and 37 Tier 2 countries plus OpenStreetMap addresses (ODbL), names, companies and contact blocks; see PROVENANCE.md" Contents="shared fast-tier encoder; address-field head; name-part head; name-class head; contact-span head" />
   </ItemGroup>
 </Project>

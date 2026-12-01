@@ -10,7 +10,7 @@
 #   name sets:    models-name.jsonl, tier1-name.jsonl (US and Canada only), accurate-name.jsonl, mixed-name.jsonl
 # then <output>/ours.sha256, and <output>/mixed-vs-models.tsv: whether the mixed configuration's address and name files equal the `.Models` files.
 #
-# Environment: BIN (a directory holding the tools built from tools/Eval/{Rules,Models,ModelsAccurate,ModelsMixed}, one folder each), WEIGHTS (a directory with
+# Environment: KINDS ("address", "name" or both, default both), BIN (a directory holding the tools built from tools/Eval/{Rules,Models,ModelsAccurate,ModelsMixed}, one folder each), WEIGHTS (a directory with
 # tier1/tier1.onenlp, models/models.onenlp, accurate/accurate.onenlp), ONECONTACT_EVAL, PARALLEL (default 4), DOTNET.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -54,7 +54,7 @@ if [ "${ONE:-}" ]; then
 fi
 
 grep -v '^#' "$here/sets.tsv" | tail -n +2 | while IFS=$'\t' read -r key dir kind cc n h status note; do
-  case " $statuses " in *" $status "*) printf '%s %s %s %s\n' "$key" "$dir" "$kind" "$cc";; esac
+  case " $statuses " in *" $status "*) case " ${KINDS:-address name} " in *" $kind "*) printf '%s %s %s %s\n' "$key" "$dir" "$kind" "$cc";; esac;; esac
 done > "$out/todo.txt"
 export out root BIN WEIGHTS dn here
 xargs -P "$jobs" -I{} env ONE="{}" bash "$here/ours.sh" "$out" < "$out/todo.txt"
