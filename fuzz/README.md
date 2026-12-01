@@ -12,7 +12,7 @@
 | `address`, `address-hint`, `address-validate` | free-text addresses without and with each of twelve country hints; layout, key and structural `Validate` of whatever parses |
 | `person`, `company`, `normalize` | the name parsers and `Contacts.Normalize` |
 | `extract-html`, `extract-text` | `ContactExtractor` over raw bytes (through OneHtml) and over text |
-| `model-tier1`, `model-superset` | the low-level model loaders on arbitrary bytes |
+| `model-tier1`, `model-superset`, `model-accurate` | the low-level model loaders on arbitrary bytes (the accurate loader also finds its heads and shares the encoder) |
 | `json` | every value type, and dictionary keys, read from arbitrary JSON bytes |
 | `tables` | the compiled-table directory reader |
 | `canary` | a deliberate crash, to prove the harness reports one |
@@ -37,7 +37,7 @@ Seeds come from files in this repository only:
 
 - `testdata/fuzz/<target>/` holds hand-written seeds and hostile cases (bad UTF-8, deep nesting, entity declarations, huge counts).
 - `run.sh` adds, per target, one seed per line or file of our own fixtures: the address and name gold files and authority examples, the email conformance corpus, the extraction test pages and text.
-- The model targets also use prefixes of a weights file when `ONECONTACT_TIER1_WEIGHTS` or `ONECONTACT_MODELS_WEIGHTS` names a folder that holds one (weights are not in the repository), including copies whose header declares a short weights section so that mutation reaches the config reader.
+- The model targets also use prefixes of a weights file when `ONECONTACT_TIER1_WEIGHTS`, `ONECONTACT_MODELS_WEIGHTS` or `ONECONTACT_ACCURATE_WEIGHTS` names a folder that holds one (weights are not in the repository), including copies whose header declares a short weights section so that mutation reaches the config reader.
 
 No personal data and no crawled pages are used.
 

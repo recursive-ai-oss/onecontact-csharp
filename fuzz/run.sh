@@ -7,13 +7,13 @@
 # fuzz/setup.sh. `fuzz/run.sh list` prints the targets.
 #
 # Environment: ONECONTACT_FUZZ (default ~/onecontact/fuzz) holds the engine and the work folder.
-# The model targets add seeds from weights files when ONECONTACT_TIER1_WEIGHTS / ONECONTACT_MODELS_WEIGHTS name their folders.
+# The model targets add seeds from weights files when ONECONTACT_TIER1_WEIGHTS / ONECONTACT_MODELS_WEIGHTS / ONECONTACT_ACCURATE_WEIGHTS name their folders.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FUZZ_HOME="${ONECONTACT_FUZZ:-$HOME/onecontact/fuzz}"
 WORK="$FUZZ_HOME/work"
-TARGETS="phone phone-metadata short-number-metadata phone-match phone-typing email web idna address address-hint address-validate person company normalize extract-html extract-text model-tier1 model-superset json tables canary"
+TARGETS="phone phone-metadata short-number-metadata phone-match phone-typing email web idna address address-hint address-validate person company normalize extract-html extract-text model-tier1 model-superset model-accurate json tables canary"
 
 if [ "${1:-}" = "list" ]; then echo "$TARGETS"; exit 0; fi
 if [ $# -ne 2 ]; then echo "usage: fuzz/run.sh <target> <seconds>   (targets: $TARGETS)" >&2; exit 64; fi
@@ -63,9 +63,9 @@ case "$TARGET" in
   email) lines_to_seeds "$REPO/tests/OneContact.Tests/Email/corpus/rfc5322.cases" 3 '¦' 150 ;;
   extract-html) files_to_seeds "$T/extraction/pages" '*.html' ;;
   extract-text) files_to_seeds "$T/extraction/text/golden" '*.txt' ;;
-  model-tier1|model-superset)
+  model-tier1|model-superset|model-accurate)
     # A real pipeline file is large; prefixes of it reach the header and the first tables. The weights are not in the repository.
-    dir="${ONECONTACT_TIER1_WEIGHTS:-}"; [ "$TARGET" = "model-superset" ] && dir="${ONECONTACT_MODELS_WEIGHTS:-}"
+    dir="${ONECONTACT_TIER1_WEIGHTS:-}"; [ "$TARGET" = "model-superset" ] && dir="${ONECONTACT_MODELS_WEIGHTS:-}"; [ "$TARGET" = "model-accurate" ] && dir="${ONECONTACT_ACCURATE_WEIGHTS:-}"
     if [ -n "$dir" ] && [ -d "$dir" ]; then
       for w in "$dir"/*.onenlp; do
         head -c 2048 "$w" >"$SEEDS/prefix-2k"; head -c 65536 "$w" >"$SEEDS/prefix-64k"

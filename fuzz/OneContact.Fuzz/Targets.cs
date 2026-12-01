@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using RecursiveAI.OneContact.Addresses;
 using RecursiveAI.OneContact.Addresses.Standardization;
+using RecursiveAI.OneContact.Models.Accurate;
 using RecursiveAI.OneContact.Models.Superset;
 using RecursiveAI.OneContact.Models.Tier1;
 using RecursiveAI.OneContact.Data;
@@ -48,6 +49,7 @@ internal static class Targets
         ["extract-text"] = Text(text => _ = new ContactExtractor { DefaultRegion = Region.US }.ExtractText(text)),
         ["model-tier1"] = bytes => Loader(() => Tier1Model.Load(new MemoryStream(bytes))),
         ["model-superset"] = bytes => Loader(() => SupersetModel.Load(new MemoryStream(bytes))),
+        ["model-accurate"] = bytes => Loader(() => AccurateModel.Load(new MemoryStream(bytes))),
         ["json"] = Json,
         ["canary"] = bytes => { _ = PhoneNumber.TryParse(Encoding.UTF8.GetString(bytes), Region.US, out _); if (bytes.Length > 1 && bytes[0] == (byte)'X' && bytes[1] == (byte)'a') { throw new InvalidOperationException("canary"); } },
         ["tables"] = bytes => Loader(() => CompiledTableFile.Read(bytes)),
