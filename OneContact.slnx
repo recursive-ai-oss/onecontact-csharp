@@ -15,6 +15,7 @@
   </Folder>
   <Folder Name="/recipes/">
     <Project Path="recipes/tier1/OneContact.Recipe.Tier1.csproj" />
+    <Project Path="recipes/models/OneContact.Recipe.Models.csproj" />
     <Project Path="recipes/accurate/OneContact.Recipe.Accurate.csproj" />
   </Folder>
   <Folder Name="/samples/">

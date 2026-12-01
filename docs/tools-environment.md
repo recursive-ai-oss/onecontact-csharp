@@ -10,7 +10,6 @@ The scripts and tools under `tools/`, `recipes/` and `bench/` keep everything la
 | `ONECONTACT_ORACLES` | `~/onecontact/oracles` | Pinned oracle installs (jars, JDK, Python environments). |
 | `ONECONTACT_UPSTREAM` | `.upstream/` in the checkout | Upstream data files fetched by `tools/fetch/all.sh`. |
 | `ONECONTACT_ARTIFACTS` | `artifacts/` in the checkout | Build output. |
-| `ONECONTACT_LOCAL_FEEDS` | unset | Extra NuGet sources (semicolon separated) for Recursive AI preview packages. |
 | `ONECONTACT_TIER1_MODEL`, `ONECONTACT_MODELS_MODEL`, `ONECONTACT_WEB_MODEL`, `ONECONTACT_TIER1_WEIGHTS` | unset | Model files for tests, evaluation and packing. |
 | `ONECONTACT_TIER2_OUT`, `ONECONTACT_TIER2B_OUT`, `ONECONTACT_TIER2B_DATA` | under `~/onecontact/` | Output and input folders of the recovery tools. |
 

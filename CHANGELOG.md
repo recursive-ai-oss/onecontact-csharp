@@ -2,6 +2,27 @@
 
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The trained model packages, each with its weights embedded in the assembly (no download, NativeAOT and trim clean):
+  - `RecursiveAI.OneContact.Models.Tier1`: address-field, name and contact-span heads for the United States and Canada on one small shared encoder (about 10 MB).
+  - `RecursiveAI.OneContact.Models`: the same heads for the United States, Canada, Mexico, Australia, the United Kingdom and the Latin-script countries of Europe (about 23 MB). Trained on open national address registers and OpenStreetMap addresses (© OpenStreetMap contributors, ODbL 1.0, credited in the package notices), national name lists and company registers.
+  - `RecursiveAI.OneContact.Models.Accurate`: the same heads over the distilled multilingual encoder of `RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder`, for contact details in running text. Referenced next to a fast-tier package it serves `RecursiveAI.OneContact.Extraction` on plain text; the fast tier keeps serving address and name normalization.
+  A referenced model package registers itself; the parsers ask it only for what the rules leave open and it never overrules a rule hit, and `ParseDetail` says which one decided each field. Without one, text only a model could read is refused with `address.model-required`, which names the package to add.
+- Package icon on every package.
+- `tools/weights/`: stage, fetch and check the three weight files against the manifests in the packages. The continuous-integration and release workflows download them from a GitHub release of the repository, and the release workflow runs the model tests and packs six packages.
+
+### Changed
+
+- The model packages depend on `RecursiveAI.OneNlp.Neural` 1.0.0, `RecursiveAI.OneModel` 1.3.0 and, for the accurate tier, `RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder` 1.0.0. The three weight files are unchanged and give byte-identical output under them. The core, `.Phones.Geo` and `.Extraction` packages are unchanged in behaviour.
+- `OneContact.Release.slnx` holds all six packages and their tests, and restores from nuget.org alone.
+
+### Fixed
+
+- Documentation: `Reason` (not `ReasonCode`) is the property that carries the reason of a `ContactParseException`; Irish street lines in the Postal rendering are left as written, as the code does.
+
 ## [1.0.0] - 2026-11-07
 
 First release. All packages share one version. `KeyVersion.V1` is frozen with this release: from here on, any change to a key rule ships as a new version.

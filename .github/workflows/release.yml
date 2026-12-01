@@ -6,7 +6,7 @@ name: release
 #
 # Three jobs, each with only the permissions it needs:
 #   verify   the tag is well formed, on main, CI passed on that commit, the changelog has the version
-#   publish  build, test, pack, attest, push to nuget.org
+#   publish  fetch and check the model weights, build, test, pack, attest, push to nuget.org
 #   release  create the GitHub release with the changelog section as notes and the packages attached
 on:
   push:
@@ -21,6 +21,8 @@ defaults:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
+  # The GitHub release whose assets are the weights of the three model packages (see tools/weights/).
+  ONECONTACT_WEIGHTS_RELEASE: weights-1.1.0
   # Deterministic paths in the published binaries and symbols come from Directory.Build.props (CI=true on GitHub), for src/ only.
 
 jobs:
@@ -86,6 +88,12 @@ jobs:
           echo "ONECONTACT_UPSTREAM=$RUNNER_TEMP/upstream" >> "$GITHUB_ENV"
           ONECONTACT_UPSTREAM="$RUNNER_TEMP/upstream" tools/fetch/all.sh
 
+      - name: Model weights
+        # Required here: a missing release, a missing file or a file that differs from its package's manifest stops the release.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/weights/fetch.sh "$RUNNER_TEMP/weights"
+
       - name: Restore
         run: dotnet restore OneContact.Release.slnx
 
@@ -100,7 +108,8 @@ jobs:
             exit 1
           fi
 
-      # A tag that does not build and pass its tests never publishes.
+      # A tag that does not build and pass its tests never publishes. The model tests run here: ONECONTACT_REQUIRE_MODELS makes them fail
+      # rather than skip when a weights file is not named.
       - name: Build
         run: dotnet build OneContact.Release.slnx -c Release --no-restore
       - name: Test
@@ -111,13 +120,12 @@ jobs:
       - name: Pack
         # The shipped packages, from the binaries the tests ran on. Symbols come out as a .snupkg file.
         run: |
-          # Only the rules-only packages ship in 1.0. The model projects stay in the solution and are never packed here.
-          for project in src/OneContact src/OneContact.Phones.Geo src/OneContact.Extraction; do
+          for project in src/OneContact src/OneContact.Phones.Geo src/OneContact.Models.Tier1 src/OneContact.Models src/OneContact.Models.Accurate src/OneContact.Extraction; do
             dotnet pack "$project" -c Release --no-build -o "$RUNNER_TEMP/packages"
           done
           ls -l "$RUNNER_TEMP/packages"
           count=$(find "$RUNNER_TEMP/packages" -name '*.nupkg' | wc -l)
-          [ "$count" -eq 3 ] || { echo "::error::expected exactly 3 packages, found $count"; exit 1; }
+          [ "$count" -eq 6 ] || { echo "::error::expected exactly 6 packages, found $count"; exit 1; }
 
       - name: Packages carry both licences, the notices and the readme
         run: |
@@ -128,6 +136,9 @@ jobs:
               grep -qx "$f" <<<"$listing" || { echo "::error::$(basename "$p") has no $f"; exit 1; }
             done
           done
+
+      - name: Model packages embed the weights
+        run: tools/weights/check-packages.sh "$RUNNER_TEMP/packages" "$RUNNER_TEMP/weights"
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
