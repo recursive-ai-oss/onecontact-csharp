@@ -1,7 +1,5 @@
 # Models
 
-> **From 1.1.** The model packages described here ship in 1.1, after OneNLP 1.0. Version 1.0 runs on rules and markup alone; the seam in core that registers a model (`ContactModels`) is part of 1.0.
-
 The Tier 1 + Tier 2 package `RecursiveAI.OneContact.Models` is described in `models-superset.md`.
 
 Normative notes on how trained models reach the parsers, what a model package carries, and how a model is trained. Rules first: a model only fills what the rules leave open.
@@ -28,7 +26,7 @@ Normative notes on how trained models reach the parsers, what a model package ca
 
 Registration is not discovered by scanning: each model package ships a one-line source file under `contentFiles/cs/any/` that NuGet adds to the referencing project. It holds a `[ModuleInitializer]` that calls the package's `Register()`, so the trimmer and NativeAOT see the model code and its embedded weights as reachable. `Register()` costs nothing; the weights are read on first use, once, and the model is shared by all callers (it is safe to call from many threads).
 
-Text extraction reaches the span model only through this seam (`docs/extraction.md`), so `.Extraction` does not reference the model package. `RecursiveAI.OneContact.Models` (the Tier 1 and Tier 2 superset, from 1.1) reuses the seam: a package registers more interfaces or a higher rank; the parsers do not change.
+Text extraction reaches the span model only through this seam (`docs/extraction.md`), so `.Extraction` does not reference the model package. `RecursiveAI.OneContact.Models` (the Tier 1 and Tier 2 superset) reuses the seam: a package registers more interfaces or a higher rank; the parsers do not change.
 
 ## The Tier 1 model
 
@@ -54,6 +52,16 @@ The encoder shape is written in `src/OneContact.Models.Tier1/Tier1Pipeline.cs`.
 **Weights.** The pack takes the file from the directory in `ONECONTACT_TIER1_WEIGHTS`, checks it against `weights.manifest.props` (name, size, SHA-256) and embeds it; a missing or different file fails the build with both hashes. Packing without the directory fails saying what to set. A development build has no weights, and `Tier1Model.Instance` then throws `InvalidOperationException` naming the package. Retraining replaces the file and the manifest row, with no code change.
 
 **Package contents.** The assembly with the embedded weights, `weights.manifest.props`, `PROVENANCE.md`, `THIRD-PARTY-NOTICES.md`, both licences, the registration file. No training or evaluation data.
+
+## Weights in the repository and in releases
+
+Weights are never committed. Each model package lists its file in `weights.manifest.props` (name, size, sha256), and a pack or a build with `ONECONTACT_TIER1_WEIGHTS`, `ONECONTACT_MODELS_WEIGHTS` or `ONECONTACT_ACCURATE_WEIGHTS` set fails when the file is missing or differs. The three files are the assets of one GitHub release of the repository (`weights-1.1.0`, named by `ONECONTACT_WEIGHTS_RELEASE` in the workflows):
+
+- `tools/weights/stage.sh <dir> <tier1.onenlp> <models.onenlp> <accurate.onenlp>` checks the three files against the manifests and writes them, with `SHA256SUMS`, into a new directory to upload as the release assets.
+- `tools/weights/fetch.sh <dir>` downloads those assets with the GitHub CLI and checks every file against the manifests again; it exits 3 when the release does not exist and 1 when anything is missing or different. In a workflow it also exports the variables above and `ONECONTACT_REQUIRE_MODELS=1`.
+- The continuous-integration workflow builds and tests everything when the release exists and skips the model tests when it does not; the release workflow requires it, runs the model tests (a missing file fails them instead of skipping them), packs the six packages and checks with `tools/weights/check-packages.sh` that each model package's assembly embeds exactly its manifest's file.
+
+The model tests read the saved pipelines from `ONECONTACT_TIER1_MODEL`, `ONECONTACT_MODELS_MODEL` and `ONECONTACT_ACCURATE_MODEL` (file paths) and skip without them.
 
 ## Training
 

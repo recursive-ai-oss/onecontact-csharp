@@ -10,7 +10,7 @@ The trained head weights in this package (`accurate.onenlp`) and everything that
 | Size | 9,968,307 bytes |
 | SHA-256 | `d3f788323884ee460a2305a81c39742f390263f48696d9e19cc70a9e23ed5447` |
 | Stage hashes | address head `38b575eb9d5c7f8cfef43adf65b2357f54463188ee2b006efe9c1e2e226c6983` (training-run hash; file `addr.onenlp` 5,723,957 bytes); with the name-part and name-class heads (`heads.onenlp`, 7,950,089 bytes); with the contact-span head (this file) |
-| Encoder | `RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder` 0.4.0-preview.1, `FrozenStudentEncoder.Create()` (student-v1: six layers, width 384, 113 languages), mean pooling of subword pieces, 512-token windows. Frozen: never trained here and not in this file. Its lineage (mmBERT-base, MIT; FineWeb-2 and FineWeb, ODC-By 1.0, Common Crawl terms; Wikipedia, CC BY-SA 3.0, so share-alike lineage) is credited in `THIRD-PARTY-NOTICES.md` |
+| Encoder | `RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder` (trained on 0.4.0-preview.1, run on 1.0.0; the same encoder files, sha256 `aee56231d97134e455fe80a79738eb294c7974c61311412256fa9cd854eeeae6` and `197d4cc5406ee12cc50c8b5511f2393cc32d9db321545979ce041c1199178356` for the tokenizer), `FrozenStudentEncoder.Create()` (student-v1: six layers, width 384, 113 languages), mean pooling of subword pieces, 512-token windows. Frozen: never trained here and not in this file. Its lineage (mmBERT-base, MIT; FineWeb-2 and FineWeb, ODC-By 1.0, Common Crawl terms; Wikipedia, CC BY-SA 3.0, so share-alike lineage) is credited in `THIRD-PARTY-NOTICES.md` |
 | Shape | four heads on one shared frozen encoder, `address-fields` and `name-parts` and `contact-spans` (window recognizers: a window of 3, 2 and 2 words each side of the 384-wide vectors, a hidden layer of 512, 256 and 256, BILUO tags) and `name-class` (a classifier over the string with a hidden layer of 128). A linear layer per word was tried first and scored 0.64 address field F1 on development data against 0.97 for the window recognizer, so it was not used |
 | Recipe | `recipes/accurate`: `run.sh` (address head), `names.sh` (name heads), `spans.sh` (span head); `Program.cs`, `data.manifest.tsv` with `AccuratePipeline.cs`, on OneNLP 0.4.0-preview.1 and OneModel 1.0.0 |
 | Seed | 1 in every stage; the choice of examples from each file is fixed by a hash with salt 20261105 (20261106 for blocks) |
@@ -53,3 +53,7 @@ Each source's licence was read at the publisher before use; the quoted terms, ve
 ## Attribution
 
 See `THIRD-PARTY-NOTICES.md`.
+
+## Runtime
+
+The weights were trained on preview builds of OneNLP and OneModel and are unchanged. Loaded and run on RecursiveAI.OneNlp 1.0.0 (with its FrozenEncoder part 1.0.0, the same encoder files) and RecursiveAI.OneModel 1.3.0 they give byte-identical output to the preview build they were trained on: the address model's labels for 12,313 register-rendered development addresses (read with and without a country hint) and the extractor's output for 269 extraction inputs (web pages and plain text).

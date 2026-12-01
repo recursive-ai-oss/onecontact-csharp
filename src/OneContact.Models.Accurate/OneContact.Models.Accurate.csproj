@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>Contact data for .NET: the accurate-tier models. The address-field, name and contact-span heads over OneNLP's distilled multilingual encoder, for running text. Head weights are packed inside this assembly; the encoder comes from RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder. No downloads. An early preview.</Description>
+    <Description>Trained models for RecursiveAI.OneContact that read contact details in running text with more accuracy than the fast-tier packages: address-field, name and contact-span heads over the distilled multilingual encoder of RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder. The head weights are embedded in the assembly. No downloads.</Description>
     <PackageTags>$(PackageTags);address;names;model;multilingual</PackageTags>
     <!-- The weights are embedded as resources, so a NativeAOT or trimmed application carries them with no file to copy. -->
     <ModelsWeightsDir Condition="'$(ModelsWeightsDir)' == ''">$(ONECONTACT_ACCURATE_WEIGHTS)</ModelsWeightsDir>
@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../OneContact/OneContact.csproj" />
-    <!-- The accurate tier runs on OneNLP 0.4, the rest of the solution on 0.2 until its models are retrained; one project cannot reference both. -->
     <PackageReference Include="RecursiveAI.OneNlp.Neural" />
     <PackageReference Include="RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder" />
     <PackageReference Include="RecursiveAI.OneModel" />

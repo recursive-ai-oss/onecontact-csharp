@@ -42,6 +42,14 @@ public class SupersetTests
         Assert.Equal("RecursiveAI.OneContact.Models", SupersetModel.PackageId);
     }
 
+    /// <summary>The release build sets ONECONTACT_REQUIRE_MODELS so that a missing weights file fails the run instead of skipping its tests.</summary>
+    [Fact]
+    public void TheWeightsAreNamedWhenTheyAreRequired()
+    {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("ONECONTACT_REQUIRE_MODELS") == "1", "ONECONTACT_REQUIRE_MODELS is not set");
+        Assert.True(File.Exists(Environment.GetEnvironmentVariable("ONECONTACT_MODELS_MODEL") ?? "") && File.Exists(Environment.GetEnvironmentVariable("ONECONTACT_TIER1_MODEL") ?? ""), "ONECONTACT_REQUIRE_MODELS is set but a weights file is not named or does not exist");
+    }
+
     [Fact]
     public void NothingRegisteredTier1AloneThenTheSupersetThenBothInEitherOrder()
     {

@@ -27,6 +27,7 @@
 !/docs/
 !/testdata/
 !/upstream/
+!/assets/
 !/eval/
 
 bin/

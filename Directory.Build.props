@@ -10,12 +10,6 @@
     <PackagePrefix>RecursiveAI.</PackagePrefix>
   </PropertyGroup>
 
-  <PropertyGroup Label="Restore">
-    <!-- Preview builds of the Recursive AI libraries are not on nuget.org yet. Name their folder feeds in the environment variable
-         ONECONTACT_LOCAL_FEEDS, separated by semicolons; nothing machine-specific is written here. -->
-    <RestoreAdditionalProjectSources Condition="'$(ONECONTACT_LOCAL_FEEDS)' != ''">$(ONECONTACT_LOCAL_FEEDS)</RestoreAdditionalProjectSources>
-  </PropertyGroup>
-
   <PropertyGroup Label="Output">
     <!-- Build output stays out of the source folders. Each checkout (the main clone or a worktree) gets its own folder so they do not
          collide, named after the checkout folder; the main clone is "main". Where the output goes, first match wins:
@@ -71,6 +65,10 @@
     <PackageId>$(PackagePrefix)$(MSBuildProjectName)</PackageId>
   </PropertyGroup>
 
+  <ItemGroup Label="Shipped libraries" Condition="'$(_IsSrcProject)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
   <PropertyGroup Label="Names">
     <!-- Every project is named for its folder, with the publisher prefix on the assembly and namespace. -->
     <AssemblyName>$(PackagePrefix)$(MSBuildProjectName)</AssemblyName>
@@ -83,11 +81,12 @@
     <Copyright>Copyright (c) Recursive AI, LLC</Copyright>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <!-- The one place the package version lives. All packages of this repository share it. -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0-preview.1</Version>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/recursive-ai-oss/onecontact-csharp</RepositoryUrl>
     <PackageProjectUrl>https://recursiveai.org/onecontact/</PackageProjectUrl>
     <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageTags>phone;phone-number;address;postal-address;email;url;uri;person-name;company-name;contact;normalization;libphonenumber;libphonenumber-csharp;libpostal;libaddressinput;nameparser;NameParserSharp;publicsuffix;nativeaot;trimmable</PackageTags>
     <PackageReleaseNotes>See CHANGELOG.md in the repository.</PackageReleaseNotes>
     <IncludeSymbols>true</IncludeSymbols>

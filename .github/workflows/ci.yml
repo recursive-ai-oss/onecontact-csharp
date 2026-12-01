@@ -1,7 +1,11 @@
 name: ci
 
-# Builds and tests on every platform we support, publishes the NativeAOT smoke app with warnings as errors, and checks that the
+# Builds and tests on every platform we support, publishes the NativeAOT smoke apps with warnings as errors, and checks that the
 # packages pack with their licences and notices. Nothing here publishes a package.
+#
+# The model packages embed trained weights, which are not in git: they are the assets of the GitHub release named below, and each file is
+# checked against the manifest in its package (size and sha256) before anything is built with it. When that release does not exist yet
+# the model tests skip and the rest runs; a release that exists but does not match fails the job.
 on:
   push:
     branches: [main, 'ci-check/**']
@@ -13,6 +17,7 @@ permissions:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
+  ONECONTACT_WEIGHTS_RELEASE: weights-1.1.0
 
 jobs:
   build:
@@ -41,6 +46,18 @@ jobs:
         run: |
           echo "ONECONTACT_UPSTREAM=$RUNNER_TEMP/upstream" >> "$GITHUB_ENV"
           ONECONTACT_UPSTREAM="$RUNNER_TEMP/upstream" tools/fetch/all.sh
+      - name: Model weights
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rc=0
+          tools/weights/fetch.sh "$RUNNER_TEMP/weights" || rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::notice::no weights release ($ONECONTACT_WEIGHTS_RELEASE): the model tests are skipped"
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
       - name: Build
         run: dotnet build OneContact.Release.slnx -c Release
       - name: Test
@@ -65,12 +82,29 @@ jobs:
         run: |
           echo "ONECONTACT_UPSTREAM=$RUNNER_TEMP/upstream" >> "$GITHUB_ENV"
           ONECONTACT_UPSTREAM="$RUNNER_TEMP/upstream" tools/fetch/all.sh
+      - name: Model weights
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rc=0
+          tools/weights/fetch.sh "$RUNNER_TEMP/weights" || rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::notice::no weights release ($ONECONTACT_WEIGHTS_RELEASE): the model tests are skipped"
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
       - name: Native AOT toolchain
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
       - name: Publish the smoke app (warnings are errors)
         run: dotnet publish samples/OneContact.AotSmoke -c Release -r linux-x64 -o "$RUNNER_TEMP/smoke" -warnaserror
       - name: Run the smoke app
         run: '"$RUNNER_TEMP/smoke/RecursiveAI.OneContact.AotSmoke"'
+      - name: Model smoke apps (publish with warnings as errors, then run)
+        if: env.ONECONTACT_TIER1_WEIGHTS != ''
+        env:
+          AOT_APPS: OneContact.AotSmoke.Models OneContact.AotSmoke.ModelsSuperset OneContact.AotSmoke.ModelsAccurate OneContact.AotSmoke.ModelsMixed
+        run: tools/run-aot-gate.sh "$RUNNER_TEMP/model-smoke"
 
   pack:
     # Builds the packages as an artifact only; nothing is pushed anywhere.
@@ -89,23 +123,44 @@ jobs:
         run: |
           echo "ONECONTACT_UPSTREAM=$RUNNER_TEMP/upstream" >> "$GITHUB_ENV"
           ONECONTACT_UPSTREAM="$RUNNER_TEMP/upstream" tools/fetch/all.sh
+      - name: Model weights
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rc=0
+          tools/weights/fetch.sh "$RUNNER_TEMP/weights" || rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::notice::no weights release ($ONECONTACT_WEIGHTS_RELEASE): the model tests are skipped"
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
       - name: Pack
         run: |
-          # The packages that ship: the model projects are not packed.
-          for project in src/OneContact src/OneContact.Phones.Geo src/OneContact.Extraction; do
+          # The packages that ship. Packing a model package needs its weights; without the weights release only the other three are packed.
+          projects="src/OneContact src/OneContact.Phones.Geo src/OneContact.Extraction"
+          if [ -n "${ONECONTACT_TIER1_WEIGHTS:-}" ]; then
+            projects="$projects src/OneContact.Models.Tier1 src/OneContact.Models src/OneContact.Models.Accurate"
+          fi
+          for project in $projects; do
             dotnet pack "$project" -c Release -o "$RUNNER_TEMP/packages"
           done
       - name: Packages carry both licences, the notices and the readme
         run: |
           shopt -s nullglob
           packages=("$RUNNER_TEMP"/packages/*.nupkg)
-          [ "${#packages[@]}" -eq 3 ] || { echo "::error::expected exactly three packages"; exit 1; }
+          expected=3
+          if [ -n "${ONECONTACT_TIER1_WEIGHTS:-}" ]; then expected=6; fi
+          [ "${#packages[@]}" -eq "$expected" ] || { echo "::error::expected exactly $expected packages, found ${#packages[@]}"; exit 1; }
           for p in "${packages[@]}"; do
             listing=$(unzip -Z1 "$p")
             for f in LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.md PACKAGE.md; do
               grep -qx "$f" <<<"$listing" || { echo "::error::$(basename "$p") has no $f"; exit 1; }
             done
           done
+      - name: Model packages embed the weights
+        if: env.ONECONTACT_TIER1_WEIGHTS != ''
+        run: tools/weights/check-packages.sh "$RUNNER_TEMP/packages" "$ONECONTACT_TIER1_WEIGHTS"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages
