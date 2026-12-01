@@ -23,6 +23,8 @@
     <ProjectReference Include="../../src/OneContact.Extraction/OneContact.Extraction.csproj" />
     <ProjectReference Include="../../src/OneContact.Phones.Geo/OneContact.Phones.Geo.csproj" />
     <ProjectReference Include="../../src/OneContact.Models.Tier1/OneContact.Models.Tier1.csproj" />
+    <ProjectReference Include="../../src/OneContact.Models/OneContact.Models.csproj" />
+    <ProjectReference Include="../../src/OneContact.Models.Accurate/OneContact.Models.Accurate.csproj" />
   </ItemGroup>
 
 </Project>
