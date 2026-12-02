@@ -188,6 +188,8 @@ internal static class ExtractionPipeline
 
     // A name the text states that a record of the markup already has is that record's own name, and says what the name is: a footer
     // repeating the organization named in JSON-LD is the organization, not a person that the text rules read it as.
+    private const int MinRelatedNameLength = 8;
+
     private static void ReconcileNames(List<RecordDraft> markup, List<FieldDraft> found)
     {
         Dictionary<string, ContactRecordKind>? known = null;
@@ -213,7 +215,22 @@ internal static class ExtractionPipeline
                 }
             }
 
-            if (known.TryGetValue(FoldName(d.Text), out ContactRecordKind kind) && kind is ContactRecordKind.Organization or ContactRecordKind.Person)
+            // The page's own statement wins over the name head: a text name that is the markup's name with a title, a suffix or a middle
+            // name added or left out is that record's name, so a person the markup states is never relabelled an organization.
+            string folded = FoldName(d.Text);
+            if (!known.TryGetValue(folded, out ContactRecordKind kind) && ContactModels.Name is not null)
+            {
+                foreach ((string name, ContactRecordKind k) in known)
+                {
+                    if (Math.Min(name.Length, folded.Length) >= MinRelatedNameLength && (name.Contains(folded, StringComparison.Ordinal) || folded.Contains(name, StringComparison.Ordinal)))
+                    {
+                        kind = k;
+                        break;
+                    }
+                }
+            }
+
+            if (kind is ContactRecordKind.Organization or ContactRecordKind.Person)
             {
                 bool organization = kind == ContactRecordKind.Organization;
                 d.Kind = organization ? FieldKind.Organization : FieldKind.Name;

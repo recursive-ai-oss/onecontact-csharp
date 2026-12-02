@@ -38,8 +38,17 @@ public sealed class ExtractionSpanModelTests
     }
 
     [Fact]
+    public void ByDefaultTextIsReadByRulesAloneWhateverModelIsRegistered()
+    {
+        var model = new FixedSpanModel(["Tom Jones"], ("Quillon Marchetti", "person", 0.9f), ("Tom Jones", "person", 0.9f));
+        using IDisposable scope = ContactModels.Use(null, null, model);
+        Assert.DoesNotContain(new ContactExtractor().ExtractText(Note).Fields, f => f.Decision == DecisionSource.Model);
+    }
+
+    [Fact]
     public void AFieldTheModelFindsWhereRulesFoundNothingSaysModelWithItsConfidenceAndOffsets()
     {
+        using IDisposable on = TextModelOn();
         var model = new FixedSpanModel([], ("Quillon Marchetti", "person", 0.9f));
         using IDisposable scope = ContactModels.Use(null, null, model);
         ExtractResult r = new ContactExtractor().ExtractText(Note);
@@ -55,6 +64,7 @@ public sealed class ExtractionSpanModelTests
     [Fact]
     public void AModelSpanOverlappingARuleHitIsDroppedAndTheRuleKeepsTheField()
     {
+        using IDisposable on = TextModelOn();
         var model = new FixedSpanModel([], ("info@acme.example", "email", 0.99f), ("Quillon Marchetti", "company", 0.2f));
         using IDisposable scope = ContactModels.Use(null, null, model);
         ExtractResult r = new ContactExtractor().ExtractText(Note);
@@ -67,6 +77,7 @@ public sealed class ExtractionSpanModelTests
     [Fact]
     public void AValueTheCoreParsersRefuseIsNotAFieldWhateverTheModelSays()
     {
+        using IDisposable on = TextModelOn();
         var model = new FixedSpanModel([], ("renewal", "email", 0.99f), ("about", "website", 0.99f));
         using IDisposable scope = ContactModels.Use(null, null, model);
         ExtractResult r = new ContactExtractor().ExtractText(Note);
@@ -77,6 +88,7 @@ public sealed class ExtractionSpanModelTests
     [Fact]
     public void ABlockStartTheModelSeesSplitsTwoGroupsThatTheLayoutAloneWouldJoin()
     {
+        using IDisposable on = TextModelOn();
         const string signatures = "Quillon Marchetti\njane@acme.example\n555-010-0199\nTom Jones\n555-010-0188";
         var extractor = new ContactExtractor { DefaultRegion = Region.US };
         var model = new FixedSpanModel(["Tom Jones"], ("Quillon Marchetti", "person", 0.9f), ("Tom Jones", "person", 0.9f));
@@ -92,6 +104,19 @@ public sealed class ExtractionSpanModelTests
         {
             Assert.Single(extractor.ExtractText(signatures).Records);
         }
+    }
+
+    // Model spans on text are off by default; these tests turn them on for their own duration.
+    private static RestoreText TextModelOn()
+    {
+        bool was = RecursiveAI.OneContact.Extraction.Text.TextFieldReader.ModelOnText;
+        RecursiveAI.OneContact.Extraction.Text.TextFieldReader.ModelOnText = true;
+        return new RestoreText(was);
+    }
+
+    private sealed class RestoreText(bool was) : IDisposable
+    {
+        public void Dispose() => RecursiveAI.OneContact.Extraction.Text.TextFieldReader.ModelOnText = was;
     }
 
     private sealed class Restore(bool was) : IDisposable
@@ -140,6 +165,7 @@ public sealed class ExtractionSpanModelTests
         var model = new FixedSpanModel(["Quillon Marchetti"], ("Quillon Marchetti", "person", 0.5f));
         using IDisposable scope = ContactModels.Use(null, null, model);
         using IDisposable gate = WebModelOn();
+        using IDisposable on = TextModelOn();
         Assert.Empty(new ContactExtractor().ExtractHtml(near).Of(FieldKind.Name));
         Assert.Single(new ContactExtractor().ExtractText("Renewal notes: Quillon Marchetti has the details.\nShe can be reached on info@acme.example.").Of(FieldKind.Name));
     }

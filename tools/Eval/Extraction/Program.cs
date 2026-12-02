@@ -26,6 +26,11 @@ if (Environment.GetEnvironmentVariable("ONECONTACT_WEB_MODEL") != "0")
     RecursiveAI.OneContact.Extraction.Text.TextFieldReader.ModelOnWeb = true;
 }
 
+if (Environment.GetEnvironmentVariable("ONECONTACT_TEXT_MODEL") == "1")
+{
+    RecursiveAI.OneContact.Extraction.Text.TextFieldReader.ModelOnText = true;
+}
+
 if (Environment.GetEnvironmentVariable("NAME_TRACE") is { Length: > 0 })
 {
     RecursiveAI.OneContact.Extraction.Text.NameCandidates.Trace = Console.WriteLine;

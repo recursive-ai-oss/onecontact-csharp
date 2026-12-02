@@ -39,7 +39,7 @@ Text extraction reaches the span model only through this seam (`docs/extraction.
 | `name-class` | Morph | `person`, `company`, `multiple` or `unknown` on every word |
 | `contact-spans` | entities | BILUO tags over the words, six labels, each twice: the plain label and the label with `:start` for the first field of a contact block |
 
-**The span head.** `Tier1Model.Register()` registers the head with the address and name models. Extraction uses it on plain text only: on real web pages it made records and addresses worse than the rules alone, so a web page is read by the markup and the rules whether or not the package is referenced (`docs/extraction.md`, "The span model on real pages"). The head works through `Tier1Model.Find` for anyone who calls it.
+**The span head.** `Tier1Model.Register()` registers the head with the address and name models. Extraction does not read it: on real web pages and on real CRM text it made records worse than the rules alone, so extraction is the markup and the rules whether or not the package is referenced (`docs/extraction.md`, "The span model"). The head works through `Tier1Model.Find` for anyone who calls it.
 
 `Tier1Model.Find(text)` runs the head once over the words of a text (the same words as above) and reads the entities it wrote: a span is the field; a span whose label ends in `:start` also puts its offset in `BlockStarts`. A block is what the data calls a record: one person's or one company's entry, and its first field marks where it begins, so one head answers both questions. A span's confidence is the mean probability of its words' tags. The head knows nothing of rules or of the page around the text; the caller decides what to keep.
 
@@ -74,6 +74,6 @@ The recipe is `recipes/tier1` (a console project over OneNLP's public `pipeline.
 
 ## The contact-span head
 
-The span head was trained on the contact blocks of `tools/data/blocks` (rendered from our own templates and word lists: contact blocks between unlabelled page chrome, notes and signatures) with the encoder frozen, so the address and name heads are unchanged by it. It is used on plain text only; see `extraction.md`.
+The span head was trained on the contact blocks of `tools/data/blocks` (rendered from our own templates and word lists: contact blocks between unlabelled page chrome, notes and signatures) with the encoder frozen, so the address and name heads are unchanged by it. Extraction does not read it; see `extraction.md`.
 
 Measured rows for the model, with their candidates and method, are kept in `docs/maintainers/models-tier1-measurements.md`.

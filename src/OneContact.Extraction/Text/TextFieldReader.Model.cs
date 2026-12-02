@@ -30,13 +30,18 @@ internal sealed partial class TextFieldReader
     // found no more people or organizations than the rules did and cost record F1 (docs/extraction.md, "The span model on real pages").
     internal static bool ModelOnWeb { get; set; }
 
+    // False keeps the span model out of plain text as well: the model never adds a field, so extraction with a model package referenced
+    // is never worse than the rules alone. Scored on real CRM/UGC text, the model's extra fields were lower in precision than the rules'
+    // and grouping them broke records (docs/extraction.md, "The span model"). Settable inside the assembly and by the evaluation tools.
+    internal static bool ModelOnText { get; set; }
+
     private void RunModel(IContactSpanModel model)
     {
         // On a web page the model's people and organizations count only inside a contact block (see InContactBlock), and nothing else it
         // finds is used: on real pages its extra addresses were mostly page text, and its names split records wrongly when it was
         // left free to read the whole page. See docs/extraction.md, "The span model on real pages".
         bool web = !_view.IsPlain;
-        if (web && !ModelOnWeb)
+        if (web ? !ModelOnWeb : !ModelOnText)
         {
             return;
         }

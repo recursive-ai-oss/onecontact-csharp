@@ -37,7 +37,7 @@ dotnet add package RecursiveAI.OneContact.Models
 Reference one model package next to `RecursiveAI.OneContact` and nothing else changes in your code: the package registers itself, the parsers ask it only for what the rules leave open, and a model never overrules a rule hit. `ParseDetail` says for each field whether a rule or the model decided it. The weights are embedded in the package's assembly, so there is no download and no file to ship, and the package works in NativeAOT and trimmed applications. Models run on OneNLP and OneModel in managed code.
 
 - `RecursiveAI.OneContact.Models.Tier1` covers the United States and Canada. `RecursiveAI.OneContact.Models` covers those and the other countries with full address support; when both are referenced the larger one is used.
-- `RecursiveAI.OneContact.Models.Accurate` reads contact details in running text with a larger encoder. Referenced next to a fast-tier package it serves `RecursiveAI.OneContact.Extraction` on plain text, and the fast-tier package keeps serving address and name normalization.
+- `RecursiveAI.OneContact.Models.Accurate` reads contact details in running text with a larger encoder. Extraction reads only rules and markup (a span model never adds fields), and the fast-tier package serves address and name normalization.
 - Without a model package, text only a model could read is refused with `address.model-required`, which names the package to add.
 - The registers, name lists and other data the weights were trained on, with their licences, are in each package's `PROVENANCE.md` and `THIRD-PARTY-NOTICES.md`. `RecursiveAI.OneContact.Models` and `.Accurate` were trained in part on OpenStreetMap addresses: © OpenStreetMap contributors, ODbL 1.0.
 
