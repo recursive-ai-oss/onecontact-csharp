@@ -5,7 +5,7 @@ usage:
   exclude.py build <private root> <out-prefix>      writes <out-prefix>-hosts.txt and <out-prefix>-urls.txt
   exclude.py check-ids <private root> <set dir> [<set dir> ...]
         the same check for sets whose gold items carry a page `id` instead of a WARC reference (the extraction sets): the id is looked up
-        in the set directory's pages.jsonl.
+        in the set directory's pages.jsonl (text items through the `page` of ugc-items*.jsonl).
   exclude.py check <private root> <set dir> [<set dir> ...]
         for each new set directory (holding pages.jsonl and gold-*.jsonl), prints the number of gold items whose page host or URL is in
         the list of the existing stores, and the number shared between the new sets themselves. The answer must be 0 everywhere.
@@ -50,11 +50,19 @@ def gold_pages(d):
                 if l.strip():
                     r = json.loads(l)
                     pages[r["id"]] = (norm(r["host"]), r["url"])
+        # Text items name their page in ugc-items*.jsonl (`page`); web items are their page.
+        page_of = {}
+        for p in glob.glob(os.path.join(d, "**", "ugc-items*.jsonl"), recursive=True):
+            for l in open(p, encoding="utf-8"):
+                if l.strip():
+                    r = json.loads(l)
+                    page_of[r["id"]] = r["page"]
         used = set()
         for g in glob.glob(os.path.join(d, "**", "gold-*.jsonl"), recursive=True):
             for l in open(g, encoding="utf-8"):
                 if l.strip():
-                    used.add(json.loads(l)["id"])
+                    i = json.loads(l)["id"]
+                    used.add(page_of.get(i, i))
         return {w: pages[w] for w in used if w in pages}, len(used)
     pages = {}
     for p in glob.glob(os.path.join(d, "**", "pages*.jsonl"), recursive=True):
