@@ -194,10 +194,10 @@ With a model package referenced (the same inputs; ours divided by the comparator
 |---|---|---|---|---|
 | Person name parse (38 curated names) | NameParserSharp 1.5.0 | 0.74 / 0.74 | 0.74 / 0.75 | faster on these names; on ordinary names 6 to 8 times its time, as above |
 | US address parse, country given | AddressParser 1.0.3 | 1.20 / 1.77 | 1.19 / 1.77 | slower: the model reads the 8.5 % of the test addresses whose recipient lines the rules leave open (about 0.2 ms each) |
-| Extraction from HTML | Microsoft.Recognizers.Text 1.8.13 | 0.77 / 0.51 | 0.77 / 0.51 | faster (web pages are read by markup and rules) |
-| Extraction from text, with a model package | same | not re-measured | not re-measured | the span model no longer runs in extraction, so this is rules-only time plus name classification |
+| Extraction from HTML | Microsoft.Recognizers.Text 1.8.13 | 0.79 / 0.50 | 0.85 / 0.50 | faster (rules-only is 0.79 / 0.49) |
+| Extraction from text | same | 0.53 / 0.34 | 0.55 / 0.34 | faster (rules-only is 0.52 / 0.33); with `.Models.Accurate` also referenced 0.53 / 0.33 |
 
-Loading a model and the first calls in a fresh process: Tier1 about 70 ms and 250 ms, `.Models` about 80 ms and 270 ms, Accurate about 740 ms and 370 ms; peak resident set 180, 240 and 840 MB on x64. Method and the load of the machines: [docs/maintainers/speed-gate.md](docs/maintainers/speed-gate.md).
+Extraction with a model package is no slower than rules-only by more than a few percent: it no longer runs the span model on text, and on web pages the name head only fills names the rules leave open. Loading a model and the first calls in a fresh process: Tier1 about 80 ms and 200 ms, `.Models` about 90 ms and 200 ms, Accurate about 770 ms and 260 ms; peak resident set 130, 140 and 760 MB on x64 (110, 125 and 730 MB on arm64). Method and the load of the machines: [docs/maintainers/speed-gate.md](docs/maintainers/speed-gate.md).
 
 The US-only comparator assumes a US address, so the address row gives OneContact the country too; without it, OneContact first works out which country the text is in (0.96 on x64, 1.05 on arm64). First call in a fresh process: 13 to 75 ms per kind, 359 ms for HTML extraction (x64).
 

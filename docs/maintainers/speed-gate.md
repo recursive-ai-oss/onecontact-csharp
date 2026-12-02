@@ -125,16 +125,16 @@ What 1.1 adds is the model packages, so these rows time the same inputs as the r
 | US address, country given, Tier1 / `.Models` | AddressParser 1.0.3: 15.44 µs / 15.12 µs | 18.51 / 18.44 µs | 26.73 / 26.72 µs | 1.20 / 1.19 and 1.77 / 1.77 | 9.15 KB; 5.67 KB | slower, as measured (see below) |
 | same, no country given (information) | same | 33.23 / 33.19 µs | 41.45 / 41.48 µs | 2.15 / 2.15 and 2.74 / 2.74 | 23.97 KB | information |
 | Person name parse, Tier1 / `.Models` (38 curated names) | NameParserSharp 1.5.0: 3.047 µs / 2.720 µs | 2.243 / 2.240 µs | 2.023 / 2.030 µs | 0.74 / 0.74 and 0.74 / 0.75 | 6.46 KB; 8.04 KB | faster on these names; clause row for ordinary names |
-| Extraction from HTML, any tier | Recognizers 1.8.13: 1474 µs / 2119 µs | 1.139–1.142 ms | 1.064–1.081 ms | 0.77 and 0.50–0.51 | 1.55 MB; 465 KB | faster (the model is not read on web pages) |
-| Extraction from text, Tier1 | same | 5.395 ms | 7.643 ms | 3.66 and 3.61 | 2.08 MB | slower; clause |
-| Extraction from text, `.Models` | same | 5.292 ms | 7.398 ms | 3.59 and 3.49 | 2.05 MB | slower; clause |
-| Extraction from text, `.Models` + Accurate | same | 154.09 ms | 228.21 ms | 104.5 and 107.7 | 9.01 MB | slower; clause (cost reported, not gated) |
+| Extraction from HTML, Tier1 / `.Models` / Accurate + `.Models` | Recognizers 1.8.13: 1488 µs / 2119 µs | 1.172 / 1.265 / 1.169 ms | 1.067 / 1.063 / 1.061 ms | 0.79 / 0.85 / 0.79 and 0.50 / 0.50 / 0.50 | 1.55 MB; 465 KB | faster |
+| Extraction from text, Tier1 / `.Models` / Accurate + `.Models` | same | 0.791 / 0.818 / 0.784 ms | 0.715 / 0.712 / 0.700 ms | 0.53 / 0.55 / 0.53 and 0.34 / 0.34 / 0.33 | 1.17 MB; 465 KB | faster |
 
-Rules-only rows for comparison: US address 1.595 µs x64 / 1.440 µs arm64 (0.10), names 2.297 µs x64 (0.70 / 0.73), extraction text 0.746 ms x64 (0.51 / 0.34).
+Rules-only rows for comparison: US address 1.595 µs x64 / 1.440 µs arm64 (0.10), names 2.297 µs x64 (0.70 / 0.73); extraction in the same two runs as the model rows, text 0.773 ms x64 / 0.694 ms arm64 (0.52 / 0.33) and HTML 1.170 ms / 1.036 ms (0.79 / 0.49).
+
+**Extraction rows re-measured after the extraction wiring change.** With a model package referenced, extraction no longer runs the span head on text, and on web pages the name head only fills names the rules leave open. The extraction rows above replace the earlier ones (text 3.6× Tier1/`.Models` and about 105× Accurate; HTML 0.77): they are now at or below 1.0 on both machines for every tier, within a few percent of rules-only (a model package adds name classification and the model-package checks, 2–7% of the page time), so the accuracy clause is not needed for them. Accurate + `.Models` costs no more than `.Models` in extraction because the accurate tier is no longer read there. The address and name rows above did not change and are not repeated. The first x64 run of this group was taken with the 15-minute load average at 2.7 (a build had just finished and other jobs were running; the CPU was idle when the group started), a little above the machine's usual 1.0–1.3; its rules-only rows (0.773 and 1.170 ms) are 4% above the earlier quiet-machine figures (0.746 and 1.130 ms), so read the x64 times as pessimistic by about that much. The first arm64 run was spoiled by other users' builds (load to 16 during the run); the arm64 figures are the clean rerun.
 
 **Why the US address row is slower with a model than the earlier indicative figure (0.29) and the rules-only row (0.10).** The bench program command `address-paths <tier>` (indicative, `wq --class heavy`, x64, load about 1.3) reads each of the 212 US addresses of the gold file with the country given, with and without the model registered. The rules answer all 212 on their own; the model is asked on 18 of them (8.5 %), the rows where a recipient or organization line stays as the rules wrote it. Those 18 cost about 216–225 µs each with the model, the other 194 about 1.8 µs, which gives the 18.4 µs mean: the model path is the whole of the row. AddressParser reads every address in 15.4 µs, so the row is slower once more than about 6 % of the addresses reach the model (15.4 = 1.8 + f × 215, f = 6.3 %). The gold file is built to carry hard rows (many recipient lines); on register-rendered text, where a recipient line is rare, the model is asked far less often and the same code gave 0.29. On arm64 the model path costs more (one encoder pass is about 1.5× slower there: 26.7 µs mean), which gives 1.77×. The probe's own first pass over the rules-only reading is not a figure to cite (the compiler had not settled; a second pass reads 1.5 µs, which is the benchmark's 1.6 µs); the with-model figures are.
 
-**The clause.** The rows that count under the matched-or-better-accuracy clause: names with a model package (NameParserSharp does no classification or legal forms; on 44 gating sets ours is above its person-token accuracy on 16, ties on 15, is within noise on 11 and below on none) and text extraction with a model package (Recognizers finds phone, email and URL sequences only, no persons, organizations or addresses). Rules-only names (0.70) stay the published names row; on ordinary names the model path is 6–8× NameParserSharp, because about a third of them reach the model's fixed per-call cost (indicative, `tools/Eval/Speed`). The curated 38-name list above rarely reaches the model, which is why its row is 0.74. The US address row is **not** covered by an agreed clause: AddressParser is US-only and less accurate on our gold (field F1 92.6 against 100 for the rules; full parse 73.6); whether it passes on that ground is not settled here.
+**The clause.** The rows that count under the matched-or-better-accuracy clause: names with a model package (NameParserSharp does no classification or legal forms; on 44 gating sets ours is above its person-token accuracy on 16, ties on 15, is within noise on 11 and below on none) and, before the wiring change, text extraction with a model package (Recognizers finds phone, email and URL sequences only, no persons, organizations or addresses; no longer needed, see above). Rules-only names (0.70) stay the published names row; on ordinary names the model path is 6–8× NameParserSharp, because about a third of them reach the model's fixed per-call cost (indicative, `tools/Eval/Speed`). The curated 38-name list above rarely reaches the model, which is why its row is 0.74. The US address row is **not** covered by an agreed clause: AddressParser is US-only and less accurate on our gold (field F1 92.6 against 100 for the rules; full parse 73.6); whether it passes on that ground is not settled here.
 
 ### Model load, first call and peak memory
 
@@ -142,9 +142,11 @@ Rules-only rows for comparison: US address 1.595 µs x64 / 1.440 µs arm64 (0.10
 
 | Tier | x64 load | x64 first calls | x64 peak resident | arm64 load | arm64 first calls | arm64 peak resident |
 |---|---|---|---|---|---|---|
-| `.Models.Tier1` | 66–71 ms | 251–288 ms | 180–181 MB | 41 ms | 231–236 ms | 150 MB |
-| `.Models` | 81–83 ms | 264–273 ms | 240–241 MB | 51–52 ms | 238 ms | 215–216 MB |
-| `.Models` + Accurate | 717–762 ms | 352–379 ms | 837–842 MB | 601–623 ms | 283–288 ms | 775–838 MB |
+| `.Models.Tier1` | 79–81 ms | 195–208 ms | 129–131 MB | 41 ms | 175–177 ms | 108–109 MB |
+| `.Models` | 84–95 ms | 198–202 ms | 141–142 MB | 50–51 ms | 176 ms | 124–125 MB |
+| `.Models` + Accurate | 755–794 ms | 252–281 ms | 761–765 MB | 588–618 ms | 172–174 ms | 727 MB |
+
+Re-measured after the extraction wiring change (the first calls and peak memory dropped because the span head is no longer loaded or run in extraction; x64 job 019145, arm64 job 002727). The earlier figures were Tier1 66–71 ms load, 251–288 ms first calls, 180 MB; `.Models` 81–83, 264–273, 240 MB; Accurate 717–762, 352–379, 840 MB (x64).
 
 ### Package sizes (1.1.0-preview.1 packs in the local feed)
 
@@ -169,6 +171,11 @@ libpostal's model and data files are about 2 GB on disk. (`.Models` weights 8850
 | Name rows | arm64 | bench 002721 (zvqufau0) | 1.74 1.67 1.61 / 1.7–2.0 / 2.46 1.87 1.68 |
 | Extraction rows | arm64 | bench 002722 (a7hwupa0) | 1.91 1.78 1.65 / 1.9–4.1 / 3.71 2.62 2.02 |
 | Model load | arm64 | bench 002723 (b66vicv9) | 3.76 2.66 2.04 before; 4.21 2.86 2.13 after |
+| Extraction rows, after the wiring change | x64 | bench 019143 | 1.80 2.48 2.76 / 1.45–3.19 / 2.66 2.48 2.68 |
+| Model load, after the wiring change | x64 | bench 019145 | CPU idle at start (2.66 2.48 2.68 before) |
+| Extraction rows, after the wiring change, first run (spoiled) | arm64 | bench 002724 | 2.10 2.50 2.54 / 1.8–14.5 / 16.27 6.97 4.25 (other users' builds) |
+| Extraction rows, after the wiring change, rerun (used) | arm64 | bench 002726 | 1.59 4.94 4.62 / 1.5–1.8 / 1.80 3.65 4.14 |
+| Model load, after the wiring change, rerun (used) | arm64 | bench 002727 | 2.04 3.65 4.13 before; 1.96 3.60 4.11 after |
 
 The Mac was not idle (load about 1.6 before every group, rising to 4 during extraction and 3.8 before the load group, from work that was not ours and that `wq` could not see), so the arm64 figures are pessimistic by some percent; the extraction text rows with models carry the widest risk. Results per group: `~/onecontact/work/bench/results/u69-*/` on each machine. x64: AMD Ryzen 9 7950X3D, 16 cores / 32 threads, `DOTNET_PROCESSOR_COUNT=4`; arm64: Apple M2, 8 cores.
 
