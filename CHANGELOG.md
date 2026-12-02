@@ -18,6 +18,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 - The model packages depend on `RecursiveAI.OneNlp.Neural` 1.0.0, `RecursiveAI.OneModel` 1.3.0 and, for the accurate tier, `RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder` 1.0.0. The three weight files are unchanged and give byte-identical output under them. The core, `.Phones.Geo` and `.Extraction` packages are unchanged in behaviour.
 - `OneContact.Release.slnx` holds all six packages and their tests, and restores from nuget.org alone.
+- `RecursiveAI.OneContact.Models`: the name heads are retrained on the package's shared encoder (address and contact-span output unchanged), and Irish person names now use the model's person-or-company reading where the rules have no evidence either way.
+- Name parsing with a model package is slower than with the rules alone: each name the rules leave open runs the model's encoder (about 0.14 ms). Rules-only parsing is unchanged.
 
 ### Fixed
 
