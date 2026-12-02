@@ -34,10 +34,10 @@ Start with the [README](../README.md) for the packages, the quick start and the 
 - [extraction.md](extraction.md): `ContactExtractor`: structured markup, visible text, obfuscation decoding, records, site merge, disagreements, limits. It carries the data-protection note.
 
 ### Models
-The model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models` and `.Models.Accurate`) read what the rules leave open. Without one, the rules and markup work alone. These documents describe the packages and the seam in core that they plug into.
+The model packages (`RecursiveAI.OneContact.Models.Tier1` and `.Models`) read what the rules leave open. Without one, the rules and markup work alone. These documents describe the packages and the seam in core that they plug into.
 - [models.md](models.md): how a model package reaches the parsers, what the Tier 1 model is, how it was trained.
 - [models-superset.md](models-superset.md): the `RecursiveAI.OneContact.Models` package (United States, Canada and the Tier 2 countries).
-- [models-accurate.md](models-accurate.md): the `RecursiveAI.OneContact.Models.Accurate` package.
+- [models-accurate.md](models-accurate.md): the `RecursiveAI.OneContact.Models.Accurate` preview package (built here, not published).
 
 ### Keys, data and notices
 - Keys are described next to each kind: [phones.md](phones.md), [email.md](email.md), [web.md](web.md), [address-keys.md](address-keys.md), [name-keys.md](name-keys.md), [company-names.md](company-names.md). Any change to key rules ships as a new `KeyVersion`; a published version never changes.

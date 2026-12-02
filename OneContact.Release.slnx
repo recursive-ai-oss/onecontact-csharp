@@ -1,4 +1,4 @@
-<!-- The six packages that ship, their tests and the samples; everything restores from nuget.org. OneContact.slnx adds the recipes, tools,
+<!-- The five packages that ship, their tests and the samples; everything restores from nuget.org. OneContact.slnx adds the recipes, tools,
      benchmarks and the model samples. -->
 <Solution>
   <Folder Name="/src/">
@@ -6,14 +6,12 @@
     <Project Path="src/OneContact.Phones.Geo/OneContact.Phones.Geo.csproj" />
     <Project Path="src/OneContact.Models.Tier1/OneContact.Models.Tier1.csproj" />
     <Project Path="src/OneContact.Models/OneContact.Models.csproj" />
-    <Project Path="src/OneContact.Models.Accurate/OneContact.Models.Accurate.csproj" />
     <Project Path="src/OneContact.Extraction/OneContact.Extraction.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/OneContact.Tests/OneContact.Tests.csproj" />
     <Project Path="tests/OneContact.Models.Tests/OneContact.Models.Tests.csproj" />
     <Project Path="tests/OneContact.Models.Superset.Tests/OneContact.Models.Superset.Tests.csproj" />
-    <Project Path="tests/OneContact.Models.Accurate.Tests/OneContact.Models.Accurate.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/OneContact.AotSmoke/OneContact.AotSmoke.csproj" />

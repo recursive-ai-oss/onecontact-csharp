@@ -1,11 +1,11 @@
 # shellcheck shell=bash
-# Shared by the scripts in this folder. The weights of the three model packages are listed in each package's weights.manifest.props
+# Shared by the scripts in this folder. The weights of the two model packages that ship are listed in each package's weights.manifest.props
 # (file name, size, sha256); those committed values are the only thing a downloaded or staged file is trusted by.
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
-# The packages that carry weights, and the environment variable each one's build and tests read.
-weight_packages="OneContact.Models.Tier1 OneContact.Models OneContact.Models.Accurate"
+# The packages that carry weights and ship (the accurate-tier package is a preview and is not fetched here), and the environment variable each one's build and tests read.
+weight_packages="OneContact.Models.Tier1 OneContact.Models"
 
 # manifest_rows <package>: prints "name size sha256" for each weight the package lists.
 manifest_rows() {
@@ -32,6 +32,6 @@ verify_weights() {
       [ "$got" = "$(echo "$sha" | tr 'A-F' 'a-f')" ] || { echo "weights: $name has sha256 $got, the manifest of $package lists $sha" >&2; return 1; }
     done < <(manifest_rows "$package")
   done
-  [ "$found" -eq 3 ] || { echo "weights: expected three weight files in the manifests, found $found" >&2; return 1; }
+  [ "$found" -eq 2 ] || { echo "weights: expected two weight files in the manifests, found $found" >&2; return 1; }
   echo "weights: $found files in $dir match the manifests"
 }

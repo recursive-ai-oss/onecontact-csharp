@@ -24,7 +24,6 @@ All packages share one version.
 | `RecursiveAI.OneContact.Extraction` | core, OneHtml | `ContactExtractor`: markup readers, visible-text reading, obfuscation decoding, records, site merge |
 | `RecursiveAI.OneContact.Models.Tier1` | core, OneNLP, OneModel | Trained models for the United States and Canada: an address-field head, a name head and a contact-span head on one small shared encoder (about 10 MB) |
 | `RecursiveAI.OneContact.Models` | core, OneNLP, OneModel | The same heads for the United States, Canada, Mexico, Australia, the United Kingdom and the Latin-script countries of Europe (about 23 MB) |
-| `RecursiveAI.OneContact.Models.Accurate` | core, OneNLP, OneModel, the OneNLP distilled multilingual encoder | The same heads over a larger multilingual encoder, for contact details in running text (about 10 MB of heads plus the 136 MB encoder package) |
 
 The rules read what is certain (phone metadata, postcode patterns, region names, authority abbreviations, legal forms, titles, line structure) and say so in `ParseDetail`. They never read a text in the wrong country and never print a value the text does not contain. Text they cannot read is refused with a reason: when only a trained model could fill a field, the reason names the package that does so; when the country cannot be told, `address.country-undetermined` asks you to give one.
 
@@ -37,11 +36,12 @@ dotnet add package RecursiveAI.OneContact.Models
 Reference one model package next to `RecursiveAI.OneContact` and nothing else changes in your code: the package registers itself, the parsers ask it only for what the rules leave open, and a model never overrules a rule hit. `ParseDetail` says for each field whether a rule or the model decided it. The weights are embedded in the package's assembly, so there is no download and no file to ship, and the package works in NativeAOT and trimmed applications. Models run on OneNLP and OneModel in managed code.
 
 - `RecursiveAI.OneContact.Models.Tier1` covers the United States and Canada. `RecursiveAI.OneContact.Models` covers those and the other countries with full address support; when both are referenced the larger one is used.
-- `RecursiveAI.OneContact.Models.Accurate` reads contact details in running text with a larger encoder. Extraction reads only rules and markup (a span model never adds fields), and the fast-tier package serves address and name normalization.
+- Extraction reads only rules and markup (a span model never adds fields); a model package serves address and name normalization.
+- A preview package, `RecursiveAI.OneContact.Models.Accurate`, is built in this repository but not published: it puts the same heads over a larger multilingual encoder, and it does not yet improve on the fast-tier packages (see [docs/models-accurate.md](docs/models-accurate.md)).
 - Without a model package, text only a model could read is refused with `address.model-required`, which names the package to add.
-- The registers, name lists and other data the weights were trained on, with their licences, are in each package's `PROVENANCE.md` and `THIRD-PARTY-NOTICES.md`. `RecursiveAI.OneContact.Models` and `.Accurate` were trained in part on OpenStreetMap addresses: © OpenStreetMap contributors, ODbL 1.0.
+- The registers, name lists and other data the weights were trained on, with their licences, are in each package's `PROVENANCE.md` and `THIRD-PARTY-NOTICES.md`. `RecursiveAI.OneContact.Models` was trained in part on OpenStreetMap addresses: © OpenStreetMap contributors, ODbL 1.0.
 
-Details: [docs/models.md](docs/models.md), [docs/models-superset.md](docs/models-superset.md), [docs/models-accurate.md](docs/models-accurate.md).
+Details: [docs/models.md](docs/models.md), [docs/models-superset.md](docs/models-superset.md).
 
 ## Quick start
 
@@ -197,7 +197,7 @@ With a model package referenced (the same inputs; ours divided by the comparator
 | Extraction from HTML | Microsoft.Recognizers.Text 1.8.13 | 0.77 / 0.51 | 0.77 / 0.51 | faster (web pages are read by markup and rules) |
 | Extraction from text, with a model package | same | not re-measured | not re-measured | the span model no longer runs in extraction, so this is rules-only time plus name classification |
 
-Loading a model and the first calls in a fresh process: Tier1 about 70 ms and 250 ms, `.Models` about 80 ms and 270 ms, Accurate about 740 ms and 370 ms; peak resident set 180, 240 and 840 MB on x64. Method and the load of the machines: [docs/maintainers/speed-gate.md](docs/maintainers/speed-gate.md).
+Loading a model and the first calls in a fresh process: Tier1 about 70 ms and 250 ms, `.Models` about 80 ms and 270 ms; peak resident set 180 and 240 MB on x64. Method and the load of the machines: [docs/maintainers/speed-gate.md](docs/maintainers/speed-gate.md).
 
 The US-only comparator assumes a US address, so the address row gives OneContact the country too; without it, OneContact first works out which country the text is in (0.96 on x64, 1.05 on arm64). First call in a fresh process: 13 to 75 ms per kind, 359 ms for HTML extraction (x64).
 
@@ -210,11 +210,10 @@ The US-only comparator assumes a US address, so the address row gives OneContact
 | `RecursiveAI.OneContact.Extraction` | 0.21 MB | |
 | `RecursiveAI.OneContact.Models.Tier1` | 9.43 MB | |
 | `RecursiveAI.OneContact.Models` | 21.2 MB | |
-| `RecursiveAI.OneContact.Models.Accurate` | 9.27 MB, plus the 136 MB encoder package | |
 
 ### Trained models
 
-What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Models.Accurate`) add to the rules, measured on frozen pages of real websites (Common Crawl, each item checked and labelled by a reviewer; the sets are private, only aggregates are published). The rules read first and the model only decides what they leave open. The tables show the `.Models` package; the others, the sets and the 95% intervals (a paired bootstrap, 1000 resamples) are in [docs/maintainers/trained-rows-1.1.md](docs/maintainers/trained-rows-1.1.md) and its `.tsv`.
+What the model packages (`RecursiveAI.OneContact.Models.Tier1` and `.Models`) add to the rules, measured on frozen pages of real websites (Common Crawl, each item checked and labelled by a reviewer; the sets are private, only aggregates are published). The rules read first and the model only decides what they leave open. The tables show the `.Models` package; the others, the sets and the 95% intervals (a paired bootstrap, 1000 resamples) are in [docs/maintainers/trained-rows-1.1.md](docs/maintainers/trained-rows-1.1.md) and its `.tsv`.
 
 **Address parsing**, field F1 on the coarse labels, against the better of libpostal 1.1.4 and Senzing's model 1.2.0 (the reference runs with and without the country's name added to its input). Where the interval of the difference includes zero the row is within noise; the sets are small, so read the item counts.
 
@@ -338,7 +337,7 @@ dotnet build OneContact.Release.slnx -c Release
 dotnet test --solution OneContact.Release.slnx -c Release
 ```
 
-`OneContact.Release.slnx` holds the six packages, their tests and samples, and restores from nuget.org; `OneContact.slnx` adds the training recipes, tools, benchmarks and the model samples. The model packages embed trained weights, which are not in git: they are the assets of a GitHub release, and `tools/weights/fetch.sh` downloads them and checks each against the manifest in its package ([docs/models.md](docs/models.md)). Without them the model projects still build and their tests skip. Build output goes outside the source tree: set `ONECONTACT_ARTIFACTS` to a directory, or leave it unset to use `artifacts/`. How the code and its data fit together: [docs/architecture.md](docs/architecture.md). Where the tools keep data, models and evaluation sets: [docs/tools-environment.md](docs/tools-environment.md). All documentation: [docs/index.md](docs/index.md).
+`OneContact.Release.slnx` holds the five packages, their tests and samples, and restores from nuget.org; `OneContact.slnx` adds the training recipes, tools, benchmarks and the model samples. The model packages embed trained weights, which are not in git: they are the assets of a GitHub release, and `tools/weights/fetch.sh` downloads them and checks each against the manifest in its package ([docs/models.md](docs/models.md)). Without them the model projects still build and their tests skip. Build output goes outside the source tree: set `ONECONTACT_ARTIFACTS` to a directory, or leave it unset to use `artifacts/`. How the code and its data fit together: [docs/architecture.md](docs/architecture.md). Where the tools keep data, models and evaluation sets: [docs/tools-environment.md](docs/tools-environment.md). All documentation: [docs/index.md](docs/index.md).
 
 Licensed `MIT OR Apache-2.0`. Copyright (c) Recursive AI, LLC. Third-party data is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

@@ -2,22 +2,21 @@
 
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-02
 
 ### Added
 
-- The trained model packages, each with its weights embedded in the assembly (no download, NativeAOT and trim clean):
+- The trained model packages `RecursiveAI.OneContact.Models.Tier1` and `RecursiveAI.OneContact.Models`, each with its weights embedded in the assembly (no download, NativeAOT and trim clean):
   - `RecursiveAI.OneContact.Models.Tier1`: address-field, name and contact-span heads for the United States and Canada on one small shared encoder (about 10 MB).
   - `RecursiveAI.OneContact.Models`: the same heads for the United States, Canada, Mexico, Australia, the United Kingdom and the Latin-script countries of Europe (about 23 MB). Trained on open national address registers and OpenStreetMap addresses (© OpenStreetMap contributors, ODbL 1.0, credited in the package notices), national name lists and company registers.
-  - `RecursiveAI.OneContact.Models.Accurate`: the same heads over the distilled multilingual encoder of `RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder`, for contact details in running text. The fast tier serves address and name normalization.
   A referenced model package registers itself; the parsers ask it only for what the rules leave open and it never overrules a rule hit, and `ParseDetail` says which one decided each field. Without one, text only a model could read is refused with `address.model-required`, which names the package to add.
 - Package icon on every package.
-- `tools/weights/`: stage, fetch and check the three weight files against the manifests in the packages. The continuous-integration and release workflows download them from a GitHub release of the repository, and the release workflow runs the model tests and packs six packages.
+- `tools/weights/`: stage, fetch and check the two weight files against the manifests in the packages. The continuous-integration and release workflows download them from a GitHub release of the repository, and the release workflow runs the model tests and packs five packages.
 
 ### Changed
 
-- The model packages depend on `RecursiveAI.OneNlp.Neural` 1.0.0, `RecursiveAI.OneModel` 1.3.0 and, for the accurate tier, `RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder` 1.0.0. The three weight files are unchanged and give byte-identical output under them. The core, `.Phones.Geo` and `.Extraction` packages are unchanged in behaviour.
-- `OneContact.Release.slnx` holds all six packages and their tests, and restores from nuget.org alone.
+- The model packages depend on `RecursiveAI.OneNlp.Neural` 1.0.0 and `RecursiveAI.OneModel` 1.3.0. The weight files are unchanged and give byte-identical output under them. The core, `.Phones.Geo` and `.Extraction` packages are unchanged in behaviour.
+- `OneContact.Release.slnx` holds all five packages and their tests, and restores from nuget.org alone.
 - `RecursiveAI.OneContact.Models`: the name heads are retrained on the package's shared encoder (address and contact-span output unchanged), and Irish person names now use the model's person-or-company reading where the rules have no evidence either way.
 - Extraction no longer reads the contact-span head, on plain text either: with a model package referenced, `ContactExtractor` returns the rules' and markup's fields (it was worse than the rules alone on real CRM text). A text name that is or contains a markup record's name takes that record's kind, so the name head cannot turn a markup person into an organization; on a web page the name head only fills names the rules leave open.
 - Name parsing with a model package is slower than with the rules alone: each name the rules leave open runs the model's encoder (about 0.14 ms). Rules-only parsing is unchanged.

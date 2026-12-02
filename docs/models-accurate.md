@@ -1,6 +1,6 @@
 # The accurate tier
 
-`RecursiveAI.OneContact.Models.Accurate` is the opt-in model package for harder text. It carries the same four heads as the fast tier on one frozen encoder: OneNLP's distilled multilingual student (`RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder`, six layers, width 384, 113 languages).
+`RecursiveAI.OneContact.Models.Accurate` is a preview package: it is built and tested in this repository but not published to nuget.org, because it does not yet improve on the fast-tier packages. It carries the same four heads as the fast tier on one frozen encoder: OneNLP's distilled multilingual student (`RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder`, six layers, width 384, 113 languages).
 
 ## Using it
 
