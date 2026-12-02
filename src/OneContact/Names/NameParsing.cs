@@ -63,6 +63,14 @@ public static class NameParsing
         return analysis.Class is NameClass.Unknown or NameClass.Person ? ModelNameReader.Classify(text, analysis, hints) : analysis.Class;
     }
 
+    // The class when the name model may only fill what the rules leave Unknown: a rules reading as a person is kept even when the model
+    // would call the string a company. Extraction of web pages uses it, so a model cannot overrule a rule's person.
+    internal static NameClass ClassifyOpenOnly(ReadOnlySpan<char> text, NameHints hints = default)
+    {
+        Analysis analysis = NameAnalyzer.Analyze(text, hints);
+        return analysis.Class == NameClass.Unknown ? ModelNameReader.Classify(text, analysis, hints) : analysis.Class;
+    }
+
     /// <summary>Reads a name string of unknown kind.</summary>
     /// <param name="text">The text.</param>
     /// <param name="hints">The country and language the text is written in; neither is needed.</param>

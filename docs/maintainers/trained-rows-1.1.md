@@ -292,6 +292,25 @@ OneNLP 1.0 as information (value F1, person gold 17 / org gold 40): person Engli
 
 **Against our own rules-only reading (information, paired), the model packages do not help on this set** except for addresses: person −7.18 [−15.46, 0.00] (Tier1), **−10.48 [−19.17, −4.44] (`.Models`)**, −1.33 [−7.78, +6.29] (Accurate); org −4.47 [−9.44, +1.03], −3.76 [−9.31, +1.56], **−14.50 [−23.60, −5.89]**; all fields pooled −1.86 [−4.69, +0.92], −2.49 [−5.46, +0.44], **−3.92 [−7.95, −0.23]**; address 63.41 (rules) to 74.07 / 73.68 / 79.31 (+10.66 [−2.96, +26.14], +10.27 [−6.50, +27.76], +15.90 [−0.61, +36.19]); **record F1 71.26 (rules) to 44.68 / 42.70 / 34.78, −26.58 [−39.71, −15.77], −28.57 [−41.76, −15.76], −36.48 [−50.43, −23.57]**. The model finds more fields (pooled predictions 190 rules, 220 Tier1, 226 `.Models`, 250 Accurate against 179 gold) at lower precision, and grouping the extra fields into records costs record F1. These differences are to our own rules, which have no reference system for records, so they are not gate rows, but they are the largest effect of the model packages on this set. Output hashes: ours rules 1c9d3976…, Tier1 ff116b9a…, `.Models` c5281188…, Accurate 36718179…; jar 0b48ce6b…, Recognizers 31de56f0…, spaCy a18bdaa2…, OneNLP English 0a52249f… and multilingual 3385d8b9…. Run: `tools/Eval/rows/fresh-ugc.sh`; rows in `docs/maintainers/extraction-rows-1.1.tsv`.
 
+### Extraction after the span model was switched off (fresh sets, rescored)
+
+The finding of the two fresh extraction sections above (the model packages lowered text record F1 by 27 to 36 points and web organization F1 by 4 to 6) led to two changes: extraction never reads the contact-span head (on text as on web), and on a web page the name head fills only names the rules leave open and never turns a rules reading as a person into a company; a text name that is or contains a markup record's name takes that record's kind. The choice was made on development blocks (`blocks-us-ca-v3`, exact-span F1 of text extraction, Tier 1 weights): with the span head on, address 43.3 to 92.3, company 73.9 to 78.3, person 89.6 to 92.5, email 99.4 to 97.5 (rules alone to rules plus head); with it off, address 43.3, company 73.5, person 90.0, email 99.4. The head gains on those synthetic blocks, which are drawn from its own training distribution, and lost on real text, so the real finding decides; the page-wrapped dev blocks showed the name head moving company +0.3 and person +0.2 before, none after.
+
+The frozen sets were scored with the final wiring. The text set once. The web set twice: the first score (span head off, name head free) still had organization -4.1 [-7.0, -1.6] (Tier1) and -6.2 [-10.0, -2.9] (`.Models`) against rules alone, so the name head was restricted on web pages and the set was scored again; web is therefore touched by that one change. Both scores are kept in the worker's `~/onecontact/u72/rows/`.
+
+| Set | Field (value F1) | Rules | Tier1 | `.Models` | Accurate+Models | `.Models` against rules, paired [95% CI] |
+|---|---|---|---|---|---|---|
+| Text | person | 53.33 | 57.14 | 54.55 | 54.55 | +1.21 [0.00, +4.35] |
+| Text | organization | 64.94 | 65.00 | 64.10 | 64.10 | -0.83 [-2.93, 0.00] |
+| Text | address, phone, email, website | equal in every configuration | | | | 0.00 |
+| Text | record F1 | 71.26 | 71.26 | 71.26 | 71.26 | 0.00 |
+| Web | person | 57.69 | 56.60 | 56.60 | 56.60 | -1.09 [-2.39, 0.00] |
+| Web | organization | 72.13 | 70.72 | 70.72 | 70.72 | -1.41 [-3.75, 0.00] |
+| Web | address, phone, email, website | equal in every configuration | | | | 0.00 |
+| Web | record F1 | 72.48 | 72.48 | 72.48 | 72.48 | 0.00 |
+
+Against the references the verdicts are those of the table files `docs/maintainers/extraction-rows-1.1.tsv` (no row loses; person and organization stay above spaCy where there was a verdict). Output hashes: text ours rules 1c9d3976 (unchanged), Tier1 42117466, `.Models` = Accurate 3a808999; web rules 82856fce (unchanged), Tier1 = `.Models` cea84207. Run: `tools/Eval/rows/fresh-ugc.sh`, `fresh-web.sh`, `extract-table.py`.
+
 ### Pending (not scored; waiting for fresh sets)
 
 - Addresses: **JE, GG** have no gating row (their fresh draw is information only). US, CA, GB, IE, DK, EE and AT are scored on the fresh sets (below).

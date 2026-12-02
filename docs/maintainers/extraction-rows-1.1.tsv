@@ -16,21 +16,21 @@ web	website	all	tier1	90	79.65	67.01	90.46						info
 web	website	all	models	90	79.65	67.01	90.46						info
 web	website	all	accurate	90	79.65	67.01	90.46						info
 web	person	text	rules	39	57.69	37.25	74.63	spacy	14.05	43.64	28.05	57.39	above
-web	person	text	tier1	39	61.86	42.11	79.12	spacy	14.05	47.81	31.28	61.55	above
-web	person	text	models	39	65.93	45.38	82.71	spacy	14.05	51.88	35.3	66.94	above
-web	person	text	accurate	39	65.93	45.38	82.71	spacy	14.05	51.88	35.3	66.94	above
+web	person	text	tier1	39	56.6	36.56	74.23	spacy	14.05	42.55	26.91	56.44	above
+web	person	text	models	39	56.6	36.56	74.23	spacy	14.05	42.55	26.91	56.44	above
+web	person	text	accurate	39	56.6	36.56	74.23	spacy	14.05	42.55	26.91	56.44	above
 web	person	all	rules	40	52.54	33.07	69.14						info
-web	person	all	tier1	40	55.86	36.14	73.13						info
-web	person	all	models	40	59.05	38.64	76.34						info
-web	person	all	accurate	40	59.05	38.64	76.34						info
+web	person	all	tier1	40	51.67	32.31	68.46						info
+web	person	all	models	40	51.67	32.31	68.46						info
+web	person	all	accurate	40	51.67	32.31	68.46						info
 web	org	text	rules	87	72.13	64.41	79.79	spacy	14.63	57.5	49.79	65.43	above
-web	org	text	tier1	87	69.47	61.78	76.92	spacy	14.63	54.84	47.27	62.46	above
-web	org	text	models	87	67.35	59.53	75.0	spacy	14.63	52.71	45.5	60.2	above
-web	org	text	accurate	87	67.35	59.53	75.0	spacy	14.63	52.71	45.5	60.2	above
+web	org	text	tier1	87	70.72	62.5	78.89	spacy	14.63	56.08	48.26	64.33	above
+web	org	text	models	87	70.72	62.5	78.89	spacy	14.63	56.08	48.26	64.33	above
+web	org	text	accurate	87	70.72	62.5	78.89	spacy	14.63	56.08	48.26	64.33	above
 web	org	all	rules	120	79.37	73.47	85.12						info
-web	org	all	tier1	120	77.22	71.26	83.05						info
-web	org	all	models	120	75.47	69.53	81.33						info
-web	org	all	accurate	120	75.47	69.53	81.33						info
+web	org	all	tier1	120	78.4	72.29	84.52						info
+web	org	all	models	120	78.4	72.29	84.52						info
+web	org	all	accurate	120	78.4	72.29	84.52						info
 web	address	text	rules	48	80.0	67.44	89.47						info
 web	address	text	tier1	48	80.0	67.44	89.47						info
 web	address	text	models	48	80.0	67.44	89.47						info
@@ -41,19 +41,19 @@ web	address	all	models	60	84.62	74.47	92.31						info
 web	address	all	accurate	60	84.62	74.47	92.31						info
 web	record	text	rules		72.48	63.16	81.94						info
 web	record	text	tier1		72.48	63.16	81.94						info
-web	record	text	models		71.52	62.42	81.36						info
-web	record	text	accurate		71.52	62.42	81.36						info
+web	record	text	models		72.48	63.16	81.94						info
+web	record	text	accurate		72.48	63.16	81.94						info
 web	record	all	rules		71.31	64.2	78.65						info
 web	record	all	tier1		71.31	64.2	78.65						info
-web	record	all	models		70.73	63.83	78.03						info
-web	record	all	accurate		70.73	63.83	78.03						info
+web	record	all	models		71.31	64.2	78.65						info
+web	record	all	accurate		71.31	64.2	78.65						info
 text	phone	text	rules	50	100.0	100.0	100.0	libphonenumber	98.99	1.01	0.0	3.64	within
 text	phone	text	tier1	50	100.0	100.0	100.0	libphonenumber	98.99	1.01	0.0	3.64	within
 text	phone	text	models	50	100.0	100.0	100.0	libphonenumber	98.99	1.01	0.0	3.64	within
 text	phone	text	accurate	50	100.0	100.0	100.0	libphonenumber	98.99	1.01	0.0	3.64	within
 text	email	text	rules	31	93.94	85.71	100.0	recognizers	95.38	-1.45	-4.89	0.0	within
-text	email	text	tier1	31	92.54	84.09	98.63	recognizers	95.38	-2.85	-6.89	0.0	within
-text	email	text	models	31	92.54	84.09	98.63	recognizers	95.38	-2.85	-6.89	0.0	within
+text	email	text	tier1	31	93.94	85.71	100.0	recognizers	95.38	-1.45	-4.89	0.0	within
+text	email	text	models	31	93.94	85.71	100.0	recognizers	95.38	-1.45	-4.89	0.0	within
 text	email	text	accurate	31	93.94	85.71	100.0	recognizers	95.38	-1.45	-4.89	0.0	within
 text	website	text	rules	13	65.0	43.24	80.95	recognizers	58.54	6.46	0.0	16.14	within
 text	website	text	tier1	13	65.0	43.24	80.95	recognizers	58.54	6.46	0.0	16.14	within
@@ -64,34 +64,34 @@ text	website	all	tier1	13	65.0	43.24	80.95						info
 text	website	all	models	13	65.0	43.24	80.95						info
 text	website	all	accurate	13	65.0	43.24	80.95						info
 text	person	text	rules	17	53.33	30.0	73.33	spacy	47.06	6.27	-12.68	21.54	within
-text	person	text	tier1	17	46.15	25.0	65.38	spacy	47.06	-0.9	-20.87	14.23	within
-text	person	text	models	17	42.86	21.82	61.02	spacy	47.06	-4.2	-22.65	9.13	within
-text	person	text	accurate	17	52.0	27.91	71.64	spacy	47.06	4.94	-14.42	20.55	within
+text	person	text	tier1	17	57.14	32.56	76.6	spacy	47.06	10.08	-10.08	26.65	within
+text	person	text	models	17	54.55	30.77	74.29	spacy	47.06	7.49	-12.59	23.28	within
+text	person	text	accurate	17	54.55	30.77	74.29	spacy	47.06	7.49	-12.59	23.28	within
 text	person	all	rules	17	53.33	30.0	73.33						info
-text	person	all	tier1	17	46.15	25.0	65.38						info
-text	person	all	models	17	42.86	21.82	61.02						info
-text	person	all	accurate	17	52.0	27.91	71.64						info
+text	person	all	tier1	17	57.14	32.56	76.6						info
+text	person	all	models	17	54.55	30.77	74.29						info
+text	person	all	accurate	17	54.55	30.77	74.29						info
 text	org	text	rules	40	64.94	51.35	77.33	spacy	27.43	37.51	20.12	52.38	above
-text	org	text	tier1	40	60.47	46.91	72.53	spacy	27.43	33.04	16.56	46.67	above
-text	org	text	models	40	61.18	47.06	72.94	spacy	27.43	33.75	16.3	47.39	above
-text	org	text	accurate	40	50.43	38.81	60.38	spacy	27.43	23.01	8.1	34.25	above
+text	org	text	tier1	40	65.0	51.35	77.14	spacy	27.43	37.57	21.44	52.46	above
+text	org	text	models	40	64.1	50.67	76.47	spacy	27.43	36.67	19.69	51.2	above
+text	org	text	accurate	40	64.1	50.67	76.47	spacy	27.43	36.67	19.69	51.2	above
 text	org	all	rules	40	64.94	51.35	77.33						info
-text	org	all	tier1	40	60.47	46.91	72.53						info
-text	org	all	models	40	61.18	47.06	72.94						info
-text	org	all	accurate	40	50.43	38.81	60.38						info
+text	org	all	tier1	40	65.0	51.35	77.14						info
+text	org	all	models	40	64.1	50.67	76.47						info
+text	org	all	accurate	40	64.1	50.67	76.47						info
 text	address	text	rules	28	63.41	42.42	78.95						info
-text	address	text	tier1	28	74.07	56.52	87.8						info
-text	address	text	models	28	73.68	56.14	87.32						info
-text	address	text	accurate	28	79.31	62.96	92.06						info
+text	address	text	tier1	28	63.41	42.42	78.95						info
+text	address	text	models	28	63.41	42.42	78.95						info
+text	address	text	accurate	28	63.41	42.42	78.95						info
 text	address	all	rules	28	63.41	42.42	78.95						info
-text	address	all	tier1	28	74.07	56.52	87.8						info
-text	address	all	models	28	73.68	56.14	87.32						info
-text	address	all	accurate	28	79.31	62.96	92.06						info
+text	address	all	tier1	28	63.41	42.42	78.95						info
+text	address	all	models	28	63.41	42.42	78.95						info
+text	address	all	accurate	28	63.41	42.42	78.95						info
 text	record	text	rules		71.26	58.54	83.78						info
-text	record	text	tier1		44.68	30.77	58.06						info
-text	record	text	models		42.7	29.79	56.82						info
-text	record	text	accurate		34.78	21.78	48.54						info
+text	record	text	tier1		71.26	58.54	83.78						info
+text	record	text	models		71.26	58.54	83.78						info
+text	record	text	accurate		71.26	58.54	83.78						info
 text	record	all	rules		71.26	58.54	83.78						info
-text	record	all	tier1		44.68	30.77	58.06						info
-text	record	all	models		42.7	29.79	56.82						info
-text	record	all	accurate		34.78	21.78	48.54						info
+text	record	all	tier1		71.26	58.54	83.78						info
+text	record	all	models		71.26	58.54	83.78						info
+text	record	all	accurate		71.26	58.54	83.78						info

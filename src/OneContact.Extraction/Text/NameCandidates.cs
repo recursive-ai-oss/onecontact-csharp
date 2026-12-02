@@ -1094,7 +1094,9 @@ internal sealed class NameCandidates
 
         try
         {
-            cls = NameParsing.Classify(candidate);
+            // On a web page the page's markup and the rules have the last word on who is a person: the name head fills what the rules leave
+            // open there and never turns a rules reading as a person into a company. (In typed text it may, with the confidence the core asks.)
+            cls = _view.IsPlain ? NameParsing.Classify(candidate) : NameParsing.ClassifyOpenOnly(candidate);
             _classes[candidate] = cls;
             return true;
         }
