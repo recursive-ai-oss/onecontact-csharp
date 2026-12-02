@@ -103,7 +103,7 @@ jobs:
       - name: Model smoke apps (publish with warnings as errors, then run)
         if: env.ONECONTACT_TIER1_WEIGHTS != ''
         env:
-          AOT_APPS: OneContact.AotSmoke.Models OneContact.AotSmoke.ModelsSuperset OneContact.AotSmoke.ModelsAccurate OneContact.AotSmoke.ModelsMixed
+          AOT_APPS: OneContact.AotSmoke.Models OneContact.AotSmoke.ModelsSuperset
         run: tools/run-aot-gate.sh "$RUNNER_TEMP/model-smoke"
 
   pack:
@@ -140,7 +140,7 @@ jobs:
           # The packages that ship. Packing a model package needs its weights; without the weights release only the other three are packed.
           projects="src/OneContact src/OneContact.Phones.Geo src/OneContact.Extraction"
           if [ -n "${ONECONTACT_TIER1_WEIGHTS:-}" ]; then
-            projects="$projects src/OneContact.Models.Tier1 src/OneContact.Models src/OneContact.Models.Accurate"
+            projects="$projects src/OneContact.Models.Tier1 src/OneContact.Models"
           fi
           for project in $projects; do
             dotnet pack "$project" -c Release -o "$RUNNER_TEMP/packages"
@@ -150,7 +150,7 @@ jobs:
           shopt -s nullglob
           packages=("$RUNNER_TEMP"/packages/*.nupkg)
           expected=3
-          if [ -n "${ONECONTACT_TIER1_WEIGHTS:-}" ]; then expected=6; fi
+          if [ -n "${ONECONTACT_TIER1_WEIGHTS:-}" ]; then expected=5; fi
           [ "${#packages[@]}" -eq "$expected" ] || { echo "::error::expected exactly $expected packages, found ${#packages[@]}"; exit 1; }
           for p in "${packages[@]}"; do
             listing=$(unzip -Z1 "$p")

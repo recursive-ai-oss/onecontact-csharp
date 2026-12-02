@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Description>Trained models for RecursiveAI.OneContact that read contact details in running text with more accuracy than the fast-tier packages: address-field, name and contact-span heads over the distilled multilingual encoder of RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder. The head weights are embedded in the assembly. No downloads.</Description>
+    <Description>Trained models for RecursiveAI.OneContact: address-field, name and contact-span heads over the distilled multilingual encoder of RecursiveAI.OneNlp.Models.Multilingual.FrozenEncoder. The head weights are embedded in the assembly. No downloads.</Description>
     <PackageTags>$(PackageTags);address;names;model;multilingual</PackageTags>
     <!-- The weights are embedded as resources, so a NativeAOT or trimmed application carries them with no file to copy. -->
     <ModelsWeightsDir Condition="'$(ModelsWeightsDir)' == ''">$(ONECONTACT_ACCURATE_WEIGHTS)</ModelsWeightsDir>

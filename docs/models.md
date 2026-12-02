@@ -55,13 +55,13 @@ The encoder shape is written in `src/OneContact.Models.Tier1/Tier1Pipeline.cs`.
 
 ## Weights in the repository and in releases
 
-Weights are never committed. Each model package lists its file in `weights.manifest.props` (name, size, sha256), and a pack or a build with `ONECONTACT_TIER1_WEIGHTS`, `ONECONTACT_MODELS_WEIGHTS` or `ONECONTACT_ACCURATE_WEIGHTS` set fails when the file is missing or differs. The three files are the assets of one GitHub release of the repository (`weights-1.1.0`, named by `ONECONTACT_WEIGHTS_RELEASE` in the workflows):
+Weights are never committed. Each model package lists its file in `weights.manifest.props` (name, size, sha256), and a pack or a build with `ONECONTACT_TIER1_WEIGHTS` or `ONECONTACT_MODELS_WEIGHTS` set fails when the file is missing or differs. The two files are the assets of one GitHub release of the repository (`weights-1.1.0`, named by `ONECONTACT_WEIGHTS_RELEASE` in the workflows):
 
-- `tools/weights/stage.sh <dir> <tier1.onenlp> <models.onenlp> <accurate.onenlp>` checks the three files against the manifests and writes them, with `SHA256SUMS`, into a new directory to upload as the release assets.
+- `tools/weights/stage.sh <dir> <tier1.onenlp> <models.onenlp>` checks the two files against the manifests and writes them, with `SHA256SUMS`, into a new directory to upload as the release assets.
 - `tools/weights/fetch.sh <dir>` downloads those assets with the GitHub CLI and checks every file against the manifests again; it exits 3 when the release does not exist and 1 when anything is missing or different. In a workflow it also exports the variables above and `ONECONTACT_REQUIRE_MODELS=1`.
-- The continuous-integration workflow builds and tests everything when the release exists and skips the model tests when it does not; the release workflow requires it, runs the model tests (a missing file fails them instead of skipping them), packs the six packages and checks with `tools/weights/check-packages.sh` that each model package's assembly embeds exactly its manifest's file.
+- The continuous-integration workflow builds and tests everything when the release exists and skips the model tests when it does not; the release workflow requires it, runs the model tests (a missing file fails them instead of skipping them), packs the five packages and checks with `tools/weights/check-packages.sh` that each model package's assembly embeds exactly its manifest's file.
 
-The model tests read the saved pipelines from `ONECONTACT_TIER1_MODEL`, `ONECONTACT_MODELS_MODEL` and `ONECONTACT_ACCURATE_MODEL` (file paths) and skip without them.
+The model tests read the saved pipelines from `ONECONTACT_TIER1_MODEL` and `ONECONTACT_MODELS_MODEL` (file paths) and skip without them.
 
 ## Training
 

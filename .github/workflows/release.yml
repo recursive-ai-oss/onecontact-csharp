@@ -21,7 +21,7 @@ defaults:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
-  # The GitHub release whose assets are the weights of the three model packages (see tools/weights/).
+  # The GitHub release whose assets are the weights of the two model packages (see tools/weights/).
   ONECONTACT_WEIGHTS_RELEASE: weights-1.1.0
   # Deterministic paths in the published binaries and symbols come from Directory.Build.props (CI=true on GitHub), for src/ only.
 
@@ -120,12 +120,12 @@ jobs:
       - name: Pack
         # The shipped packages, from the binaries the tests ran on. Symbols come out as a .snupkg file.
         run: |
-          for project in src/OneContact src/OneContact.Phones.Geo src/OneContact.Models.Tier1 src/OneContact.Models src/OneContact.Models.Accurate src/OneContact.Extraction; do
+          for project in src/OneContact src/OneContact.Phones.Geo src/OneContact.Models.Tier1 src/OneContact.Models src/OneContact.Extraction; do
             dotnet pack "$project" -c Release --no-build -o "$RUNNER_TEMP/packages"
           done
           ls -l "$RUNNER_TEMP/packages"
           count=$(find "$RUNNER_TEMP/packages" -name '*.nupkg' | wc -l)
-          [ "$count" -eq 6 ] || { echo "::error::expected exactly 6 packages, found $count"; exit 1; }
+          [ "$count" -eq 5 ] || { echo "::error::expected exactly 5 packages, found $count"; exit 1; }
 
       - name: Packages carry both licences, the notices and the readme
         run: |

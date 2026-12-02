@@ -11,7 +11,7 @@ packages=$1; weights=$2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 for package in $weight_packages; do
-  # "[0-9]*" keeps RecursiveAI.OneContact.Models from matching the packages named RecursiveAI.OneContact.Models.Tier1 and .Accurate.
+  # "[0-9]*" keeps RecursiveAI.OneContact.Models from matching the packages named RecursiveAI.OneContact.Models.Tier1 .
   nupkg=$(find "$packages" -maxdepth 1 -name "RecursiveAI.$package.[0-9]*.nupkg" | head -1)
   [ -n "$nupkg" ] || { echo "check-packages: no package for $package in $packages" >&2; exit 1; }
   name=$(manifest_rows "$package" | cut -d' ' -f1)

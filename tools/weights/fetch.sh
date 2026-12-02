@@ -33,10 +33,8 @@ if [ -n "${GITHUB_ENV:-}" ]; then
   {
     echo "ONECONTACT_TIER1_WEIGHTS=$out"
     echo "ONECONTACT_MODELS_WEIGHTS=$out"
-    echo "ONECONTACT_ACCURATE_WEIGHTS=$out"
     echo "ONECONTACT_TIER1_MODEL=$out/tier1.onenlp"
     echo "ONECONTACT_MODELS_MODEL=$out/models.onenlp"
-    echo "ONECONTACT_ACCURATE_MODEL=$out/accurate.onenlp"
     echo "ONECONTACT_REQUIRE_MODELS=1"
   } >> "$GITHUB_ENV"
 fi
