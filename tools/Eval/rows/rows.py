@@ -119,6 +119,8 @@ def main():
     for key, d, kind, cc, items, sha, sstatus, note in sets:
         if sstatus not in statuses:
             continue
+        if kind not in ("address", "name"):
+            continue  # extraction sets are scored by fresh-web.sh and extract-table.py
         o = os.path.join(args.ours, key, f"{kind}-{cc}")
         r = os.path.join(args.refs, key, f"{kind}-{cc}")
         if kind == "address":

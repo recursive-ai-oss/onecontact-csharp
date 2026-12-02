@@ -45,6 +45,7 @@ run_names() { # gold out-dir
 
 if [ "${ONE:-}" ]; then # worker mode: ONE="key dir kind cc"
   read -r key dir kind cc <<< "$ONE"
+  case "$kind" in address|name) ;; *) exit 0;; esac
   d=$out/$key/$kind-$cc; mkdir -p "$d"
   if [ "$kind" = address ]; then
     g=$root/$dir/gold-address-$cc.jsonl
@@ -62,7 +63,7 @@ fi
 
 # The driver: one worker per set file.
 grep -v '^#' "$here/sets.tsv" | tail -n +2 | while IFS=$'\t' read -r key dir kind cc n h status note; do
-  case " $statuses " in *" $status "*) printf '%s %s %s %s\n' "$key" "$dir" "$kind" "$cc";; esac
+  case " $statuses " in *" $status "*) case "$kind" in address|name) printf "%s %s %s %s\n" "$key" "$dir" "$kind" "$cc";; esac;; esac
 done > "$out/todo.txt"
 export out root oracles uvpy lp lpenv repo here
 xargs -P "$jobs" -I{} env ONE="{}" bash "$here/refs.sh" "$out" < "$out/todo.txt"

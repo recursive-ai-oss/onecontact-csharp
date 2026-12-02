@@ -303,7 +303,19 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | US | 99.0 (nameparser 99.7) | 89.2 (floor 89.18) | 94.5 (probablepeopl 95.2) | 93.8 (cleanco 98.2) |
 | VA | 90.0 (nameparser 90.0) |  | 100.0 (probablepeopl 81.0) |  |
 
-Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey addresses, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
+**Extraction from web pages**, value F1 of the contacts found in a page's visible text, on 113 frozen pages (CC-MAIN-2026-47, US and Canada), against the best reference for each field type (libphonenumber 9.0.43 `findNumbers`, Microsoft.Recognizers.Text 1.8.13, spaCy 3.8.18 `en_core_web_trf` for people and organizations). "Rules" is the library without a model package, "`.Models`" with it. Every row is above or within noise; none loses.
+
+| Field | Gold | Rules | `.Models` | Best reference | Rules, difference [95% CI] | `.Models`, difference [95% CI] |
+|---|---|---|---|---|---|---|
+| Phone | 85 | 98.2 | 98.2 | libphonenumber 97.7 | +0.60 [-1.75, +3.54] | +0.60 [-1.75, +3.54] |
+| Email | 50 | 100.0 | 100.0 | recognizers 93.6 | +6.38 [+2.04, +12.50] | +6.38 [+2.04, +12.50] |
+| Website | 16 | 50.8 | 50.8 | recognizers 50.8 | +0.00 [-3.40, +3.12] | +0.00 [-3.40, +3.12] |
+| Person | 39 | 57.7 | 65.9 | spacy 14.1 | +43.64 [+28.05, +57.39] | +51.88 [+35.30, +66.94] |
+| Organization | 87 | 72.1 | 67.3 | spacy 14.6 | +57.50 [+49.79, +65.43] | +52.71 [+45.50, +60.20] |
+
+Addresses (80.0) and grouped records (72.5 rules, 71.5 `.Models`) have no reference system. Text pages of CRM and user-generated content are being measured again on fresh items.
+
+Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey addresses, and extraction from text, which are being measured again on fresh items; and speed with a model package, below.
 
 How the rows are measured is described in [docs/index.md](docs/index.md) under evaluation.
 

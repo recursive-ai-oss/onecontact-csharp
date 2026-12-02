@@ -1,0 +1,49 @@
+set	type	mentions	config	gold	value_f1	ci_lo	ci_hi	best_ref	best_ref_f1	diff	diff_lo	diff_hi	verdict
+web	phone	text	rules	85	98.25	96.0	100.0	libphonenumber	97.65	0.6	-1.75	3.54	within
+web	phone	text	tier1	85	98.25	96.0	100.0	libphonenumber	97.65	0.6	-1.75	3.54	within
+web	phone	text	models	85	98.25	96.0	100.0	libphonenumber	97.65	0.6	-1.75	3.54	within
+web	phone	text	accurate	85	98.25	96.0	100.0	libphonenumber	97.65	0.6	-1.75	3.54	within
+web	email	text	rules	50	100.0	100.0	100.0	recognizers	93.62	6.38	2.04	12.5	above
+web	email	text	tier1	50	100.0	100.0	100.0	recognizers	93.62	6.38	2.04	12.5	above
+web	email	text	models	50	100.0	100.0	100.0	recognizers	93.62	6.38	2.04	12.5	above
+web	email	text	accurate	50	100.0	100.0	100.0	recognizers	93.62	6.38	2.04	12.5	above
+web	website	text	rules	16	50.79	21.95	82.86	recognizers	50.79	0.0	-3.4	3.12	within
+web	website	text	tier1	16	50.79	21.95	82.86	recognizers	50.79	0.0	-3.4	3.12	within
+web	website	text	models	16	50.79	21.95	82.86	recognizers	50.79	0.0	-3.4	3.12	within
+web	website	text	accurate	16	50.79	21.95	82.86	recognizers	50.79	0.0	-3.4	3.12	within
+web	website	all	rules	90	79.65	67.01	90.46						info
+web	website	all	tier1	90	79.65	67.01	90.46						info
+web	website	all	models	90	79.65	67.01	90.46						info
+web	website	all	accurate	90	79.65	67.01	90.46						info
+web	person	text	rules	39	57.69	37.25	74.63	spacy	14.05	43.64	28.05	57.39	above
+web	person	text	tier1	39	61.86	42.11	79.12	spacy	14.05	47.81	31.28	61.55	above
+web	person	text	models	39	65.93	45.38	82.71	spacy	14.05	51.88	35.3	66.94	above
+web	person	text	accurate	39	65.93	45.38	82.71	spacy	14.05	51.88	35.3	66.94	above
+web	person	all	rules	40	52.54	33.07	69.14						info
+web	person	all	tier1	40	55.86	36.14	73.13						info
+web	person	all	models	40	59.05	38.64	76.34						info
+web	person	all	accurate	40	59.05	38.64	76.34						info
+web	org	text	rules	87	72.13	64.41	79.79	spacy	14.63	57.5	49.79	65.43	above
+web	org	text	tier1	87	69.47	61.78	76.92	spacy	14.63	54.84	47.27	62.46	above
+web	org	text	models	87	67.35	59.53	75.0	spacy	14.63	52.71	45.5	60.2	above
+web	org	text	accurate	87	67.35	59.53	75.0	spacy	14.63	52.71	45.5	60.2	above
+web	org	all	rules	120	79.37	73.47	85.12						info
+web	org	all	tier1	120	77.22	71.26	83.05						info
+web	org	all	models	120	75.47	69.53	81.33						info
+web	org	all	accurate	120	75.47	69.53	81.33						info
+web	address	text	rules	48	80.0	67.44	89.47						info
+web	address	text	tier1	48	80.0	67.44	89.47						info
+web	address	text	models	48	80.0	67.44	89.47						info
+web	address	text	accurate	48	80.0	67.44	89.47						info
+web	address	all	rules	60	84.62	74.47	92.31						info
+web	address	all	tier1	60	84.62	74.47	92.31						info
+web	address	all	models	60	84.62	74.47	92.31						info
+web	address	all	accurate	60	84.62	74.47	92.31						info
+web	record	text	rules		72.48	63.16	81.94						info
+web	record	text	tier1		72.48	63.16	81.94						info
+web	record	text	models		71.52	62.42	81.36						info
+web	record	text	accurate		71.52	62.42	81.36						info
+web	record	all	rules		71.31	64.2	78.65						info
+web	record	all	tier1		71.31	64.2	78.65						info
+web	record	all	models		70.73	63.83	78.03						info
+web	record	all	accurate		70.73	63.83	78.03						info
