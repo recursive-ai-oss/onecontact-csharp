@@ -221,7 +221,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | Country | Items | Ours, country given | Best of libpostal 1.1.4 and Senzing 1.2.0 | Difference [95% CI] | Ours, no country | Difference [95% CI] |
 |---|---|---|---|---|---|---|
 | AD | 46 | 78.9 | 83.0 | -4.1 [-10.5, +1.6] | 79.9 | -2.4 [-7.8, +2.8] |
-| AT | 90 | 92.2 | 90.9 | +1.4 [-2.5, +5.2] | not gated | |
+| AT | 142 | 91.3 | 91.4 | -0.0 [-2.6, +2.4] | 91.0 | -0.4 [-3.2, +2.4] |
 | AU | 123 | 96.0 | 94.9 | +1.1 [-1.4, +3.3] | 94.5 | -0.4 [-3.7, +2.4] |
 | BE | 112 | 93.5 | 92.9 | +0.7 [-2.2, +3.6] | 92.2 | -0.7 [-3.5, +2.3] |
 | CA | 244 | 94.9 | 93.8 | +1.2 [-0.5, +2.8] | 94.9 | +1.4 [-0.3, +3.1] |
@@ -303,7 +303,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | US | 99.0 (nameparser 99.7) | 89.2 (floor 89.18) | 94.5 (probablepeopl 95.2) | 93.8 (cleanco 98.2) |
 | VA | 90.0 (nameparser 90.0) |  | 100.0 (probablepeopl 81.0) |  |
 
-Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey, and Austria without a country, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
+Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey addresses, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
 
 How the rows are measured is described in [docs/index.md](docs/index.md) under evaluation.
 
