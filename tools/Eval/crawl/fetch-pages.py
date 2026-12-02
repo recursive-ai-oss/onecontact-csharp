@@ -4,7 +4,8 @@
 usage: fetch-pages.py <out-dir> [max-pages] [threads]
 
 Reads <out-dir>/candidates.jsonl, writes <out-dir>/pages.jsonl (url, WARC reference, visible lines, a few meta values, JSON-LD
-organisation/person names). Resumable: pages already in pages.jsonl are skipped.
+organisation/person names). Resumable: pages already in pages.jsonl are skipped. With FETCH_TOTAL=<n> in the environment the run stops
+once <n> pages are stored in all, counting earlier runs, so a draw can be capped and later resumed or raised.
 """
 import json
 import os
@@ -28,6 +29,8 @@ if os.path.exists(pp):
 todo = [c for c in cands if c["url"] not in done]
 random.Random(3).shuffle(todo)  # a fixed order that mixes countries, so a partial run is still representative
 todo = todo[:limit]
+if os.environ.get("FETCH_TOTAL"):
+    todo = todo[:max(0, int(os.environ["FETCH_TOTAL"]) - len(done))]
 lock = threading.Lock()
 fo = open(pp, "a", encoding="utf-8")
 count = [0, 0]
