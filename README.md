@@ -313,9 +313,21 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | Person | 39 | 57.7 | 65.9 | spacy 14.1 | +43.64 [+28.05, +57.39] | +51.88 [+35.30, +66.94] |
 | Organization | 87 | 72.1 | 67.3 | spacy 14.6 | +57.50 [+49.79, +65.43] | +52.71 [+45.50, +60.20] |
 
-Addresses (80.0) and grouped records (72.5 rules, 71.5 `.Models`) have no reference system. Text pages of CRM and user-generated content are being measured again on fresh items.
+Addresses (80.0) and grouped records (72.5 rules, 71.5 `.Models`) have no reference system.
 
-Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey addresses, and extraction from text, which are being measured again on fresh items; and speed with a model package, below.
+**Extraction from text** (CRM notes and user-generated text), the same measure on 139 frozen items (US and Canada). Every row is above or within noise of its best reference; none loses.
+
+| Field | Gold | Rules | `.Models` | Best reference | Rules, difference [95% CI] | `.Models`, difference [95% CI] |
+|---|---|---|---|---|---|---|
+| Phone | 50 | 100.0 | 100.0 | libphonenumber 99.0 | +1.01 [+0.00, +3.64] | +1.01 [+0.00, +3.64] |
+| Email | 31 | 93.9 | 92.5 | recognizers 95.4 | -1.45 [-4.89, +0.00] | -2.85 [-6.89, +0.00] |
+| Website | 13 | 65.0 | 65.0 | recognizers 58.5 | +6.46 [+0.00, +16.14] | +6.46 [+0.00, +16.14] |
+| Person | 17 | 53.3 | 42.9 | spacy 47.1 | +6.27 [-12.68, +21.54] | -4.20 [-22.65, +9.13] |
+| Organization | 40 | 64.9 | 61.2 | spacy 27.4 | +37.51 [+20.12, +52.38] | +33.75 [+16.30, +47.39] |
+
+People are the weak row: 17 gold persons, so every interval is wide, and the model packages score below the rules there (`.Models` 42.9, rules 53.3). With a model package, records of grouped fields score lower than with rules only (record F1 42.7 against 71.3) because the model finds more fields at lower precision; addresses score higher (73.7 against 63.4). Both details, with every configuration, are in [docs/maintainers/trained-rows-1.1.md](docs/maintainers/trained-rows-1.1.md).
+
+Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey addresses (too few pages); and speed with a model package, below.
 
 How the rows are measured is described in [docs/index.md](docs/index.md) under evaluation.
 

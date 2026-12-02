@@ -106,3 +106,5 @@ fresh2a	fresh2/addresses/frozen/JE	address	JE	11	c307c42f	information	fresh draw
 fresh2a	fresh2/addresses/frozen/GG	address	GG	2	3830e9c1	information	fresh draw CC-MAIN-2026-47; too few pages for the island: counts only, no interval or verdict
 u18w	extraction/frozen	extraction-web	US+CA	119	38086ab4	touched	span-model cut and plain-text wiring chosen after seeing it; scored twice by the rules rewrite
 fresh2w	fresh2/extraction/frozen/web	extraction-web	US+CA	113	cfdd44fa	gating	fresh draw CC-MAIN-2026-47 (US 69, CA 44 pages); manifest 922a45c3; replaces the u18 web set; scored by fresh-web.sh
+u18t	extraction/frozen	extraction-text	US+CA	115	97f101b0	touched	span-model cut and plain-text wiring chosen after seeing it
+fresh2t	fresh2/extraction/frozen/ugc	extraction-text	US+CA	139	1ac7de88	gating	fresh draw CC-MAIN-2026-47 (US 60, CA 79 items); manifest 427e401b; replaces the u18 text set; scored by fresh-ugc.sh

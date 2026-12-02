@@ -27,7 +27,8 @@ replaces it), **retired** (kept for history).
 | Fresh addresses of eight countries (`u53`) | ES 132, CZ 131, SK 134, HR 133, BE 112, CH 122, DE 123, IM 25 | **gating** |
 | Fresh addresses, round 1 (`fresh2a`, CC-MAIN-2026-47, zero host or URL overlap with every earlier set) | US 250, CA 244, GB 138, IE 117, DK 138, EE 170, AT 142 | **gating** (replace the Tier 1 draw of US/CA and the older GB, IE, DK, EE and AT sets) |
 | Fresh extraction, web (`fresh2w`) | 113 pages (US 69, CA 44) | **gating** |
-| Extraction (`extraction/frozen`) | 119 web pages (1,098 fields), 115 CRM/UGC texts (183 fields) | web and text **touched** (see below); the fresh web set replaces the web one, the text set is awaited |
+| Fresh extraction, CRM/UGC text (`fresh2t`) | 139 items (US 60, CA 79) | **gating** |
+| Extraction (`extraction/frozen`) | 119 web pages (1,098 fields), 115 CRM/UGC texts (183 fields) | web and text **touched**; the fresh sets replace them |
 
 Reasons for the touched marks, from the records of the work that used the sets:
 
@@ -45,7 +46,7 @@ Reasons for the touched marks, from the records of the work that used the sets:
 - **Address field F1 and full parse, hinted and no hint:** the set marked gating for the country. Countries with **no** gating set:
   **JE, GG** had too few pages in the fresh draw (information only; US, CA, GB, IE, DK, EE and AT have one: `fresh2a`); IM (n=25), VA (n=6), LT (n=19), MC (38) and the Mexican and Romanian several-people name sets (12, 9) gate on a floor only because of their size.
 - **Names (person tokens, company tokens, class, legal form):** US and CA on the fresh name sets (`u50n`); every other country on its own Tier 2 name set; Romanian and Mexican several-people strings only as an information row (nine and twelve items).
-- **Extraction:** web on the fresh set `fresh2w`; the CRM/UGC text rows await their fresh draw and stay information on the touched set.
+- **Extraction:** web on `fresh2w`, text on `fresh2t`; the touched-set tables below are history.
 
 ## Reference predictions
 
@@ -227,6 +228,69 @@ OneNLP 1.0 as information (value F1 on text mentions, person gold 39 / org gold 
 **The model is not off on web pages.** The four output files were compared by SHA-256: `.Models` and Accurate-with-`.Models` are byte-identical to each other (beca1d49…); rules (82856fce…) and Tier1 (6e15b362…) differ from them. The span model does not read web pages, but the name head classifies each person field the rules or markup produce, and it relabels some persons as organizations (same spans). Tier1 changes 6 of 113 pages (7 fields), `.Models` 10 pages (21 fields); no phone, email, website or address field changes. Effect against rules-only, value F1 on text mentions: person +4.16 [+1.01, +8.68] (Tier1) and +8.24 [+3.17, +15.14] (`.Models`); org −2.66 [−5.06, −0.72] and −4.78 [−8.03, −1.89]; record F1 0.0 and −0.96 [−2.67, +1.00]. All of it stays far above spaCy on both types. The earlier note that web outputs equal rules-only holds for phone, email, website and address only.
 
 Output hashes: ours rules 82856fce…, Tier1 6e15b362…, `.Models` = Accurate beca1d49…; jar a3f85edc…, Recognizers 09e5216e…, spaCy fb540e04…, OneNLP English 4ea98b5f… and multilingual d515cf27…. Rows: `docs/maintainers/extraction-rows-1.1.tsv`; the scorer is `tools/Eval/score-extraction.py`, the run `tools/Eval/rows/fresh-web.sh`, the table `tools/Eval/rows/extract-table.py`.
+
+### Fresh extraction, CRM/UGC text (`fresh2t`, scored once)
+
+The fresh text set: 139 items (US 60, CA 79) of CC-MAIN-2026-47, zero host or URL overlap with every earlier set; gold sha256 1ac7de88… and manifest 427e401b… checked. It replaces the touched u18 text set (`sets.tsv`: `extraction-text`, **gating**). Method, references, scoring and verdict words as for the web set above; spans are UTF-16 code units of the item text. Items are agent-adjudicated over the rules' pre-label, so the rules rows are optimistic.
+
+**No row loses beyond its interval to a reference system.** The row to watch, person against spaCy, is within for every configuration (n = 17 gold persons, so the intervals are wide, about ±20 points).
+
+| Type (text) | Mentions | Config | Value F1 [95% CI] | Gold | Best reference | Difference [95% CI] | Verdict |
+|---|---|---|---|---|---|---|---|
+| phone | text | rules | 100.00 [100.00, 100.00] | 50 | libphonenumber 98.99 | +1.01 [+0.00, +3.64] | within |
+| phone | text | tier1 | 100.00 [100.00, 100.00] | 50 | libphonenumber 98.99 | +1.01 [+0.00, +3.64] | within |
+| phone | text | models | 100.00 [100.00, 100.00] | 50 | libphonenumber 98.99 | +1.01 [+0.00, +3.64] | within |
+| phone | text | accurate | 100.00 [100.00, 100.00] | 50 | libphonenumber 98.99 | +1.01 [+0.00, +3.64] | within |
+| email | text | rules | 93.94 [85.71, 100.00] | 31 | recognizers 95.38 | -1.45 [-4.89, +0.00] | within |
+| email | text | tier1 | 92.54 [84.09, 98.63] | 31 | recognizers 95.38 | -2.85 [-6.89, +0.00] | within |
+| email | text | models | 92.54 [84.09, 98.63] | 31 | recognizers 95.38 | -2.85 [-6.89, +0.00] | within |
+| email | text | accurate | 93.94 [85.71, 100.00] | 31 | recognizers 95.38 | -1.45 [-4.89, +0.00] | within |
+| website | text | rules | 65.00 [43.24, 80.95] | 13 | recognizers 58.54 | +6.46 [+0.00, +16.14] | within |
+| website | text | tier1 | 65.00 [43.24, 80.95] | 13 | recognizers 58.54 | +6.46 [+0.00, +16.14] | within |
+| website | text | models | 65.00 [43.24, 80.95] | 13 | recognizers 58.54 | +6.46 [+0.00, +16.14] | within |
+| website | text | accurate | 65.00 [43.24, 80.95] | 13 | recognizers 58.54 | +6.46 [+0.00, +16.14] | within |
+| website | all | rules | 65.00 [43.24, 80.95] | 13 |  |  | information (no reference) |
+| website | all | tier1 | 65.00 [43.24, 80.95] | 13 |  |  | information (no reference) |
+| website | all | models | 65.00 [43.24, 80.95] | 13 |  |  | information (no reference) |
+| website | all | accurate | 65.00 [43.24, 80.95] | 13 |  |  | information (no reference) |
+| person | text | rules | 53.33 [30.00, 73.33] | 17 | spacy 47.06 | +6.27 [-12.68, +21.54] | within |
+| person | text | tier1 | 46.15 [25.00, 65.38] | 17 | spacy 47.06 | -0.90 [-20.87, +14.23] | within |
+| person | text | models | 42.86 [21.82, 61.02] | 17 | spacy 47.06 | -4.20 [-22.65, +9.13] | within |
+| person | text | accurate | 52.00 [27.91, 71.64] | 17 | spacy 47.06 | +4.94 [-14.42, +20.55] | within |
+| person | all | rules | 53.33 [30.00, 73.33] | 17 |  |  | information (no reference) |
+| person | all | tier1 | 46.15 [25.00, 65.38] | 17 |  |  | information (no reference) |
+| person | all | models | 42.86 [21.82, 61.02] | 17 |  |  | information (no reference) |
+| person | all | accurate | 52.00 [27.91, 71.64] | 17 |  |  | information (no reference) |
+| org | text | rules | 64.94 [51.35, 77.33] | 40 | spacy 27.43 | +37.51 [+20.12, +52.38] | above |
+| org | text | tier1 | 60.47 [46.91, 72.53] | 40 | spacy 27.43 | +33.04 [+16.56, +46.67] | above |
+| org | text | models | 61.18 [47.06, 72.94] | 40 | spacy 27.43 | +33.75 [+16.30, +47.39] | above |
+| org | text | accurate | 50.43 [38.81, 60.38] | 40 | spacy 27.43 | +23.01 [+8.10, +34.25] | above |
+| org | all | rules | 64.94 [51.35, 77.33] | 40 |  |  | information (no reference) |
+| org | all | tier1 | 60.47 [46.91, 72.53] | 40 |  |  | information (no reference) |
+| org | all | models | 61.18 [47.06, 72.94] | 40 |  |  | information (no reference) |
+| org | all | accurate | 50.43 [38.81, 60.38] | 40 |  |  | information (no reference) |
+| address | text | rules | 63.41 [42.42, 78.95] | 28 |  |  | information (no reference) |
+| address | text | tier1 | 74.07 [56.52, 87.80] | 28 |  |  | information (no reference) |
+| address | text | models | 73.68 [56.14, 87.32] | 28 |  |  | information (no reference) |
+| address | text | accurate | 79.31 [62.96, 92.06] | 28 |  |  | information (no reference) |
+| address | all | rules | 63.41 [42.42, 78.95] | 28 |  |  | information (no reference) |
+| address | all | tier1 | 74.07 [56.52, 87.80] | 28 |  |  | information (no reference) |
+| address | all | models | 73.68 [56.14, 87.32] | 28 |  |  | information (no reference) |
+| address | all | accurate | 79.31 [62.96, 92.06] | 28 |  |  | information (no reference) |
+| record | text | rules | 71.26 [58.54, 83.78] |  |  |  | information (no reference) |
+| record | text | tier1 | 44.68 [30.77, 58.06] |  |  |  | information (no reference) |
+| record | text | models | 42.70 [29.79, 56.82] |  |  |  | information (no reference) |
+| record | text | accurate | 34.78 [21.78, 48.54] |  |  |  | information (no reference) |
+| record | all | rules | 71.26 [58.54, 83.78] |  |  |  | information (no reference) |
+| record | all | tier1 | 44.68 [30.77, 58.06] |  |  |  | information (no reference) |
+| record | all | models | 42.70 [29.79, 56.82] |  |  |  | information (no reference) |
+| record | all | accurate | 34.78 [21.78, 48.54] |  |  |  | information (no reference) |
+
+Text person against spaCy 47.06 [28.57, 64.52], by configuration: rules-only (the 1.0 configuration) 53.33, +6.27 [−12.68, +21.54]; `.Models.Tier1` 46.15, −0.90 [−20.87, +14.23]; **`.Models` (the shipped fast-tier package) 42.86, −4.20 [−22.65, +9.13]**; `.Models` with Accurate 52.00, +4.94 [−14.42, +20.55]. Organization is above spaCy in all four (+37.51 rules, +33.04 Tier1, +33.75 `.Models`, +23.01 Accurate).
+
+OneNLP 1.0 as information (value F1, person gold 17 / org gold 40): person English 26.09 [13.33, 40.51], multilingual 41.27 [22.86, 59.02]; org English 11.01 [3.88, 19.80], multilingual 22.22 [11.90, 34.67].
+
+**Against our own rules-only reading (information, paired), the model packages do not help on this set** except for addresses: person −7.18 [−15.46, 0.00] (Tier1), **−10.48 [−19.17, −4.44] (`.Models`)**, −1.33 [−7.78, +6.29] (Accurate); org −4.47 [−9.44, +1.03], −3.76 [−9.31, +1.56], **−14.50 [−23.60, −5.89]**; all fields pooled −1.86 [−4.69, +0.92], −2.49 [−5.46, +0.44], **−3.92 [−7.95, −0.23]**; address 63.41 (rules) to 74.07 / 73.68 / 79.31 (+10.66 [−2.96, +26.14], +10.27 [−6.50, +27.76], +15.90 [−0.61, +36.19]); **record F1 71.26 (rules) to 44.68 / 42.70 / 34.78, −26.58 [−39.71, −15.77], −28.57 [−41.76, −15.76], −36.48 [−50.43, −23.57]**. The model finds more fields (pooled predictions 190 rules, 220 Tier1, 226 `.Models`, 250 Accurate against 179 gold) at lower precision, and grouping the extra fields into records costs record F1. These differences are to our own rules, which have no reference system for records, so they are not gate rows, but they are the largest effect of the model packages on this set. Output hashes: ours rules 1c9d3976…, Tier1 ff116b9a…, `.Models` c5281188…, Accurate 36718179…; jar 0b48ce6b…, Recognizers 31de56f0…, spaCy a18bdaa2…, OneNLP English 0a52249f… and multilingual 3385d8b9…. Run: `tools/Eval/rows/fresh-ugc.sh`; rows in `docs/maintainers/extraction-rows-1.1.tsv`.
 
 ### Pending (not scored; waiting for fresh sets)
 
