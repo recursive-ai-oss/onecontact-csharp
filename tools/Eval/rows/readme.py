@@ -20,7 +20,7 @@ def main():
 
     addr = {}
     for r in rows:
-        if r["kind"] == "address" and r["metric"] == "address field F1" and ok(r):
+        if r["kind"] == "address" and r["metric"] == "address field F1" and r["config"] == "models" and ok(r):
             addr.setdefault(r["country"], {})[r["mode"]] = r
     out = ["| Country | Items | Ours, country given | Best of libpostal 1.1.4 and Senzing 1.2.0 | Difference [95% CI] | Ours, no country | Difference [95% CI] |", "|---|---|---|---|---|---|---|"]
 

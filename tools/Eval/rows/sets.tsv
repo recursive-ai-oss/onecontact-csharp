@@ -15,7 +15,7 @@ u31	tier2/u31/ctx/sets	address	FR	101	183786fe	gating
 u31	tier2/u31/ctx/sets	address	DE	117	c3e805aa	superseded	u53 gates (tuned in development)
 u31	tier2/u31/ctx/sets	address	NL	117	66a6fc68	gating	
 u31	tier2/u31/ctx/sets	address	BE	95	9171cfc4	superseded	u53 gates
-u31	tier2/u31/ctx/sets	address	AT	90	9b622375	gating-hinted	no-hint rows were diagnosed on it (country inference work)
+u31	tier2/u31/ctx/sets	address	AT	90	9b622375	superseded	fresh AT set (fresh2a) gates hinted and no-hint; no-hint rows were diagnosed on this one
 u31	tier2/u31/ctx/sets	address	CH	99	dcf92336	superseded	u53 gates
 u31	tier2/u31/ctx/sets	address	LU	92	9d802e2d	gating	
 u31	tier2/u31/ctx/sets	address	LI	117	1b9f0221	gating	
@@ -95,3 +95,10 @@ u53	u53/sets	address	BE	112	ddada59e	gating	scored once with the u43 weights bef
 u53	u53/sets	address	CH	122	d11c8efd	gating	scored once with the u43 weights before this unit
 u53	u53/sets	address	DE	123	e42086c1	gating	scored once with the u43 weights before this unit
 u53	u53/sets	address	IM	25	f0b1bd5b	gating	scored once with the u43 weights before this unit; n=25
+fresh2a	fresh2/addresses/frozen/US	address	US	250	db08e9bd	gating	fresh draw CC-MAIN-2026-47; replaces the Tier 1 draw
+fresh2a	fresh2/addresses/frozen/CA	address	CA	244	f685d7dd	gating	fresh draw CC-MAIN-2026-47; replaces the Tier 1 draw
+fresh2a	fresh2/addresses/frozen/GB	address	GB	138	95ee7ff9	gating	fresh draw CC-MAIN-2026-47; replaces the u32 set
+fresh2a	fresh2/addresses/frozen/IE	address	IE	117	c3c2955c	gating	fresh draw CC-MAIN-2026-47; replaces the u32 set
+fresh2a	fresh2/addresses/frozen/DK	address	DK	138	3307b95a	gating	fresh draw CC-MAIN-2026-47; replaces the u33 set
+fresh2a	fresh2/addresses/frozen/EE	address	EE	170	258416cb	gating	fresh draw CC-MAIN-2026-47; replaces the u33 set
+fresh2a	fresh2/addresses/frozen/AT	address	AT	142	0479c81d	gating	fresh draw CC-MAIN-2026-47; replaces the u31 set

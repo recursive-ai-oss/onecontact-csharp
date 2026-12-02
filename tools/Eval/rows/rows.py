@@ -128,21 +128,24 @@ def main():
                      ("no hint", "models-address.jsonl", "accurate-address.jsonl", ["libpostal", "senzing"])]
             if sstatus == "gating-hinted":
                 modes = modes[:1]
-            for mode, ours_f, acc_f, refnames in modes:
-                systems = {"ours": load_opt(os.path.join(o, ours_f))}
-                acc = load_opt(os.path.join(o, acc_f))
-                if acc:
-                    systems["accurate"] = acc
-                for rn in refnames:
-                    systems[rn] = load_opt(os.path.join(r, rn + ".jsonl"))
-                per = {n: [score.address_item(gold[i], dd.get(i), False) for i in ids] for n, dd in systems.items() if dd}
-                full = {n: [(1 if t[3] else 0, 1) for t in v] for n, v in per.items()}
-                for metric, stat, data in (("address field F1", score.f1_stat, per), ("address full parse", score.ratio_stat, full)):
-                    res = compare(data, stat, len(ids), "ours", refnames, args.seed, args.resamples)
-                    accv = None
-                    if "accurate" in data:
-                        accv = round(100 * stat(data["accurate"]), 2)
-                    add(key, kind, cc, "models", metric, mode, sstatus, res, accv)
+            # The Tier 1 package is the address model of US and Canada: its rows are scored beside the `.Models` ones.
+            for cfg, prefix in [("models", "models")] + ([("tier1", "tier1")] if cc in ("US", "CA") and os.path.exists(os.path.join(o, "tier1-address.jsonl")) else []):
+                for mode, ours_f, acc_f, refnames in modes:
+                    ours_f = ours_f.replace("models", prefix, 1)
+                    systems = {"ours": load_opt(os.path.join(o, ours_f))}
+                    acc = load_opt(os.path.join(o, acc_f))
+                    if acc:
+                        systems["accurate"] = acc
+                    for rn in refnames:
+                        systems[rn] = load_opt(os.path.join(r, rn + ".jsonl"))
+                    per = {n: [score.address_item(gold[i], dd.get(i), False) for i in ids] for n, dd in systems.items() if dd}
+                    full = {n: [(1 if t[3] else 0, 1) for t in v] for n, v in per.items()}
+                    for metric, stat, data in (("address field F1", score.f1_stat, per), ("address full parse", score.ratio_stat, full)):
+                        res = compare(data, stat, len(ids), "ours", refnames, args.seed, args.resamples)
+                        accv = None
+                        if "accurate" in data:
+                            accv = round(100 * stat(data["accurate"]), 2)
+                        add(key, kind, cc, cfg, metric, mode, sstatus, res, accv)
         else:
             gold = score.load(os.path.join(args.eval_root, d, f"gold-name-{cc}.jsonl"))
             ids = sorted(gold)
