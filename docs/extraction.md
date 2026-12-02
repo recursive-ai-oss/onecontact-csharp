@@ -79,19 +79,11 @@ JSON nesting 64; microdata, RDFa and h-card item nesting 32; 200,000 item visits
 
 ## The span model
 
-Without a model package extraction is rules and markup; this section describes what the model packages add through the `ContactModels` seam.
+Extraction is rules and markup. A referenced model package does not add fields to it: the contact-span head is registered through the `ContactModels` seam, but extraction never reads it, on a web page or on plain text. Adding a model package therefore never gives a worse extraction than the rules alone.
 
+What a model package does change is how names and addresses the rules already found are normalized: the name head classifies a name string the rules leave open (in typed text it also replaces a rules-default person reading when it is confident; on a web page it never overrules a rules reading), and the address model reads a free-text address the rules refuse. Both are the ones `PersonName`, `CompanyName` and `PostalAddress` use on their own, and `ParseDetail` says which one decided. A name that a page's markup states (JSON-LD, microdata, RDFa, h-card) is never relabelled: a text name that is, or contains, a markup record's name takes that record's kind.
 
-**Plain text only.** The Tier 1 package registers its contact-span head, and `ExtractText` uses it. A web page (`Extract` over HTML) does not: scored on real pages, the head made the record and address rows worse than the rules alone, and no model may make a row worse than rules. Pages are read by the markup readers and the rules, with or without the package.
-
-When a contact-span model is registered (`ContactModels.Spans`, `docs/models.md`), the text half also runs it over the visible text, in pieces of up to 40 lines or 3,000 characters. Rules first: the model's spans are considered only after every rule candidate has been taken, and a span that touches any character a rule took is dropped, so a rule's field is never replaced, shortened or split.
-
-- A model span becomes a field of the same kinds the rules make: `person` a name, `company` an organization (the grouping decides whether it names the record or its employer, as for a `Company:` label), `address`, `phone`, `email`, `website`. It must have a mean probability of at least 0.4.
-- The core parsers still decide: a model email or website that does not parse (a website needs a registrable domain) is not a field, and a model phone is kept only when the numbering plan accepts it (and a region is known). A model address is parsed by the rules and then the address model like any other free-text address; nothing is invented.
-- Such a field has `Decision` = `DecisionSource.Model` and `Confidence` = the model's (halved when the value could not be normalized, as for every field); every other field says `Rule`. Its `Source` is `Text`.
-- **Blocks.** The model also says where a contact block begins. Grouping treats a block start as a hard edge: fields on or after the start line are not put in a group with fields before it. The layout rules (containers, landmarks, headings, four lines, a second email or address) still apply as before, so the model can only split a group, never join two.
-- **Without a registered span model** (the default) extraction is rules and markup. Nothing is downloaded.
-
+Why the span head is off. Scored on real CRM and UGC text, it found more fields than the rules at lower precision, and grouping the extra fields into records cost record F1 by 27 to 36 points. On real web pages it had already lowered the record and address rows. The rule for any model use here is that no row may fall below the rules alone. The measured rows are kept in `docs/maintainers/extraction-measurements.md`. The wiring is still in the code (`TextFieldReader.ModelOnText`, `ModelOnWeb`, internal), for the evaluation tools and tests.
 
 ## People and organizations by rules
 
@@ -122,10 +114,6 @@ Development rows for these rules are in the repository's `tools/Eval/extraction/
 
 Word lists (titles, cues, places, region codes, industry words, legal-form words) are our own, in `NameVocabulary` and `NameLists`.
 
-
-## The span model on real pages
-
-On a web page the span model is not used: scored on real pages, it lowered the record and address rows below the rules and markup alone, and no model may make a row worse than the rules. Pages are read by markup first, then by the rules over visible text. A gated way of letting the model add people and organizations near fields the rules found was also scored and left off. The measured rows are kept in `docs/maintainers/extraction-measurements.md`.
 
 ## Obfuscation
 

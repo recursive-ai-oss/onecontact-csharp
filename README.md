@@ -37,7 +37,7 @@ dotnet add package RecursiveAI.OneContact.Models
 Reference one model package next to `RecursiveAI.OneContact` and nothing else changes in your code: the package registers itself, the parsers ask it only for what the rules leave open, and a model never overrules a rule hit. `ParseDetail` says for each field whether a rule or the model decided it. The weights are embedded in the package's assembly, so there is no download and no file to ship, and the package works in NativeAOT and trimmed applications. Models run on OneNLP and OneModel in managed code.
 
 - `RecursiveAI.OneContact.Models.Tier1` covers the United States and Canada. `RecursiveAI.OneContact.Models` covers those and the other countries with full address support; when both are referenced the larger one is used.
-- `RecursiveAI.OneContact.Models.Accurate` reads contact details in running text with a larger encoder. Referenced next to a fast-tier package it serves `RecursiveAI.OneContact.Extraction` on plain text, and the fast-tier package keeps serving address and name normalization.
+- `RecursiveAI.OneContact.Models.Accurate` reads contact details in running text with a larger encoder. Extraction reads only rules and markup (a span model never adds fields), and the fast-tier package serves address and name normalization.
 - Without a model package, text only a model could read is refused with `address.model-required`, which names the package to add.
 - The registers, name lists and other data the weights were trained on, with their licences, are in each package's `PROVENANCE.md` and `THIRD-PARTY-NOTICES.md`. `RecursiveAI.OneContact.Models` and `.Accurate` were trained in part on OpenStreetMap addresses: © OpenStreetMap contributors, ODbL 1.0.
 
@@ -195,9 +195,9 @@ With a model package referenced (the same inputs; ours divided by the comparator
 | Person name parse (38 curated names) | NameParserSharp 1.5.0 | 0.74 / 0.74 | 0.74 / 0.75 | faster on these names; on ordinary names 6 to 8 times its time, as above |
 | US address parse, country given | AddressParser 1.0.3 | 1.20 / 1.77 | 1.19 / 1.77 | slower: the model reads the 8.5 % of the test addresses whose recipient lines the rules leave open (about 0.2 ms each) |
 | Extraction from HTML | Microsoft.Recognizers.Text 1.8.13 | 0.77 / 0.51 | 0.77 / 0.51 | faster (web pages are read by markup and rules) |
-| Extraction from text | same | 3.66 / 3.61 | 3.59 / 3.49 | slower; finds names, organizations and addresses too |
+| Extraction from text, with a model package | same | not re-measured | not re-measured | the span model no longer runs in extraction, so this is rules-only time plus name classification |
 
-Extraction from text with `.Models.Accurate` costs about 154 ms (x64) and 228 ms (arm64) per page and 9 MB of allocation, about 100 times Recognizers. Loading a model and the first calls in a fresh process: Tier1 about 70 ms and 250 ms, `.Models` about 80 ms and 270 ms, Accurate about 740 ms and 370 ms; peak resident set 180, 240 and 840 MB on x64. Method and the load of the machines: [docs/maintainers/speed-gate.md](docs/maintainers/speed-gate.md).
+Loading a model and the first calls in a fresh process: Tier1 about 70 ms and 250 ms, `.Models` about 80 ms and 270 ms, Accurate about 740 ms and 370 ms; peak resident set 180, 240 and 840 MB on x64. Method and the load of the machines: [docs/maintainers/speed-gate.md](docs/maintainers/speed-gate.md).
 
 The US-only comparator assumes a US address, so the address row gives OneContact the country too; without it, OneContact first works out which country the text is in (0.96 on x64, 1.05 on arm64). First call in a fresh process: 13 to 75 ms per kind, 359 ms for HTML extraction (x64).
 
@@ -310,22 +310,22 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | Phone | 85 | 98.2 | 98.2 | libphonenumber 97.7 | +0.60 [-1.75, +3.54] | +0.60 [-1.75, +3.54] |
 | Email | 50 | 100.0 | 100.0 | recognizers 93.6 | +6.38 [+2.04, +12.50] | +6.38 [+2.04, +12.50] |
 | Website | 16 | 50.8 | 50.8 | recognizers 50.8 | +0.00 [-3.40, +3.12] | +0.00 [-3.40, +3.12] |
-| Person | 39 | 57.7 | 65.9 | spacy 14.1 | +43.64 [+28.05, +57.39] | +51.88 [+35.30, +66.94] |
-| Organization | 87 | 72.1 | 67.3 | spacy 14.6 | +57.50 [+49.79, +65.43] | +52.71 [+45.50, +60.20] |
+| Person | 39 | 57.7 | 56.6 | spacy 14.1 | +43.64 [+28.05, +57.39] | +42.55 [+26.91, +56.44] |
+| Organization | 87 | 72.1 | 70.7 | spacy 14.6 | +57.50 [+49.79, +65.43] | +56.08 [+48.26, +64.33] |
 
-Addresses (80.0) and grouped records (72.5 rules, 71.5 `.Models`) have no reference system.
+Addresses (80.0) and grouped records (72.5, with and without `.Models`) have no reference system. A model package only fills names the rules leave open and never changes a rules reading, so no row is below the rules beyond noise (person -1.1 [-2.4, 0.0], organization -1.4 [-3.8, 0.0], paired).
 
 **Extraction from text** (CRM notes and user-generated text), the same measure on 139 frozen items (US and Canada). Every row is above or within noise of its best reference; none loses.
 
 | Field | Gold | Rules | `.Models` | Best reference | Rules, difference [95% CI] | `.Models`, difference [95% CI] |
 |---|---|---|---|---|---|---|
 | Phone | 50 | 100.0 | 100.0 | libphonenumber 99.0 | +1.01 [+0.00, +3.64] | +1.01 [+0.00, +3.64] |
-| Email | 31 | 93.9 | 92.5 | recognizers 95.4 | -1.45 [-4.89, +0.00] | -2.85 [-6.89, +0.00] |
+| Email | 31 | 93.9 | 93.9 | recognizers 95.4 | -1.45 [-4.89, +0.00] | -1.45 [-4.89, +0.00] |
 | Website | 13 | 65.0 | 65.0 | recognizers 58.5 | +6.46 [+0.00, +16.14] | +6.46 [+0.00, +16.14] |
-| Person | 17 | 53.3 | 42.9 | spacy 47.1 | +6.27 [-12.68, +21.54] | -4.20 [-22.65, +9.13] |
-| Organization | 40 | 64.9 | 61.2 | spacy 27.4 | +37.51 [+20.12, +52.38] | +33.75 [+16.30, +47.39] |
+| Person | 17 | 53.3 | 54.5 | spacy 47.1 | +6.27 [-12.68, +21.54] | +7.49 [-12.59, +23.28] |
+| Organization | 40 | 64.9 | 64.1 | spacy 27.4 | +37.51 [+20.12, +52.38] | +36.67 [+19.69, +51.20] |
 
-People are the weak row: 17 gold persons, so every interval is wide, and the model packages score below the rules there (`.Models` 42.9, rules 53.3). With a model package, records of grouped fields score lower than with rules only (record F1 42.7 against 71.3) because the model finds more fields at lower precision; addresses score higher (73.7 against 63.4). Both details, with every configuration, are in [docs/maintainers/trained-rows-1.1.md](docs/maintainers/trained-rows-1.1.md).
+People are the weak row: 17 gold persons, so every interval is wide. With a model package referenced the extractor reads the same fields as without it (the span model never adds a field), so addresses (63.4) and records (71.3) are the same as the rules'; only the name head can move a row, and none is below the rules beyond noise.
 
 Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey addresses (too few pages); and speed with a model package, below.
 
