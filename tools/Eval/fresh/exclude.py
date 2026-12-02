@@ -3,6 +3,9 @@
 
 usage:
   exclude.py build <private root> <out-prefix>      writes <out-prefix>-hosts.txt and <out-prefix>-urls.txt
+  exclude.py check-ids <private root> <set dir> [<set dir> ...]
+        the same check for sets whose gold items carry a page `id` instead of a WARC reference (the extraction sets): the id is looked up
+        in the set directory's pages.jsonl.
   exclude.py check <private root> <set dir> [<set dir> ...]
         for each new set directory (holding pages.jsonl and gold-*.jsonl), prints the number of gold items whose page host or URL is in
         the list of the existing stores, and the number shared between the new sets themselves. The answer must be 0 everywhere.
@@ -40,6 +43,19 @@ def stores(root, skip=()):
 
 
 def gold_pages(d):
+    if BY_ID:
+        pages = {}
+        for p in glob.glob(os.path.join(d, "**", "pages*.jsonl"), recursive=True):
+            for l in open(p, encoding="utf-8"):
+                if l.strip():
+                    r = json.loads(l)
+                    pages[r["id"]] = (norm(r["host"]), r["url"])
+        used = set()
+        for g in glob.glob(os.path.join(d, "**", "gold-*.jsonl"), recursive=True):
+            for l in open(g, encoding="utf-8"):
+                if l.strip():
+                    used.add(json.loads(l)["id"])
+        return {w: pages[w] for w in used if w in pages}, len(used)
     pages = {}
     for p in glob.glob(os.path.join(d, "**", "pages*.jsonl"), recursive=True):
         for l in open(p, encoding="utf-8"):
@@ -54,6 +70,7 @@ def gold_pages(d):
     return {w: pages[w] for w in used if w in pages}, len(used)
 
 
+BY_ID = sys.argv[1] == "check-ids"
 if sys.argv[1] == "build":
     h, u = stores(sys.argv[2])
     open(sys.argv[3] + "-hosts.txt", "w", encoding="utf-8").write("".join(x + "\n" for x in sorted(h)))
@@ -62,7 +79,9 @@ if sys.argv[1] == "build":
 else:
     root, dirs = sys.argv[2], sys.argv[3:]
     # Everything under the folder that holds the new sets (their own page stores and exclusion lists) is not an "existing" set.
-    hosts, urls = stores(root, skip=sorted({os.path.dirname(os.path.abspath(d)) for d in dirs}))
+    # EXTRA_SKIP (colon-separated folders) names further folders that belong to the new sets, such as the crawl store they were drawn from.
+    extra = [x for x in os.environ.get("EXTRA_SKIP", "").split(":") if x]
+    hosts, urls = stores(root, skip=sorted({os.path.dirname(os.path.abspath(d)) for d in dirs} | {os.path.abspath(x) for x in extra}))
     seen_h, seen_u = {}, {}
     bad = 0
     for d in dirs:
