@@ -95,3 +95,8 @@ u53	u53/sets	address	BE	112	ddada59e	gating	scored once with the u43 weights bef
 u53	u53/sets	address	CH	122	d11c8efd	gating	scored once with the u43 weights before this unit
 u53	u53/sets	address	DE	123	e42086c1	gating	scored once with the u43 weights before this unit
 u53	u53/sets	address	IM	25	f0b1bd5b	gating	scored once with the u43 weights before this unit; n=25
+fresh2a	fresh2/addresses/frozen/US	address	US	250	db08e9bd	gating	fresh draw CC-MAIN-2026-47; replaces the Tier 1 draw
+fresh2a	fresh2/addresses/frozen/CA	address	CA	244	f685d7dd	gating	fresh draw CC-MAIN-2026-47; replaces the Tier 1 draw
+fresh2a	fresh2/addresses/frozen/GB	address	GB	138	95ee7ff9	gating	fresh draw CC-MAIN-2026-47; replaces the u32 set
+fresh2a	fresh2/addresses/frozen/IE	address	IE	117	c3c2955c	gating	fresh draw CC-MAIN-2026-47; replaces the u32 set
+fresh2a	fresh2/addresses/frozen/DK	address	DK	138	3307b95a	gating	fresh draw CC-MAIN-2026-47; replaces the u33 set

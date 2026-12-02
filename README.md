@@ -224,14 +224,18 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | AT | 90 | 92.2 | 90.9 | +1.4 [-2.5, +5.2] | not gated | |
 | AU | 123 | 96.0 | 94.9 | +1.1 [-1.4, +3.3] | 94.5 | -0.4 [-3.7, +2.4] |
 | BE | 112 | 93.5 | 92.9 | +0.7 [-2.2, +3.6] | 92.2 | -0.7 [-3.5, +2.3] |
+| CA | 244 | 94.9 | 93.8 | +1.2 [-0.5, +2.8] | 94.9 | +1.4 [-0.3, +3.1] |
 | CH | 122 | 94.5 | 91.8 | +2.6 [+0.1, +5.1] | 93.7 | +2.7 [-0.4, +5.7] |
 | CZ | 131 | 96.7 | 93.2 | +3.5 [+1.6, +5.7] | 96.4 | +3.1 [+1.3, +5.4] |
 | DE | 123 | 92.0 | 88.0 | +4.0 [+1.1, +7.2] | 91.3 | +3.2 [+0.2, +6.5] |
+| DK | 138 | 96.7 | 91.5 | +5.2 [+2.3, +8.2] | 96.6 | +6.3 [+3.5, +9.1] |
 | ES | 132 | 88.1 | 82.8 | +5.3 [+1.7, +9.1] | 82.2 | -0.6 [-3.9, +3.0] |
 | FI | 103 | 96.3 | 88.8 | +7.4 [+3.8, +11.3] | 94.6 | +7.5 [+3.9, +11.8] |
 | FR | 101 | 86.2 | 80.9 | +5.3 [+0.7, +9.7] | 85.6 | +4.7 [-0.1, +9.3] |
+| GB | 138 | 85.9 | 87.0 | -1.1 [-4.3, +2.3] | 85.9 | -1.1 [-4.3, +2.3] |
 | HR | 133 | 95.4 | 93.8 | +1.6 [-0.6, +3.6] | 95.3 | +1.5 [-0.6, +3.5] |
 | HU | 103 | 92.4 | 91.4 | +1.0 [-2.2, +4.3] | 91.6 | +0.2 [-3.4, +3.8] |
+| IE | 117 | 78.7 | 65.4 | +13.3 [+8.5, +18.3] | 76.2 | +10.8 [+5.3, +16.2] |
 | IM | 25 | 87.5 | 91.9 | -4.4 [-10.9, +0.9] | 85.3 | -6.6 [-14.0, +0.0] |
 | IS | 40 | 91.3 | 92.4 | -1.1 [-6.8, +5.1] | 91.3 | -0.8 [-6.8, +5.8] |
 | IT | 60 | 96.0 | 89.3 | +6.7 [+3.3, +10.4] | 92.9 | +3.5 [-1.1, +7.8] |
@@ -251,6 +255,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | SI | 114 | 96.6 | 95.7 | +0.9 [-0.7, +2.6] | 97.0 | +2.2 [+0.3, +4.5] |
 | SK | 134 | 95.6 | 94.2 | +1.4 [+0.1, +3.0] | 95.4 | +1.8 [-0.2, +4.2] |
 | SM | 61 | 85.7 | 75.6 | +10.1 [+2.9, +16.5] | 86.1 | +10.6 [+3.8, +16.8] |
+| US | 250 | 98.2 | 98.4 | -0.2 [-1.2, +0.8] | 98.2 | -0.2 [-1.2, +0.8] |
 
 **Names**, accuracy per word for person and company names, classification (person, company, several people) and legal-form detection, against python-nameparser 2.8.2, probablepeople 0.5.6 and cleanco 2.3 (the best of them in brackets). Where no reference reaches 80 the row is held to our own first score, its floor (shown as `floor`).
 
@@ -297,7 +302,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | US | 99.0 (nameparser 99.7) | 89.2 (floor 89.18) | 94.5 (probablepeopl 95.2) | 93.8 (cleanco 98.2) |
 | VA | 90.0 (nameparser 90.0) |  | 100.0 (probablepeopl 81.0) |  |
 
-Not in these tables, and listed with their numbers in the maintainers document: the United States and Canadian address rows, Great Britain, Jersey, Guernsey, Ireland, Denmark, Estonia and Austria without a country, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
+Not in these tables, and listed with their numbers in the maintainers document: Jersey, Guernsey and Estonia, and Austria without a country, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
 
 How the rows are measured is described in [docs/index.md](docs/index.md) under evaluation.
 
