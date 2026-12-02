@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- Last version published on nuget.org: a pack fails on an unintended breaking change against it. -->
+    <PackageValidationBaselineVersion>1.1.0</PackageValidationBaselineVersion>
     <IsPackable>true</IsPackable>
     <Description>Trained models for RecursiveAI.OneContact that read what its rules leave open in United States and Canadian text: address fields, person and company names, and contact details in running text. One small shared encoder with an address-field head, a name head and a contact-span head, with the weights embedded in the assembly. No downloads.</Description>
     <PackageTags>$(PackageTags);address;names;model</PackageTags>
