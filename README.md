@@ -229,6 +229,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | CZ | 131 | 96.7 | 93.2 | +3.5 [+1.6, +5.7] | 96.4 | +3.1 [+1.3, +5.4] |
 | DE | 123 | 92.0 | 88.0 | +4.0 [+1.1, +7.2] | 91.3 | +3.2 [+0.2, +6.5] |
 | DK | 138 | 96.7 | 91.5 | +5.2 [+2.3, +8.2] | 96.6 | +6.3 [+3.5, +9.1] |
+| EE | 170 | 92.3 | 86.9 | +5.3 [+2.7, +8.3] | 91.7 | +5.1 [+2.4, +8.2] |
 | ES | 132 | 88.1 | 82.8 | +5.3 [+1.7, +9.1] | 82.2 | -0.6 [-3.9, +3.0] |
 | FI | 103 | 96.3 | 88.8 | +7.4 [+3.8, +11.3] | 94.6 | +7.5 [+3.9, +11.8] |
 | FR | 101 | 86.2 | 80.9 | +5.3 [+0.7, +9.7] | 85.6 | +4.7 [-0.1, +9.3] |
@@ -302,7 +303,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1`, `.Models`, `.Mod
 | US | 99.0 (nameparser 99.7) | 89.2 (floor 89.18) | 94.5 (probablepeopl 95.2) | 93.8 (cleanco 98.2) |
 | VA | 90.0 (nameparser 90.0) |  | 100.0 (probablepeopl 81.0) |  |
 
-Not in these tables, and listed with their numbers in the maintainers document: Jersey, Guernsey and Estonia, and Austria without a country, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
+Not in these tables, and listed with their numbers in the maintainers document: Jersey and Guernsey, and Austria without a country, and extraction, which are being measured again on fresh pages; and speed with a model package, below.
 
 How the rows are measured is described in [docs/index.md](docs/index.md) under evaluation.
 

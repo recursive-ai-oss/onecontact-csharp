@@ -25,7 +25,7 @@ replaces it), **retired** (kept for history).
 | Tier 2 C-north (`u33`) | DK 81, SE 49, FI 103, NO 85, IS 40, EE 91, LV 66, LT 19 addresses; 20–55 names | SE FI NO IS LV LT gating; DK EE **touched**; names gating |
 | Tier 2 C-south (`u34`) | PL 128, CZ 92, SK 121, SI 114, HR 116, HU 103, RO 28, MX 27, AU 123 addresses; 44–87 names | PL SI HU AU gating; CZ SK HR RO MX **superseded**; names gating |
 | Fresh addresses of eight countries (`u53`) | ES 132, CZ 131, SK 134, HR 133, BE 112, CH 122, DE 123, IM 25 | **gating** |
-| Fresh addresses, round 1 (`fresh2a`, CC-MAIN-2026-47, zero host or URL overlap with every earlier set) | US 250, CA 244, GB 138, IE 117, DK 138 | **gating** (replace the Tier 1 draw of US/CA and the older GB, IE and DK sets) |
+| Fresh addresses, round 1 (`fresh2a`, CC-MAIN-2026-47, zero host or URL overlap with every earlier set) | US 250, CA 244, GB 138, IE 117, DK 138, EE 170 | **gating** (replace the Tier 1 draw of US/CA and the older GB, IE, DK and EE sets) |
 | Extraction (`extraction/frozen`) | 119 web pages (1,098 fields), 115 CRM/UGC texts (183 fields) | **touched** (see below) |
 
 Reasons for the touched marks, from the records of the work that used the sets:
@@ -42,7 +42,7 @@ Reasons for the touched marks, from the records of the work that used the sets:
 ### Which set gates which row (proposal)
 
 - **Address field F1 and full parse, hinted and no hint:** the set marked gating for the country. Countries with **no** gating set:
-  **JE, GG, EE** need a fresh draw (US, CA, GB, IE and DK have one: `fresh2a`); **AT** needs one for its no-hint rows. IM (n=25), VA (n=6), LT (n=19), MC (38) and the Mexican and Romanian several-people name sets (12, 9) gate on a floor only because of their size.
+  **JE, GG** need a fresh draw (US, CA, GB, IE, DK and EE have one: `fresh2a`); **AT** needs one for its no-hint rows. IM (n=25), VA (n=6), LT (n=19), MC (38) and the Mexican and Romanian several-people name sets (12, 9) gate on a floor only because of their size.
 - **Names (person tokens, company tokens, class, legal form):** US and CA on the fresh name sets (`u50n`); every other country on its own Tier 2 name set; Romanian and Mexican several-people strings only as an information row (nine and twelve items).
 - **Extraction:** a fresh web and CRM/UGC draw, or the touched rows reported as information.
 
@@ -98,7 +98,7 @@ furniture). The sets are touched, so these rows inform a decision and gate nothi
 
 ## Results
 
-Shipped weights, scored on the set files marked gating (and gating-hinted for hinted rows) in `tools/Eval/rows/sets.tsv`. Every row is in `docs/maintainers/trained-rows-1.1.tsv` (370 rows; the tables below are generated from it by `tools/Eval/rows/table.py`).
+Shipped weights, scored on the set files marked gating (and gating-hinted for hinted rows) in `tools/Eval/rows/sets.tsv`. Every row is in `docs/maintainers/trained-rows-1.1.tsv` (374 rows; the tables below are generated from it by `tools/Eval/rows/table.py`).
 
 - **What ours is.** The rules first and the model where the rules leave a decision open, with `.Models` (weights `models.onenlp`, sha256 8850e921085137ded2b3aa1cb767a987ba96a7fc9bc4a435395cef7fd5ad495a, the name heads retrained once more on the shipped encoder; see `models-superset.md`) for every country, and with `.Models.Tier1` (`tier1.onenlp`, ac7b695a72bca081…) for the United States and Canada rows (names so far; the address rows of both are pending). `.Models.Accurate` (`accurate.onenlp`, d3f78832…) is run alone for addresses and names as information (the last column of each table) and together with `.Models` for extraction. Built on OneNLP 1.0.0 and OneModel 1.3.0. Against the weights of the first 1.1 measurement (`c5cedca0…`) only the two name heads differ; the 13 differential outputs (address with and without a hint, web and text extraction, all three packages) are byte-identical, and 8 of 9,104 name predictions differ.
 - **Accurate with `.Models`.** With both packages referenced, the address and name predictions equal those of `.Models` alone: 106 of 106 prediction files byte-identical (`mixed-vs-models.tsv`), so the normalization rows are the `.Models` rows.
@@ -108,7 +108,7 @@ Shipped weights, scored on the set files marked gating (and gating-hinted for hi
 
 ### Summary
 
-- **No row loses to its best reference** beyond its interval: 0 *losing* among the 154 address rows and the 172 name rows. Address field F1 of `.Models`, hinted: 19 above, 18 within. Without a hint: 16 above, 19 within, 1 within at the edge (Isle of Man, 25 items: −6.6 [−14.0, 0.0]). No full-parse row loses beyond its interval.
+- **No row loses to its best reference** beyond its interval: 0 *losing* among the 158 address rows and the 172 name rows. Address field F1 of `.Models`, hinted: 20 above, 18 within. Without a hint: 17 above, 19 within, 1 within at the edge (Isle of Man, 25 items: −6.6 [−14.0, 0.0]). No full-parse row loses beyond its interval.
 - **No row misses its floor.** The four France and Liechtenstein rows of the group A names set were re-recorded at the values the shipped weights read: France company tokens 62.71 (was 66.10) and class 79.31 (was 81.03); Liechtenstein company tokens 67.61 (was 74.65) and class 76.27 (was 79.66). The earlier values were set with the encoder trained on the open registers alone (weights 0e31f3fd…); the shipped encoder (registers plus OpenStreetMap addresses) reads one or two more class items of these sets of 58 and 59 items wrong, and 3 and 7 points of token accuracy fewer on the 27 and 30 company items. All four rows sit inside their references' intervals. This re-basing, made once because the encoder changed, is the only exception to floors only rising: a later drop with unchanged weights still fails. The name heads were also retrained once more on the shipped encoder (dev score 0.9781 to 0.9785), which left these rows as they were; the only other name rows that moved are IE person tokens 93.75 to 91.67 and IE class 100.0 to 98.75, inside their intervals and above probablepeople on class.
 - **Floors met or raised:** Czech Republic, Slovakia, Slovenia, Croatia, Hungary, Romania, Mexico, Poland (every recorded floor on the set files that still gate), Australia company tokens raised from 78.43 to 83.33, Malta addresses (hinted) raised from 61.58 to 75.06; 26 name rows with no recorded floor take their first value (`set`).
 - **Tier 1 (United States and Canada names).** The Tier 1 package is within the interval of the best reference, or above it, on person tokens, company tokens, class and legal form for both countries, and slightly behind `.Models` on Canadian company tokens (83.7 against 87.0) and class (91.2 against 93.2) and United States class (93.4 against 94.5); both within the interval.
@@ -116,7 +116,7 @@ Shipped weights, scored on the set files marked gating (and gating-hinted for hi
 
 ### Fresh addresses, round 1 (`fresh2a`, scored once)
 
-Shipped weights (`.Models` 8850e921…, Tier1 ac7b695a…, Accurate d3f78832… alone as information), rules first, on the five frozen sets of CC-MAIN-2026-47 (hashes checked against their manifests). Field F1 and full parse, ours against the best of libpostal 1.1.4 and Senzing 1.2.0 (hinted rows: each also with the country's name appended; no-hint rows: no country). Difference with the paired 95% interval (1000 resamples, seed 20261105). **No row loses beyond its interval.**
+Shipped weights (`.Models` 8850e921…, Tier1 ac7b695a…, Accurate d3f78832… alone as information), rules first, on the six frozen sets of CC-MAIN-2026-47 (hashes checked against their manifests). Field F1 and full parse, ours against the best of libpostal 1.1.4 and Senzing 1.2.0 (hinted rows: each also with the country's name appended; no-hint rows: no country). Difference with the paired 95% interval (1000 resamples, seed 20261105). **No row loses beyond its interval.**
 
 | Set (items) | Package | Mode | Field F1 ours | Best reference | Difference [95% CI] | Verdict | Full parse ours | Best reference | Difference [95% CI] | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -134,16 +134,18 @@ Shipped weights (`.Models` 8850e921…, Tier1 ac7b695a…, Accurate d3f78832… 
 | IE (117) | `.Models` | no hint | 76.23 | libpostal 65.44 | +10.79 [+5.34, +16.21] | above | 45.30 | libpostal 17.09 | +28.21 [+18.80, +37.61] | above |
 | DK (138) | `.Models` | hinted | 96.71 | libpostal-country-text 91.49 | +5.22 [+2.29, +8.15] | above | 88.41 | libpostal-country-text 70.29 | +18.12 [+9.42, +26.09] | above |
 | DK (138) | `.Models` | no hint | 96.62 | senzing 90.34 | +6.28 [+3.52, +9.13] | above | 87.68 | senzing 70.29 | +17.39 [+9.42, +24.64] | above |
+| EE (170) | `.Models` | hinted | 92.26 | libpostal-country-text 86.90 | +5.35 [+2.70, +8.33] | above | 74.12 | libpostal 61.18 | +12.94 [+6.47, +19.41] | above |
+| EE (170) | `.Models` | no hint | 91.74 | libpostal 86.60 | +5.13 [+2.35, +8.20] | above | 73.53 | libpostal 61.18 | +12.35 [+5.88, +18.82] | above |
 
-Accurate alone (information), field F1 hinted / no hint: US 97.92; CA 95.13; GB 84.48; IE 78.41; DK 96.47 (hinted); US 97.92; CA 95.13; GB 84.48; IE 76.48; DK 96.21 (no hint).
+Accurate alone (information), field F1 hinted / no hint: US 97.92; CA 95.13; GB 84.48; IE 78.41; DK 96.47, EE 92.11 (hinted); US 97.92; CA 95.13; GB 84.48; IE 76.48; DK 96.21, EE 91.37 (no hint).
 
 ### Pending (not scored; waiting for fresh sets)
 
-- Addresses: **JE, GG, EE** (their sets are touched), and **AT without a hint**. US, CA, GB, IE and DK are scored on the fresh sets (below).
+- Addresses: **JE, GG** (their sets are touched), and **AT without a hint**. US, CA, GB, IE, DK and EE are scored on the fresh sets (below).
 - **Extraction**, web and text, per tier: the frozen sets are touched, so the rows below are information only.
 - Several-people name rows (Romania, Mexico): nine and twelve items, information.
 
-Scored rows: 370 (address 154, names 216: 172 gating or information rows and 44 information rows against NameParserSharp). Status counts: address info 4, address pass 150, name info 53, name pass 136, name pass (floor raised) 1, name set 26. The Malta address and Australian company-token floors, raised earlier, are now carried in `rows.py`, so those rows read as passing at their new floor.
+Scored rows: 374 (address 158, names 216: 172 gating or information rows and 44 information rows against NameParserSharp). Status counts: address info 4, address pass 154, name info 53, name pass 136, name pass (floor raised) 1, name set 26. The Malta address and Australian company-token floors, raised earlier, are now carried in `rows.py`, so those rows read as passing at their new floor.
 
 `.Models` with `.Models.Accurate` also referenced gives the same address and name predictions as `.Models` alone: 106 of 106 prediction files are byte-identical.
 
