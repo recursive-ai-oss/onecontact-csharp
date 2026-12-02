@@ -42,7 +42,7 @@ Reasons for the touched marks, from the records of the work that used the sets:
 ### Which set gates which row (proposal)
 
 - **Address field F1 and full parse, hinted and no hint:** the set marked gating for the country. Countries with **no** gating set:
-  **JE, GG** need a fresh draw (US, CA, GB, IE, DK, EE and AT have one: `fresh2a`); IM (n=25), VA (n=6), LT (n=19), MC (38) and the Mexican and Romanian several-people name sets (12, 9) gate on a floor only because of their size.
+  **JE, GG** had too few pages in the fresh draw (information only; US, CA, GB, IE, DK, EE and AT have one: `fresh2a`); IM (n=25), VA (n=6), LT (n=19), MC (38) and the Mexican and Romanian several-people name sets (12, 9) gate on a floor only because of their size.
 - **Names (person tokens, company tokens, class, legal form):** US and CA on the fresh name sets (`u50n`); every other country on its own Tier 2 name set; Romanian and Mexican several-people strings only as an information row (nine and twelve items).
 - **Extraction:** a fresh web and CRM/UGC draw, or the touched rows reported as information.
 
@@ -141,9 +141,30 @@ Shipped weights (`.Models` 8850e921…, Tier1 ac7b695a…, Accurate d3f78832… 
 
 Accurate alone (information), field F1 hinted / no hint: US 97.92; CA 95.13; GB 84.48; IE 78.41; DK 96.47, EE 92.11, AT 92.93 (hinted); US 97.92; CA 95.13; GB 84.48; IE 76.48; DK 96.21, EE 91.37, AT 92.24 (no hint).
 
+### Jersey and Guernsey, fresh draw (information only)
+
+The crawl had too few pages for these islands: JE 11 items (c307c42f…), GG 2 items (3830e9c1…), in `sets.tsv` as `information`. Scored once; counts only, no interval and no verdict, and not in the README table. Fields right of fields predicted, gold fields, and full parses:
+
+| Set | `.Models` (hinted = no hint) | Accurate, hinted | libpostal / country-text | Senzing / country-text |
+|---|---|---|---|---|
+| JE (11) | 43 of 48, gold 51, full 7/11 | 43 of 50, full 7/11 | 35 of 43, full 4/11 / 29 of 45, full 3/11 | 32 of 42, full 4/11 / 31 of 43, full 4/11 |
+| GG (2) | 10 of 10, gold 10, full 2/2 | 9 of 10, full 1/2 | 8 of 10, full 0/2 / 8 of 10, full 0/2 | 10 of 10, full 2/2 / 10 of 10, full 2/2 |
+
+The older JE and GG sets stay touched. Jersey and Guernsey therefore have no gating row.
+
+### Conventions of the fresh Estonian and Austrian sets against the older ones (aggregate checks)
+
+Gold fields of the fresh sets were compared with the older sets (u33 EE 91 items, u31 AT 90 items) on label presence and shape.
+
+- **Same:** postcode digits only with a country prefix dropped by the scorer; house-number letter suffixes kept in the house number; country when printed; recipient and unit shares; Austrian `house/flat` slash numbers joined into one house number (17 of 90 old, 36 of 142 new); road keeps its type word.
+- **EE differs in one way that changes scoring.** In the fresh set 12 of 170 items (7%) have no city but a county (`maakond`) as state, where every old item had a city (5 old items took a village as the city). Our reader gives a city on all 12 and a state on 3. Those cities count as wrong predictions for every system. Taking the city out of the predictions on those 12 items moves ours from 92.26 to 92.99 and libpostal (country-text) from 86.90 to 87.54: the same size for both, so the verdict (+5.35, above) does not change. The fresh convention (village-level locality left unlabelled) matches the one the Tier 2 sets already state for dependent localities; the older EE set is the outlier.
+- **AT differs in one way.** Of the items with a `Top`, `Tür` or `Stiege` marker, all 7 old ones label it as a unit; in the fresh set 4 of 8 do, 3 keep it inside the house number and 1 inside the road. Affects at most a few fields of 142 items; AT rows are within, and a relabel could not move them beyond the interval (each item is under 1% of the set).
+
+Nothing was changed in the scorer.
+
 ### Pending (not scored; waiting for fresh sets)
 
-- Addresses: **JE, GG** (their sets are touched). US, CA, GB, IE, DK, EE and AT are scored on the fresh sets (below).
+- Addresses: **JE, GG** have no gating row (their fresh draw is information only). US, CA, GB, IE, DK, EE and AT are scored on the fresh sets (below).
 - **Extraction**, web and text, per tier: the frozen sets are touched, so the rows below are information only.
 - Several-people name rows (Romania, Mexico): nine and twelve items, information.
 
