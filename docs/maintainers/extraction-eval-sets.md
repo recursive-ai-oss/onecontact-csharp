@@ -83,3 +83,28 @@ Records (web, rules, all mentions): record F1 37.9 [28.7, 46.6], link F1 56.4 [2
 ## Running it
 
 `run-baselines.sh web|text <set> <work dir>` produces one prediction file per system; `score-extraction.py` scores them; `freeze.py` freezes a gold file. `eval-extract` (`tools/Eval/Extract`) is the C# side: the extractor over a set, the pages' visible text, span mapping, the Recognizers driver, and the reviewer view and gold builder. `tools/Eval/tests/test_score_extraction.py` checks the scorer on synthetic data.
+
+## Fresh sets for the model rows
+
+The first web and text sets above were used while the span model's cut and its plain-text-only wiring were chosen, so their manifest carries
+`status: touched` for both files; they stay for history. Two new sets were drawn the same way (same tools, same label conventions, same review
+steps, no hosted model) from crawl `CC-MAIN-2026-47` (evaluation only) and frozen, with a manifest, before any rules, model or reference system
+was run on them.
+
+| Set | Items | Hosts | Draw | Gold fields | Pre-label accepted unchanged |
+|---|---|---|---|---|---|
+| Web | 113 pages (69 US, 44 CA) | 113 | `select.py` seed 7100 (160 blocks, 8,468 candidates), `pick-web.py` seed 7100 asked for 150 pages; 37 were dropped at review | 869 (person 54, org 205, address 74, phone 268, email 152, website 116) | 41 |
+| Text | 139 items (60 US, 79 CA) | 139 | `select.py` seed 7101 (160 blocks, 1,702 candidates), `pick-ugc.py` seed 7101 asked for 150 items; 11 were dropped at review | 187 (person 17, org 45, address 28, phone 53, email 31, website 13) | 88 |
+
+- Every host in every existing store (address, name and extraction sets of all earlier draws, the training crawl's hosts) was left out of the draw,
+  and `exclude.py check-ids` reads each frozen set back to its page and finds 0 host overlap, 0 URL overlap and 0 overlap between the two sets.
+- Dropped at review: pages and items outside North America (Cayman, Nigeria, India, Colombia, Laos, Mozambique, the UK and others), empty, parked or
+  placeholder pages, machine-made spam and pages whose visible text was not English or French. The text set keeps 34 items with no gold field on
+  purpose (menu, article and listing text that carries no contact), and the web set 4 pages with none.
+- Conventions are those of the first sets, with these additions made while reviewing: a bare site-builder or theme credit is never a website or
+  organization; links to cited sources, article URLs and map links are not websites; byline, commenter and endorser names are not persons; a
+  template address (`info@mysite.com`, `filler@godaddy.com`) is not an email; a partial address (a city with a postal code, a street line alone) is
+  an address when that is all the text gives.
+- Both sets lean the same way as the first ones: most gold fields were pre-labelled by the rules and accepted, so the rules' own scores on them
+  are optimistic. The text set has more Canadian items (79 of 139) because the crawl's `.ca` captures carry far more small-business footers.
+- The text set's email stratum came up 25 items short of its quota; nothing was added to fill it.
