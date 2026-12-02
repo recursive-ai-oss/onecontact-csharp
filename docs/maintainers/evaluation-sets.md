@@ -176,3 +176,42 @@ The Isle of Man set is small and its rows have wide intervals; nothing was added
   parser's output (identical output on every item of all eight sets), and the binding refuses a country given without a language, so the
   language is passed as the empty string. No-hint rows are compared with the no-country parser, hinted rows with the country-name parser, and
   also with the no-country parser, because appending the name sometimes lowers its score.
+
+## Fresh sets: addresses of nine countries scored while the models were chosen
+
+The first address sets of the United States, Canada, Great Britain, Jersey, Guernsey, Ireland, Denmark, Estonia and Austria (the Austrian no-hint
+rows) were scored while rules, models and wiring were chosen, so their manifests carry `status: touched` for those files; they stay for history.
+Nine new sets were drawn for the model rows from crawl `CC-MAIN-2026-47` (seed 7000; evaluation only) and frozen before any rules, model or
+reference system was run on them.
+
+| Set | Items | Hosts | Draw | Items equal to the rules' hinted reading |
+|---|---|---|---|---|
+| United States | 250 | 230 | 100 blocks, `.com .org .net .us .edu .gov .biz .info` drawn evenly | 92% |
+| Canada | 244 | 224 | 60 `.ca` blocks | 84% |
+| Great Britain | 138 | 127 | 50 `.uk` blocks | 59% |
+| Ireland | 117 | 113 | 50 `.ie` blocks | 43% |
+| Denmark | 138 | 130 | 60 `.dk` blocks | 87% |
+| Estonia | 170 | 161 | every `.ee` block | 74% |
+| Austria | 142 | 135 | 60 `.at` blocks | 67% |
+| Jersey | 11 | 10 | every `.je` block | 55% |
+| Guernsey | 2 | 2 | every `.gg` block | 50% |
+
+Jersey and Guernsey are tiny: all their captures in this crawl and the one before it (`CC-MAIN-2026-43`, hosts of the older sets left out)
+were read, and nothing was added to reach a count. Their rows have no usable interval and are reported as counts only.
+
+- **Tools:** `tools/Eval/fresh/draw-addresses.sh` now also draws `US CA GB JE GG IE DK EE AT` (a `:<pages>` suffix caps the pages fetched for a
+  country; `crawl/fetch-pages.py` honours `FETCH_TOTAL`), `check-addresses.sh` checks overlap, `agreement.py` prints the last column.
+- **No host or URL is reused.** The exclusion list is built by `exclude.py build` over every page store and exclusion list of every older set
+  (Tier 1, extraction, all Tier 2 sets, the earlier fresh sets) plus the host list of the training crawl of span data. `check-addresses.sh` then
+  reads each gold item back to its page: **0 host overlaps, 0 URL overlaps and 0 overlaps between the nine sets**. No set has more than two
+  items from one host.
+- **Labelling:** agent adjudication over the rules' hinted pre-label, no hosted model; the British Isles sets are read over the layout
+  pre-label of `tier2-b/prelabel.py` as their older sets were, and their last column is against the rules' own reading. Conventions are those
+  of each country's older set: United States and Canada road keeps its type word and directionals, a unit is the part after `Suite`, `Unit`,
+  `#` or a leading `unit-` number, a post-office box keeps its label word, a state is written as on the page; British Isles county as state,
+  building and estate names as recipient, post town as city; Danish `st.`/`th.`/floor text as unit; Estonia: road keeps `tee`, `mnt`, `pst`, `tn`,
+  the town is the city, a county (`maakond`) is the state only when written apart, rural municipality and village names are unlabelled;
+  Austria: postcode digits only (`A-` dropped), a house number keeps its stair and door slashes in one field (`22/29`), `Top`, `Tür` and
+  floor text as unit. Items that were page furniture, copyright lines, a telephone number run into the address, foreign addresses,
+  two addresses in one string, or repeats of an address already kept were dropped; items left unread were not used.
+- **Rules seeded the gold,** as the last column shows, so rules rows are optimistic.
