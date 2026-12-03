@@ -1,7 +1,7 @@
 name: ci
 
-# Builds and tests on every platform we support, publishes the NativeAOT smoke apps with warnings as errors, and checks that the
-# packages pack with their licences and notices. Nothing here publishes a package.
+# Quick check on Linux x64, plus the whole platform check on Linux arm64 (no self-hosted arm64 machine exists). The wider checks
+# (Windows and macOS, the NativeAOT smoke apps and packing) run on self-hosted test machines and report as commit statuses (`matrix/*`).
 #
 # The model packages embed trained weights, which are not in git: they are the assets of the GitHub release named below, and each file is
 # checked against the manifest in its package (size and sha256) before anything is built with it. When that release does not exist yet
@@ -20,16 +20,9 @@ env:
   ONECONTACT_WEIGHTS_RELEASE: weights-1.1.0
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, rid: win-x64 }
-          - { os: ubuntu-latest, rid: linux-x64 }
-          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
-          - { os: macos-latest, rid: osx-arm64 }
-    runs-on: ${{ matrix.os }}
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,14 +58,16 @@ jobs:
       - name: Run the README quick start
         run: dotnet run --project samples/OneContact.QuickStart -c Release --no-build
 
-  aot:
-    # The library must publish with NativeAOT without a single trim or AOT warning, and the published app must run.
-    runs-on: ubuntu-latest
+  linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Build output goes outside the checkout, as it does locally; the runner context is only available inside steps.
       - name: Artifacts directory
+        shell: bash
         run: echo "ONECONTACT_ARTIFACTS=$RUNNER_TEMP/artifacts" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
@@ -94,74 +89,9 @@ jobs:
           elif [ "$rc" -ne 0 ]; then
             exit "$rc"
           fi
-      - name: Native AOT toolchain
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
-      - name: Publish the smoke app (warnings are errors)
-        run: dotnet publish samples/OneContact.AotSmoke -c Release -r linux-x64 -o "$RUNNER_TEMP/smoke" -warnaserror
-      - name: Run the smoke app
-        run: '"$RUNNER_TEMP/smoke/RecursiveAI.OneContact.AotSmoke"'
-      - name: Model smoke apps (publish with warnings as errors, then run)
-        if: env.ONECONTACT_TIER1_WEIGHTS != ''
-        env:
-          AOT_APPS: OneContact.AotSmoke.Models OneContact.AotSmoke.ModelsSuperset
-        run: tools/run-aot-gate.sh "$RUNNER_TEMP/model-smoke"
-
-  pack:
-    # Builds the packages as an artifact only; nothing is pushed anywhere.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Artifacts directory
-        run: echo "ONECONTACT_ARTIFACTS=$RUNNER_TEMP/artifacts" >> "$GITHUB_ENV"
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with:
-          global-json-file: global.json
-      - name: Fetch upstream data
-        shell: bash
-        run: |
-          echo "ONECONTACT_UPSTREAM=$RUNNER_TEMP/upstream" >> "$GITHUB_ENV"
-          ONECONTACT_UPSTREAM="$RUNNER_TEMP/upstream" tools/fetch/all.sh
-      - name: Model weights
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          rc=0
-          tools/weights/fetch.sh "$RUNNER_TEMP/weights" || rc=$?
-          if [ "$rc" -eq 3 ]; then
-            echo "::notice::no weights release ($ONECONTACT_WEIGHTS_RELEASE): the model tests are skipped"
-          elif [ "$rc" -ne 0 ]; then
-            exit "$rc"
-          fi
-      - name: Pack
-        run: |
-          # The packages that ship. Packing a model package needs its weights; without the weights release only the other three are packed.
-          projects="src/OneContact src/OneContact.Phones.Geo src/OneContact.Extraction"
-          if [ -n "${ONECONTACT_TIER1_WEIGHTS:-}" ]; then
-            projects="$projects src/OneContact.Models.Tier1 src/OneContact.Models"
-          fi
-          for project in $projects; do
-            dotnet pack "$project" -c Release -o "$RUNNER_TEMP/packages"
-          done
-      - name: Packages carry both licences, the notices and the readme
-        run: |
-          shopt -s nullglob
-          packages=("$RUNNER_TEMP"/packages/*.nupkg)
-          expected=3
-          if [ -n "${ONECONTACT_TIER1_WEIGHTS:-}" ]; then expected=5; fi
-          [ "${#packages[@]}" -eq "$expected" ] || { echo "::error::expected exactly $expected packages, found ${#packages[@]}"; exit 1; }
-          for p in "${packages[@]}"; do
-            listing=$(unzip -Z1 "$p")
-            for f in LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.md PACKAGE.md; do
-              grep -qx "$f" <<<"$listing" || { echo "::error::$(basename "$p") has no $f"; exit 1; }
-            done
-          done
-      - name: Model packages embed the weights
-        if: env.ONECONTACT_TIER1_WEIGHTS != ''
-        run: tools/weights/check-packages.sh "$RUNNER_TEMP/packages" "$ONECONTACT_TIER1_WEIGHTS"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: packages
-          path: ${{ runner.temp }}/packages/*
+      - name: Build
+        run: dotnet build OneContact.Release.slnx -c Release
+      - name: Test
+        run: dotnet test --solution OneContact.Release.slnx -c Release --no-build
+      - name: Run the README quick start
+        run: dotnet run --project samples/OneContact.QuickStart -c Release --no-build
