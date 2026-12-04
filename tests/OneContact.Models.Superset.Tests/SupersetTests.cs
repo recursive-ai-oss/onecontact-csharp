@@ -15,28 +15,53 @@ public class SupersetTests
 {
     private const string BritishRunOn = "58 Hordley Avenue Shrewsbury\nSY4 1AA";
 
-    // One fictitious street on a real postcode form per group of countries, written run-on, with commas and on two lines, with no country hint.
-    private static readonly (string Street, string LastLine)[] ElsewhereCases =
+    // One fictitious street per country and group on a real postcode form, read with no hint. Ambiguous: the postcode's shape is shared (four or five digits alone), so
+    // without a country line the country may come back unknown (a word of the street can still tell it); with the country line it is told.
+    private static readonly (string Street, string LastLine, string Country, string Code, bool Ambiguous)[] ElsewhereCases =
     [
-        ("4 Fictional Stree", "Birmingham B11 3LZ"), ("Flat 2 26 Sample Wy", "Salisbury SP2 8TE"), ("14 Fictional Street", "Dublin D02 AF30"), ("4 Sample Lane", "Jersey JE2 3AB"),
-        ("92 avenue des Exemples", "75008 Paris"), ("Musterstraße 12", "10115 Berlin"), ("Voorbeeldstraat 15", "1012 AB Amsterdam"), ("Beispielstrasse 21", "8001 Zürich"),
-        ("Calle Ejemplo 14", "28013 Madrid"), ("Rua Exemplo 25", "1000-001 Lisboa"), ("Via Esempio 10", "00184 Roma RM"), ("14 Triq l-Eżempju", "Valletta VLT 1117"),
-        ("Eksempelvej 12", "1050 København K"), ("Exempelgatan 8", "111 22 Stockholm"), ("Näidise tn 7", "10111 Tallinn"), ("Parauga iela 12", "Rīga, LV-1050"),
-        ("Pavyzdžio g. 9", "Vilnius LT-01103"), ("ul. Przykładowa 15", "00-001 Warszawa"), ("Ukázková 12", "110 00 Praha 1"), ("Vzorová 8", "811 01 Bratislava"),
-        ("Ulica primjera 10", "10000 Zagreb"), ("Minta utca 6", "1051 Budapest"), ("Strada Exemplu 21", "010011 București"), ("Av. Fictiva 45", "64000 Monterrey, N.L."),
-        ("12 Example Street", "Sydney NSW 2000"),
+        ("10 Fictional Road", "London SW1A 9ZZ", "United Kingdom", "GB", false), ("Flat 3, 12 Sample Street", "Manchester M1 9ZZ", "United Kingdom", "GB", false),
+        ("7 Sample Close", "Edinburgh EH1 1YZ", "UK", "GB", false), ("4 Sample Lane, St Helier", "Jersey JE2 3AB", "Jersey", "JE", false),
+        ("14 Fictional Street", "Dublin D02 AF30", "Ireland", "IE", false), ("92 avenue des Exemples", "75008 Paris", "France", "FR", false),
+        ("Musterstraße 12", "10115 Berlin", "Germany", "DE", false), ("Voorbeeldstraat 15", "1012 AB Amsterdam", "Netherlands", "NL", false),
+        ("12 rue Exemple", "L-1111 Luxembourg", "Luxembourg", "LU", false), ("Beispielgasse 7", "1010 Wien", "Austria", "AT", true),
+        ("Beispielstrasse 21", "8001 Zürich", "Switzerland", "CH", true), ("Calle Ejemplo 14", "28013 Madrid", "Spain", "ES", true),
+        ("Rua Exemplo 25", "1000-001 Lisboa", "Portugal", "PT", false), ("Via Esempio 10", "00184 Roma RM", "Italy", "IT", false),
+        ("Eksempelvej 12", "1050 København K", "Denmark", "DK", false), ("Exempelgatan 8", "111 22 Stockholm", "Sweden", "SE", false),
+        ("Näidise tn 7", "10111 Tallinn", "Estonia", "EE", false), ("Parauga iela 12", "Rīga, LV-1050", "Latvia", "LV", false),
+        ("ul. Przykładowa 15", "00-001 Warszawa", "Poland", "PL", false), ("Ukázková 12", "110 00 Praha 1", "Czech Republic", "CZ", true),
+        ("Vzorová 8", "811 01 Bratislava", "Slovakia", "SK", true), ("Ulica primjera 10", "10000 Zagreb", "Croatia", "HR", true),
+        ("Minta utca 6", "1051 Budapest", "Hungary", "HU", true), ("Strada Exemplu 21", "010011 București", "Romania", "RO", false),
+        ("Av. Fictiva 45", "64000 Monterrey, N.L.", "Mexico", "MX", false), ("12 Example Street", "Sydney NSW 2000", "Australia", "AU", false),
     ];
 
-    private static IEnumerable<string> ElsewhereTexts() =>
-        ElsewhereCases.SelectMany(c => new[] { c.Street + " " + c.LastLine, c.Street + ", " + c.LastLine, c.Street + "\n" + c.LastLine });
+    private static IEnumerable<(string Text, string Code, bool WithCountryLine, bool Ambiguous)> ElsewhereTexts() =>
+        ElsewhereCases.SelectMany(c => new[]
+        {
+            (c.Street + " " + c.LastLine, c.Code, false, c.Ambiguous), (c.Street + ", " + c.LastLine, c.Code, false, c.Ambiguous), (c.Street + "\n" + c.LastLine, c.Code, false, c.Ambiguous),
+            (c.Street + "\n" + c.LastLine + "\n" + c.Country, c.Code, true, false), (c.Street + ", " + c.LastLine + ", " + c.Country, c.Code, true, false),
+        });
 
-    private static void AssertNeverUsOrCanada()
+    // Never a wrong country: a reading is the text's own country, or (for a shared postcode form with no country line) no country, or no reading. exact: every text with unique
+    // evidence must be read as its own country.
+    private static void AssertNoHintCountries(bool exact)
     {
-        foreach (string text in ElsewhereTexts())
+        foreach ((string text, string code, bool withLine, bool ambiguous) in ElsewhereTexts())
         {
             OperationStatus s = RuleAddressParser.TryParse(text, Region.Unknown, out ParsedAddress? a, out _);
-            Assert.True(s != OperationStatus.Done || a!.Country != Region.US && a.Country != Region.CA, $"'{text}' was read as {a?.Country}");
-            Assert.False(PostalAddress.TryParse(text, out PostalAddress p) && (p.Country == Region.US || p.Country == Region.CA), $"'{text}' was parsed as a United States or Canada address");
+            if (s == OperationStatus.Done)
+            {
+                Assert.True(a!.Country.IsUnknown || a.Country.Code == code, $"'{text}' was read as {a.Country}, expected {code}");
+            }
+
+            if (exact && !ambiguous && s == OperationStatus.Done)
+            {
+                Assert.True(a!.Country.Code == code, $"'{text}' was not read as {code}");
+            }
+
+            if (exact && s != OperationStatus.Done)
+            {
+                Assert.True(ambiguous && !withLine || code is "GB" or "IE" or "LV" or "LT" or "MT" or "IS", $"'{text}' was not read, expected {code}");
+            }
         }
     }
 
@@ -140,11 +165,20 @@ public class SupersetTests
         using FileStream s = File.OpenRead(models!);
         SupersetModel m = SupersetModel.Load(s);
         using IDisposable scope = ContactModels.Use(m, m, m);
-        AssertNeverUsOrCanada();
+        AssertNoHintCountries(exact: true);
 
-        // A British postcode on a street the rules cannot read alone is not American: the fields come back, with no country.
-        Assert.Equal(OperationStatus.Done, RuleAddressParser.TryParse("4 Fictional Stree Birmingham B11 3LZ", Region.Unknown, out ParsedAddress? a, out _));
-        Assert.NotEqual(Region.US, a!.Country);
+        // A British postcode on a street the rules cannot read: the postcode form names Great Britain and the model's labels fill the fields.
+        foreach (string text in new[] { "4 Fictional Stree Birmingham B11 3LZ", "4 Fictional Stree\nBirmingham B11 3LZ", "4 Fictional Stree, Birmingham B11 3LZ, United Kingdom", "Flat 2 26 Sample Wy Salisbury England SP2 8TE" })
+        {
+            Assert.Equal(OperationStatus.Done, RuleAddressParser.TryParse(text, Region.Unknown, out ParsedAddress? a, out ParseDetail d));
+            Assert.Equal(Region.Parse("GB"), a!.Country);
+            Assert.NotEmpty(d.Fields);
+            Assert.True(PostalAddress.TryParse(text, out PostalAddress p) && p.Country == Region.Parse("GB"), text);
+        }
+
+        // Shared forms stay undetermined: five digits alone are a ZIP, a German or a Spanish postcode alike.
+        Assert.Equal(OperationStatus.Done, RuleAddressParser.TryParse("Museum Quartier Hof 3 12345 Musterstadt", Region.Unknown, out ParsedAddress? shared, out _));
+        Assert.True(shared!.Country.IsUnknown);
 
         // A state and ZIP still show an American address.
         Assert.Equal(Region.US, RuleAddressParser.TryParse("Pat Morgan\n100 Broadway Apt 4\nNew York, NY 10001", Region.Unknown, out ParsedAddress? us, out _) == OperationStatus.Done ? us!.Country : Region.Unknown);

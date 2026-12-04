@@ -95,6 +95,15 @@ public static class RuleAddressParser
             }
         }
 
+        // A postcode in a form only one country writes (British, Irish, Dutch, Portuguese, Polish, Andorran) names the country whatever else the text holds: it is read as that country,
+        // by the rules or, where they refuse and a model package is referenced, from the model's labels.
+        if (hint.IsUnknown && TryReadFromPostcodeForm(input.ToString(), out ParsedAddress? formRead, out ParseDetail formDetail))
+        {
+            address = formRead;
+            detail = formDetail;
+            return OperationStatus.Done;
+        }
+
         OperationStatus status = TryParseUsCa(input, hint, out address, out detail);
 
         // Without a hint the United States and Canada rules read a text only when it shows it is American or Canadian: a state or province the country has, a ZIP+4, a
@@ -164,6 +173,40 @@ public static class RuleAddressParser
         }
 
         return status;
+    }
+
+    private static bool TryReadFromPostcodeForm(string text, out ParsedAddress? address, out ParseDetail detail)
+    {
+        address = null;
+        detail = default!;
+        if (!Tier2.Tier2Reader.TryPostcodeFormCountry(text, out string code, out SourceSpan form) || !Tier2.Tier2Reader.LettersHoldFor(text, code))
+        {
+            return false;
+        }
+
+        OperationStatus status = Tier2.Tier2Reader.TryReadAsPostcodeCountry(text, code, out ParsedAddress? read, out ParseDetail readDetail);
+        if (status != OperationStatus.Done)
+        {
+            ParsedAddress? modelRead = null;
+            ParseDetail modelDetail = readDetail;
+            if (ReadTier2WithModel(text, Region.Unknown, Tier2.Tier2Reader.CountryOf(code), status, ref modelRead, ref modelDetail) != OperationStatus.Done)
+            {
+                return false;
+            }
+
+            read = modelRead;
+            readDetail = modelDetail;
+        }
+
+        // The reading must have taken the form found as its postal code, and be of the country the form names.
+        if (read is not { PostalCode: { } postal } || read.Country != Region.Parse(code) || postal.Span.Start >= form.Start + form.Length || form.Start >= postal.Span.Start + postal.Span.Length)
+        {
+            return false;
+        }
+
+        address = read;
+        detail = readDetail;
+        return true;
     }
 
     // Input the Tier 2 rules refused for want of a decision is read from the model's labels, when the registered package carries Tier 2 models.

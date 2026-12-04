@@ -1,60 +1,86 @@
-GB	12 Fictional Row	London SW1A 2AA	United Kingdom
-GB	Flat 3, 41 Fictional Gardens	Manchester M1 1AE	UK
-GB	7 Sample Close	Edinburgh EH1 1YZ	United Kingdom
+GB	10 Fictional Road	London SW1A 9ZZ	United Kingdom
+GB	Flat 3, 12 Sample Street	Manchester M1 9ZZ	United Kingdom
+GB	7 Sample Close	Edinburgh EH1 1YZ	UK
+GB	4 Fictional Stree	Birmingham B11 3LZ	United Kingdom
+GB	Flat 2 26 Sample Wy	Salisbury England SP2 8TE	United Kingdom
 JE	4 Sample Lane, St Helier	Jersey JE2 3AB	Jersey
+JE	9 Fictional Road, St Brelade	Jersey JE3 8AA	Jersey
 GG	9 Sample Road, St Peter Port	Guernsey GY1 1AA	Guernsey
+GG	3 Fictional Lane, Vale	Guernsey GY6 8AB	Guernsey
 IM	3 Sample Terrace, Douglas	Isle of Man IM1 1AA	Isle of Man
+IM	8 Fictional Road, Ramsey	Isle of Man IM8 2AB	Isle of Man
 IE	14 Fictional Street	Dublin D02 AF30	Ireland
 IE	Sample House, Fictional Road	Cork T12 XY34	Ireland
+IE	Fictional Roade	Galway H91 X2K4	Ireland
 FR	92 avenue des Exemples	75008 Paris	France
 FR	5 rue Fictive	69003 Lyon	France
 DE	Musterstraße 12	10115 Berlin	Germany
 DE	Beispielweg 4a	80331 München	Deutschland
+DE	Beispielstr. 9	50667 Köln	Germany
 NL	Voorbeeldstraat 15	1012 AB Amsterdam	Netherlands
+NL	Voorbeeldstr 4	3511 AB Utrecht	Netherlands
 BE	Rue Fictive 18	1000 Bruxelles	Belgium
 BE	Voorbeeldlaan 22	2000 Antwerpen	Belgium
 LU	12 rue Exemple	L-1111 Luxembourg	Luxembourg
+LU	5 avenue Fictive	L-2449 Luxembourg	Luxembourg
 AT	Beispielgasse 7	1010 Wien	Austria
 AT	Musterplatz 3	5020 Salzburg	Österreich
 CH	Beispielstrasse 21	8001 Zürich	Switzerland
 CH	Rue de l'Exemple 5	1204 Genève	Suisse
 LI	Beispielweg 8	9490 Vaduz	Liechtenstein
+LI	Musterstrasse 2	9494 Schaan	Liechtenstein
 MC	7 avenue Fictive	98000 Monaco	Monaco
+MC	2 boulevard Exemple	98000 Monaco	Monaco
 ES	Calle Ejemplo 14	28013 Madrid	Spain
 ES	Carrer Fictici 9	08002 Barcelona	España
 PT	Rua Exemplo 25	1000-001 Lisboa	Portugal
+PT	Avenida Fictícia 3	4000-123 Porto	Portugal
 IT	Via Esempio 10	00184 Roma RM	Italy
 IT	Via Fittizia 3	20121 Milano MI	Italia
 SM	Via Esempio 6	47890 San Marino	San Marino
 VA	Via Esempio 1	00120 Città del Vaticano	Vatican City
 MT	14 Triq l-Eżempju	Valletta VLT 1117	Malta
+MT	3 Triq Fittizja	Sliema SLM 1234	Malta
 AD	Carrer Exemple 11	AD500 Andorra la Vella	Andorra
+AD	Avinguda Fictícia 4	AD700 Escaldes-Engordany	Andorra
 DK	Eksempelvej 12	1050 København K	Denmark
+DK	Prøvegade 3	8000 Aarhus C	Denmark
 SE	Exempelgatan 8	111 22 Stockholm	Sweden
+SE	Provvägen 4	411 01 Göteborg	Sweden
 FI	Esimerkkikatu 5	00100 Helsinki	Finland
+FI	Mallitie 2	33100 Tampere	Finland
 NO	Eksempelveien 14	0150 Oslo	Norway
+NO	Prøvegata 6	5003 Bergen	Norway
 IS	Dæmigata 3	101 Reykjavík	Iceland
+IS	Sýnisvegur 5	600 Akureyri	Iceland
 EE	Näidise tn 7	10111 Tallinn	Estonia
+EE	Proovi tn 2	51004 Tartu	Estonia
 LV	Parauga iela 12	Rīga, LV-1050	Latvia
+LV	Parauga iela 3	Liepāja, LV-3401	Latvia
 LT	Pavyzdžio g. 9	Vilnius LT-01103	Lithuania
+LT	Bandymo g. 4	Kaunas LT-44001	Lithuania
 PL	ul. Przykładowa 15	00-001 Warszawa	Poland
+PL	ul. Próbna 4	30-001 Kraków	Poland
 CZ	Ukázková 12	110 00 Praha 1	Czech Republic
+CZ	Zkušební 5	602 00 Brno	Czech Republic
 SK	Vzorová 8	811 01 Bratislava	Slovakia
+SK	Skúšobná ulica 3	040 01 Košice	Slovakia
 SI	Primerna ulica 4	1000 Ljubljana	Slovenia
+SI	Vzorčna 9	2000 Maribor	Slovenia
 HR	Ulica primjera 10	10000 Zagreb	Croatia
+HR	Primjerna 2	21000 Split	Croatia
 HU	Minta utca 6	1051 Budapest	Hungary
+HU	Próba út 3	4025 Debrecen	Hungary
 RO	Strada Exemplu 21	010011 București	Romania
+RO	Strada Probă 4	400001 Cluj-Napoca	Romania
 MX	Calle Ejemplo 120, Col. Centro	06000 Ciudad de México, CDMX	México
 MX	Av. Fictiva 45	64000 Monterrey, N.L.	Mexico
+MX	Calle Prueba 33	44100 Guadalajara, Jal.	México
 AU	12 Example Street	Sydney NSW 2000	Australia
 AU	5 Sample Road	Melbourne VIC 3000	Australia
-GB	4 Fictional Stree	Birmingham B11 3LZ	United Kingdom
-GB	Flat 2 26 Sample Wy	Salisbury England SP2 8TE	United Kingdom
-GB	Plane Tree Rd	Wirral CH63 3NR	UK
-IE	Fictional Roade	Galway H91 X2K4	Ireland
-NL	Voorbeeldstr 4	3511 AB Utrecht	Netherlands
-DE	Beispielstr. 9	50667 Köln	Germany
-SK	Vzorová ulica 3	040 01 Košice	Slovakia
-HR	Primjerna 2	21000 Split	Croatia
-SI	Vzorčna 9	2000 Maribor	Slovenia
-MX	Calle Prueba 33	44100 Guadalajara, Jal.	México
+US	100 Example Avenue	Springfield, VA 22162	USA
+US	12 Sample Street Apt 4	Portland, OR 97201	United States
+US	1 Fictional Way	Albany, NY 12207-1234	USA
+CA	45 Oak Avenue	Vancouver, BC V6B 1A1	Canada
+CA	12 Sample Road	Toronto, ON M5V 2T6	Canada
+CA	3 Fictive Rue	Montréal, QC H2X 1Y4	Canada

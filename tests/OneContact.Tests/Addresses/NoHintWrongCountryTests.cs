@@ -89,4 +89,37 @@ public class NoHintWrongCountryTests
     {
         Assert.Equal(Region.US, Read("1 Main Street, Wilmington, DE 19801").Address!.Country);
     }
+
+    // A postcode form only one country writes names it, with or without a country line, and a written country that disagrees with the form is not overridden by it.
+    [Theory]
+    [InlineData("10 Fictional Road\nLondon SW1A 9ZZ", "GB")]
+    [InlineData("Flat 3, 12 Sample Street, Manchester M1 9ZZ", "GB")]
+    [InlineData("10 Fictional Road, London SW1A 9ZZ, United Kingdom", "GB")]
+    [InlineData("4 Sample Lane, St Helier, Jersey JE2 3AB", "JE")]
+    [InlineData("14 Fictional Street, Dublin D02 AF30", "IE")]
+    [InlineData("Voorbeeldstraat 15, 1012 AB Amsterdam", "NL")]
+    [InlineData("Rua Exemplo 25, 1000-001 Lisboa", "PT")]
+    [InlineData("ul. Przykładowa 15, 00-001 Warszawa", "PL")]
+    public void AUniquePostcodeFormNamesTheCountry(string text, string code)
+    {
+        (OperationStatus status, ParsedAddress? a) = Read(text);
+        Assert.Equal(OperationStatus.Done, status);
+        Assert.Equal(Region.Parse(code), a!.Country);
+    }
+
+    [Theory]
+    [InlineData("Beispielgasse 7, 1010 Wien")]
+    [InlineData("Ukázková 12, 110 00 Praha 1")]
+    public void ASharedPostcodeFormWithNoCountryLineStaysUndetermined(string text)
+    {
+        (OperationStatus status, ParsedAddress? a) = Read(text);
+        Assert.True(status != OperationStatus.Done || a!.Country.IsUnknown, $"'{text}' was read as {a?.Country}");
+    }
+
+    [Fact]
+    public void ACountryNameThatDisagreesWithTheFormIsNotOverridden()
+    {
+        (OperationStatus status, ParsedAddress? a) = Read("10 Fictional Road, London SW1A 9ZZ, Ireland");
+        Assert.True(status != OperationStatus.Done || a!.Country != Region.Parse("GB"));
+    }
 }

@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using RecursiveAI.OneContact.Addresses.Parsing;
 using RecursiveAI.OneContact.Addresses.Standardization;
 
@@ -75,6 +76,277 @@ internal static partial class Tier2Reader
         found.Hint = Region.Unknown;
         address = found;
         detail = foundDetail;
+        return true;
+    }
+
+    // A postcode written in a form only one country uses is evidence of that country by itself, whatever else the text holds (a street word the rules do not know, a missing
+    // line break). The forms: the British postcode (UPU United Kingdom sheet: outward code, inward code of a digit and two letters; the area JE, GY or IM names Jersey, Guernsey
+    // or the Isle of Man), the Irish Eircode (routing key and four characters, UPU Ireland sheet), the Dutch four digits and two letters, the Portuguese 1234-567, the Polish
+    // 12-345, Andorra's AD500. A shared form (four or five digits alone) is not evidence and is never listed here.
+    // The caller reads the text as that country and accepts the reading only when its postal code is the one found (see TryReadAsPostcodeCountry).
+    // A written country name that is not the form's country settles nothing in the form's favour: the text is left to the readings that weigh the name.
+    internal static bool LettersHoldFor(string text, string code) => LettersHold(text, code) && !EndsWithOtherCountry(text, code);
+
+    internal static T2Country? CountryOf(string code) => T2Rules.Countries.TryGetValue(code, out T2Country? c) ? c : null;
+
+    // The rules' reading of the text as the country a postcode form names. It is a trial read (the country is reported as inferred), and the caller checks that the postal code read is the form found.
+    internal static OperationStatus TryReadAsPostcodeCountry(string text, string code, out ParsedAddress? address, out ParseDetail detail)
+    {
+        Reader trial = new(text, Region.Parse(code)) { Inferring = true };
+        OperationStatus status = trial.Run(out address, out detail);
+        if (address is not null)
+        {
+            address.SourceText = text;
+            address.Hint = Region.Unknown;
+        }
+
+        return status;
+    }
+
+    internal static bool TryPostcodeFormCountry(string text, out string code, out SourceSpan form)
+    {
+        code = string.Empty;
+        form = default;
+        if (text.Length > MaxInferenceLength)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if ((i > 0 && char.IsAsciiLetterOrDigit(text[i - 1])) || !char.IsAsciiLetterOrDigit(c))
+            {
+                continue;
+            }
+
+            if (MatchPostcodeForm(text, i, out string? found, out int length))
+            {
+                code = found;
+                form = new SourceSpan(i, length);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MatchPostcodeForm(string text, int i, [NotNullWhen(true)] out string? code, out int length)
+    {
+        code = null;
+        length = 0;
+        ReadOnlySpan<char> t = text.AsSpan(i);
+
+        if (MatchLetterForms(t, out string? letterCode, out int letterLength))
+        {
+            (code, length) = (letterCode, letterLength);
+            return code is not null;
+        }
+
+        if (MatchPolish(text, i, t, out string? polishCode, out int polishLength))
+        {
+            (code, length) = (polishCode, polishLength);
+            return code is not null;
+        }
+
+        if (char.IsAsciiLetterUpper(t[0]))
+        {
+            // British: one or two letters, a digit, an optional digit or letter, an optional space, then a digit and two letters.
+            int british = BritishLength(t);
+            if (british > 0)
+            {
+                return BritishArea(t, british, out code, out length);
+            }
+
+            // Irish Eircode: routing key (letter, two digits, or D6W) and four characters, with an optional space between.
+            if (IsEircodeLetter(t[0]) && t.Length >= 7 && char.IsAsciiDigit(t[1]) && (char.IsAsciiDigit(t[2]) || t[1] == '6' && t[2] == 'W'))
+            {
+                int k = 3;
+                if (k < t.Length && t[k] == ' ')
+                {
+                    k++;
+                }
+
+                if (k + 4 <= t.Length && BoundedAt(t, k + 4))
+                {
+                    bool ok = true;
+                    for (int j = k; j < k + 4; j++)
+                    {
+                        ok &= char.IsAsciiDigit(t[j]) || IsEircodeLetter(t[j]);
+                    }
+
+                    if (ok)
+                    {
+                        code = "IE";
+                        length = k + 4;
+                        return true;
+                    }
+                }
+            }
+
+            // Andorra: AD and three digits.
+            if (t.StartsWith("AD", StringComparison.Ordinal) && t.Length >= 5 && char.IsAsciiDigit(t[2]) && char.IsAsciiDigit(t[3]) && char.IsAsciiDigit(t[4]) && BoundedAt(t, 5))
+            {
+                code = "AD";
+                length = 5;
+                return true;
+            }
+
+            return false;
+        }
+
+        // Dutch: four digits (not starting with 0), an optional space and two capital letters other than SA, SD and SS; not a two-letter word of a Romance language.
+        if (t.Length >= 6 && t[0] is >= '1' and <= '9' && char.IsAsciiDigit(t[1]) && char.IsAsciiDigit(t[2]) && char.IsAsciiDigit(t[3]))
+        {
+            int k = t[4] == ' ' ? 5 : 4;
+            if (k + 2 <= t.Length && char.IsAsciiLetterUpper(t[k]) && char.IsAsciiLetterUpper(t[k + 1]) && BoundedAt(t, k + 2))
+            {
+                string letters = t.Slice(k, 2).ToString();
+                if (letters is not ("SA" or "SD" or "SS" or "NE" or "NW" or "SE" or "SW" or "NO" or "SO" or "DE" or "DI" or "DA" or "DO" or "EL" or "EN" or "ET" or "LA" or "LE" or "LO" or "AL" or "DU" or "UN"))
+                {
+                    code = "NL";
+                    length = k + 2;
+                    return true;
+                }
+            }
+
+            // Portuguese: four digits, a hyphen and three digits.
+            if (t.Length >= 8 && t[4] == '-' && char.IsAsciiDigit(t[5]) && char.IsAsciiDigit(t[6]) && char.IsAsciiDigit(t[7]) && BoundedAt(t, 8))
+            {
+                code = "PT";
+                length = 8;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MatchLetterForms(ReadOnlySpan<char> t, out string? code, out int length)
+    {
+        code = null;
+        length = 0;
+
+        // Country letters and a dash before the digits (UPU sheets: Latvia LV-1050, Lithuania LT-01103, Luxembourg L-1111).
+        if (t.StartsWith("LV-", StringComparison.Ordinal) && t.Length >= 7 && DigitsAt(t, 3, 4) && BoundedAt(t, 7))
+        {
+            (code, length) = ("LV", 7);
+            return true;
+        }
+
+        if (t.StartsWith("LT-", StringComparison.Ordinal) && t.Length >= 8 && DigitsAt(t, 3, 5) && BoundedAt(t, 8))
+        {
+            (code, length) = ("LT", 8);
+            return true;
+        }
+
+        if (t.StartsWith("L-", StringComparison.Ordinal) && t.Length >= 6 && DigitsAt(t, 2, 4) && BoundedAt(t, 6))
+        {
+            (code, length) = ("LU", 6);
+            return true;
+        }
+
+        // Malta: three letters, a space and four digits (UPU Malta sheet: VLT 1117), the letters naming the locality; "BOX 1234" is a post office box.
+        if (t.Length >= 8 && t[..3].ToString() is var letters && letters.All(char.IsAsciiLetterUpper) && letters is not ("BOX" or "PMB" or "NSW" or "VIC" or "QLD" or "TAS" or "ACT") && t[3] == ' ' && DigitsAt(t, 4, 4) && BoundedAt(t, 8))
+        {
+            (code, length) = ("MT", 8);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool DigitsAt(ReadOnlySpan<char> t, int start, int count)
+    {
+        for (int i = start; i < start + count; i++)
+        {
+            if (!char.IsAsciiDigit(t[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool MatchPolish(string text, int i, ReadOnlySpan<char> t, out string? code, out int length)
+    {
+        code = null;
+        length = 0;
+        // Polish: two digits, a hyphen and three digits, not the end of a longer run of digits and hyphens ("10-12-345").
+        if (t.Length >= 6 && char.IsAsciiDigit(t[0]) && char.IsAsciiDigit(t[1]) && t[2] == '-' && char.IsAsciiDigit(t[3]) && char.IsAsciiDigit(t[4]) && char.IsAsciiDigit(t[5]) && BoundedAt(t, 6)
+            && !(i > 0 && text[i - 1] == '-') && !(6 < t.Length && t[6] == '-'))
+        {
+            code = "PL";
+            length = 6;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool BoundedAt(ReadOnlySpan<char> t, int n) => n >= t.Length || !char.IsAsciiLetterOrDigit(t[n]);
+
+    private static int BritishLength(ReadOnlySpan<char> t)
+    {
+        int n = 0;
+        while (n < 2 && n < t.Length && char.IsAsciiLetterUpper(t[n]))
+        {
+            n++;
+        }
+
+        if (n == 0 || n >= t.Length || !char.IsAsciiDigit(t[n]))
+        {
+            return 0;
+        }
+
+        n++;
+        for (int extra = 1; extra >= 0; extra--)
+        {
+            int k = n;
+            if (extra == 1)
+            {
+                if (k < t.Length && (char.IsAsciiDigit(t[k]) || char.IsAsciiLetterUpper(t[k])))
+                {
+                    k++;
+                }
+                else
+                {
+                    continue;
+                }
+            }
+
+            int j = k < t.Length && t[k] == ' ' ? k + 1 : k;
+            if (j + 3 <= t.Length && char.IsAsciiDigit(t[j]) && IsInwardLetter(t[j + 1]) && IsInwardLetter(t[j + 2]) && (j + 3 == t.Length || !char.IsAsciiLetterOrDigit(t[j + 3])))
+            {
+                return j + 3;
+            }
+        }
+
+        return 0;
+    }
+
+    private static bool IsInwardLetter(char c) => char.IsAsciiLetterUpper(c) && c is not ('C' or 'I' or 'K' or 'M' or 'O' or 'V');
+
+    private static bool IsEircodeLetter(char c) => c is 'A' or 'C' or 'D' or 'E' or 'F' or 'H' or 'K' or 'N' or 'P' or 'R' or 'T' or 'V' or 'W' or 'X' or 'Y';
+
+    // The postcode area (its leading letters) must be one Royal Mail issues; the table says which of the crown dependencies, if any, it belongs to.
+    private static bool BritishArea(ReadOnlySpan<char> t, int end, out string? code, out int length)
+    {
+        length = end;
+        code = null;
+        int letters = 0;
+        while (letters < t.Length && char.IsAsciiLetterUpper(t[letters]))
+        {
+            letters++;
+        }
+
+        if (letters is 0 or > 2 || !T2Rules.UkAreas.TryGetValue(t[..letters].ToString(), out string? country))
+        {
+            return false;
+        }
+
+        code = country;
         return true;
     }
 
