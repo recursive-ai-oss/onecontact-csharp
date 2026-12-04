@@ -2,6 +2,16 @@
 
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-04
+
+### Fixed
+
+- With a model package referenced, an address with no country given could come back as a United States address when it was from somewhere else: a British postcode such as `B11 3LZ` was taken for a Canadian one, and the Tier 1 package read any text it was given as American. A missing country now means the country is inferred from the text, never defaulted to the United States.
+- A postcode written in a form only one country uses now settles the country by itself: British (with Jersey, Guernsey and the Isle of Man by their postcode areas), Irish Eircode, Dutch, Portuguese, Polish, Latvian `LV-`, Lithuanian `LT-`, Luxembourg `L-`, Maltese and Andorran. The text is read as that country by the rules or, where they cannot read the street, from the model's labels (`ParseDetail` says which decided each field). A country written in the text that disagrees with the postcode form is not overridden by it.
+- A reading by the United States or Canada model now stands without a country given only when the text shows it is American or Canadian: the country written out, a state or province in capitals, a ZIP+4 or a Canadian postal code. Otherwise the fields come back with no country (`PostalAddress.Parse` throws `address.country-undetermined`, as for any text whose country cannot be told). Shared forms (four or five digits alone) stay undetermined unless other evidence in the text decides. With the Tier 1 package, street-only lines without American or Canadian evidence now come back undetermined instead of American. Reads with a country given, and American and Canadian text with a state, province or postal code, are unchanged.
+- The same check applies to the rules alone: a country code after a postcode-first town (`74821 Beispielstadt, DE`, `1013RG Amsterdam, NL`, `92101 Piešťany, SK`) is not read as Delaware, Newfoundland or Saskatchewan.
+- Documentation: the `address.model-required` description names only the published model packages; the architecture and names notes and the `.Models` package links are as of 1.1.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
