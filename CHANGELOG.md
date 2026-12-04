@@ -2,12 +2,19 @@
 
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-04
+
+### Fixed
+
+- With the `.Models` package, a postcode that the model read (when the rules could not read the street) kept the spacing it was written with: `1013RG Amsterdam` gave the postal code `1013RG` instead of the Dutch `1013 RG`, and a British `B113LZ` stayed unspaced. A model-read postcode is now written as its authority writes it, as the rules do (`1013 RG`, `B11 3LZ`, `1000-001`, `00-001`, `LV-1050`), with a country given and without. The model's span still points at the postcode as written. Postcodes read by the rules are unchanged. Because the key is built from the standardized postcode, the key of such an address changes with it (to the key the same address already had when the rules read it).
+- The 1.1.1 note on postcode forms that settle the country is corrected: it applies to an address with a street line. A postcode and town with no street (`1013RG Amsterdam`) have no delivery line, so the rules refuse them with a country given and without; with a model package the fields are read from its labels.
+
 ## [1.1.1] - 2026-12-04
 
 ### Fixed
 
 - With a model package referenced, an address with no country given could come back as a United States address when it was from somewhere else: with the `.Models` package, a British postcode such as `B11 3LZ` passed a check meant to accept only Canadian postal codes, so the model's American reading was returned; the Tier 1 package had no such check and read any text it was given as American. A missing country now means the country is inferred from the text, never defaulted to the United States.
-- A postcode written in a form only one country uses now settles the country by itself: British (with Jersey, Guernsey and the Isle of Man by their postcode areas), Irish Eircode, Dutch, Portuguese, Polish, Latvian `LV-`, Lithuanian `LT-`, Luxembourg `L-`, Maltese and Andorran. The text is read as that country by the rules or, where they cannot read the street, from the model's labels (`ParseDetail` says which decided each field). A country written in the text that disagrees with the postcode form is not overridden by it.
+- In an address that has a street line, a postcode written in a form only one country uses now settles the country by itself (a postcode and town alone have no delivery line and are refused, as with a country given): British (with Jersey, Guernsey and the Isle of Man by their postcode areas), Irish Eircode, Dutch, Portuguese, Polish, Latvian `LV-`, Lithuanian `LT-`, Luxembourg `L-`, Maltese and Andorran. The text is read as that country by the rules or, where they cannot read the street, from the model's labels (`ParseDetail` says which decided each field). A country written in the text that disagrees with the postcode form is not overridden by it.
 - A reading by the United States or Canada model now stands without a country given only when the text shows it is American or Canadian: the country written out, a state or province in capitals, a ZIP+4 or a Canadian postal code. Otherwise the fields come back with no country (`PostalAddress.Parse` throws `address.country-undetermined`, as for any text whose country cannot be told). Shared forms (four or five digits alone) stay undetermined unless other evidence in the text decides. With the Tier 1 package, street-only lines without American or Canadian evidence now come back undetermined instead of American. Reads with a country given, and American and Canadian text with a state, province or postal code, are unchanged.
 - The same check applies to the rules alone: a country code after a postcode-first town (`74821 Beispielstadt, DE`, `1013RG Amsterdam, NL`, `92101 Piešťany, SK`) is not read as Delaware, Newfoundland or Saskatchewan.
 - Documentation: the `address.model-required` description names only the published model packages; the architecture and names notes and the `.Models` package links are as of 1.1.
