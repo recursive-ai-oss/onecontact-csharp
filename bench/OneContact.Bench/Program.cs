@@ -153,6 +153,16 @@ internal static class Program
             return AllocTypes.Run(args);
         }
 
+        if (args.Length >= 3 && args[0] == "read-nohint")
+        {
+            return NoHintSweep.Read(args[1..]);
+        }
+
+        if (args.Length >= 6 && args[0] == "sweep-nohint")
+        {
+            return NoHintSweep.Run(args[1..]);
+        }
+
         if (args.Length >= 4 && args[0] == "dump-address")
         {
             return AddressDump.Run(args[1..]);

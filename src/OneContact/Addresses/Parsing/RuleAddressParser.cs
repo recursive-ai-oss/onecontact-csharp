@@ -118,11 +118,11 @@ public static class RuleAddressParser
             return OperationStatus.Done;
         }
 
-        // Text the rules could not place in any country is not made a United States or Canada address by the Tier 1 + Tier 2 model on a postal code alone, because the
-        // model labels fields and does not tell countries apart (a German or Spanish postcode looks like a ZIP): without a state or province the refusal stays, and says why.
-        // The Tier 1 package knows no other country, so it still reads it.
-        if (usCaReadByModel && !HasKnownUsCaAdmin(address!) && hint.IsUnknown && Models.ContactModels.PackageId is { } package && package != Models.ContactModels.Tier1PackageId
-            && !IsUsCaPostalForm(address!))
+        // One arbitration for every package: without a hint a reading by the United States or Canada model stands only when the text shows it is American or Canadian
+        // (see ModelReadShowsUsOrCanada). The model labels fields and does not tell countries apart (a British, German or Spanish postcode looks like a ZIP or a Canadian
+        // code to it), and the Tier 1 package knows no other country at all, so for want of evidence the country is not guessed: the Tier 2 rules read the text when they
+        // agree, and otherwise the fields come back with the country left unknown.
+        if (usCaReadByModel && hint.IsUnknown && !ModelReadShowsUsOrCanada(address!))
         {
             // Several countries read the text and none is told from it: the fields are returned when they all agree, with the country left unknown.
             if (Tier2.Tier2Reader.TryReadUndetermined(input.ToString(), out ParsedAddress? agreed, out ParseDetail agreedDetail))
@@ -193,11 +193,71 @@ public static class RuleAddressParser
         return status;
     }
 
-    // A Canadian postal code (letters and digits) or a ZIP+4 is written in the United States or Canada only; a plain five-digit ZIP is a postcode of other countries too.
+    // A Canadian postal code (letter, digit, letter, digit, letter, digit, with an optional space) or a ZIP+4 is written in the United States or Canada only; a plain five-digit
+    // ZIP is a postcode of other countries too, and so is any other mix of letters and digits (a British postcode, an Irish Eircode, an Andorran AD500).
     private static bool IsUsCaPostalForm(ParsedAddress address) =>
-        address.PostalCode is { } p && (p.Standard.Any(char.IsAsciiLetter)
+        address.PostalCode is { } p && (IsCanadianPostalCode(p.Standard)
             || p.Standard.Length == 10 && p.Standard[5] == '-' && p.Standard.Count(char.IsAsciiDigit) == 9
             || p.Standard.Length == 9 && p.Standard.All(char.IsAsciiDigit));
+
+    private static bool IsCanadianPostalCode(string code)
+    {
+        // Letter, digit, letter, digit, letter, digit; one space between the halves is allowed and nothing else.
+        int n = 0;
+        foreach (char ch in code)
+        {
+            if (ch == ' ' && n == 3)
+            {
+                continue;
+            }
+
+            bool letter = n is 0 or 2 or 4;
+            if (n == 6 || !(letter ? char.IsAsciiLetter(ch) : char.IsAsciiDigit(ch)))
+            {
+                return false;
+            }
+
+            n++;
+        }
+
+        return n == 6;
+    }
+
+    // What a model's reading must show before it is taken for an American or Canadian address when no country was given: the country written in the text, or a state or
+    // province the two countries have, or a postal form only they use, and in both cases the checks the rules' readings go through ("B.C." or "N.L." with a five-digit
+    // postcode is a Mexican state).
+    private static bool ModelReadShowsUsOrCanada(ParsedAddress address) =>
+        (address.Facts & AddressFacts.CountryInferred) == 0
+        || (HasKnownUsCaAdmin(address) && !IsUnmarkedAbbreviation(address) || IsUsCaPostalForm(address)) && ShowsUsOrCanada(address);
+
+    private static Region? CountryCodeOf(string admin)
+    {
+        string letters = admin.Replace(".", string.Empty, StringComparison.Ordinal);
+        return letters.Length == 2 && letters.All(char.IsAsciiLetterUpper) && Region.TryParse(letters, out Region r) ? r : null;
+    }
+
+    // A model labels any short word as a state ("de" in a French street, "Ap" in a Romanian one). A state code is written in capitals; one that is not ("wv 26601") counts only
+    // with a five-digit ZIP right after it.
+    private static bool IsUnmarkedAbbreviation(ParsedAddress address)
+    {
+        ParsedAddressField admin = address.AdminArea!.Value;
+        int letters = 0;
+        foreach (char c in admin.Text)
+        {
+            if (char.IsLetter(c))
+            {
+                letters++;
+            }
+        }
+
+        if (letters > 2 || string.Equals(admin.Text, admin.Text.ToUpperInvariant(), StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return !(address.PostalCode is { } zip && zip.Standard.Length == 5 && zip.Standard.All(char.IsAsciiDigit) && zip.Span.Start >= admin.Span.Start + admin.Span.Length
+            && address.SourceText is { } text && string.IsNullOrWhiteSpace(text.Substring(admin.Span.Start + admin.Span.Length, zip.Span.Start - admin.Span.Start - admin.Span.Length)));
+    }
 
     // Whether a reading by the United States or Canada rules shows that the text is American or Canadian: for Canada a Canadian postal code, for the United States a state it has or a ZIP+4.
     private static bool ShowsUsOrCanada(ParsedAddress address)
@@ -206,6 +266,20 @@ public static class RuleAddressParser
         if ((address.Facts & AddressFacts.CountryInferred) == 0)
         {
             return true;
+        }
+
+        // The United States and Canada write the postal code after the city and the state or province ("Springfield, VA 22162"); a postcode ahead of the city is the
+        // European order, and the two letters after the city are then a country code ("69121 Heidelberg, DE"), not Delaware.
+        if (address.PostalCode is { } code && address.Locality is { } city && code.Span.Start < city.Span.Start)
+        {
+            return false;
+        }
+
+        // A two-letter state or province code that is also a country code, with no city before it ("74821 Mosbach, DE", "Sobrance, SK"), is the country the text is from, not
+        // Delaware or Saskatchewan: an American or Canadian address names its city.
+        if (address.Locality is null && address.PostalCode is null && address.AdminArea is { } code2 && CountryCodeOf(code2.Text) is not null)
+        {
+            return false;
         }
 
         if (address.Country == Region.CA)

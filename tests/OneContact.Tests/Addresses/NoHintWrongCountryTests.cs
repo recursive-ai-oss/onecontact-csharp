@@ -75,4 +75,18 @@ public class NoHintWrongCountryTests
         Assert.Equal(Region.Parse("NL"), Read("Dorpsstraat 12, 1234 AB Amsterdam").Address!.Country);
         Assert.Equal(Region.Parse("NL"), Read("Adrianastraat 34\n6832 AM Arnhem").Address!.Country);
     }
+
+    // A country code after the town is the country the text is from, not a state or province: Delaware, Newfoundland and Saskatchewan are also DE, NL and SK.
+    [Theory]
+    [InlineData("74821 Beispielstadt, DE")]
+    [InlineData("Voorbeeldstraat 29, 1013RG Amsterdam, NL")]
+    [InlineData("Ukázková 12, 92101 Piešťany, SK")]
+    [InlineData("69121 Musterstadt\nDE")]
+    public void ACountryCodeAfterAPostcodeFirstLastLineIsNotAStateOrProvince(string text) => AssertNotUsOrCanada(text);
+
+    [Fact]
+    public void AStateStillShowsTheCountryWithAZipAfterIt()
+    {
+        Assert.Equal(Region.US, Read("1 Main Street, Wilmington, DE 19801").Address!.Country);
+    }
 }
