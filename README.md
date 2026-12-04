@@ -217,7 +217,7 @@ What the model packages (`RecursiveAI.OneContact.Models.Tier1` and `.Models`) ad
 
 **Address parsing**, field F1 on the coarse labels, against the better of libpostal 1.1.4 and Senzing's model 1.2.0 (the reference runs with and without the country's name added to its input). Where the interval of the difference includes zero the row is within noise; the sets are small, so read the item counts.
 
-| Country | Items | Ours, country given | Best of libpostal 1.1.4 and Senzing 1.2.0 | Difference [95% CI] | Ours, no country | Difference [95% CI] |
+| Country | Items | Ours, country given | Best of libpostal 1.1.4 and Senzing 1.2.0 | Difference [95% CI] | Ours, no country (measured on 1.1.0) | Difference [95% CI] |
 |---|---|---|---|---|---|---|
 | AD | 46 | 78.9 | 83.0 | -4.1 [-10.5, +1.6] | 79.9 | -2.4 [-7.8, +2.8] |
 | AT | 142 | 91.3 | 91.4 | -0.0 [-2.6, +2.4] | 91.0 | -0.4 [-3.2, +2.4] |
