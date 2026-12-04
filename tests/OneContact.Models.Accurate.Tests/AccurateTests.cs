@@ -39,9 +39,9 @@ public class AccurateTests
     }
 
     [Fact]
-    public void TheRefusalNamesTheAccuratePackage()
+    public void TheRefusalNamesOnlyThePublishedPackages()
     {
-        Assert.Contains(AccurateModel.PackageId, ReasonCode.AddressModelRequired.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain(AccurateModel.PackageId, ReasonCode.AddressModelRequired.Description, StringComparison.Ordinal);
         Assert.Equal("RecursiveAI.OneContact.Models.Accurate", AccurateModel.PackageId);
     }
 

@@ -1,6 +1,6 @@
 # Person names
 
-Rules only. `PersonName`, `NameParsing.Classify/Split/SplitMany` and `NameHints` read a string, give every part with offsets into the
+Rules first; a model package (`RecursiveAI.OneContact.Models.Tier1` or `RecursiveAI.OneContact.Models`) adds a trained name-part and class head for what the rules leave open. `PersonName`, `NameParsing.Classify/Split/SplitMany` and `NameHints` read a string, give every part with offsets into the
 input (UTF-16 chars), and say in `ParseDetail` which issues were met. Nothing is inferred: no gender, origin or salutation, and no part
 is added that the text did not contain. `CultureInfo` never affects a result; comparison is ordinal and case folding is our own invariant folding.
 
