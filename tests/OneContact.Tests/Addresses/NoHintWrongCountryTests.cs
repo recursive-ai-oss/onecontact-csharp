@@ -122,4 +122,31 @@ public class NoHintWrongCountryTests
         (OperationStatus status, ParsedAddress? a) = Read("10 Fictional Road, London SW1A 9ZZ, Ireland");
         Assert.True(status != OperationStatus.Done || a!.Country != Region.Parse("GB"));
     }
+
+    // The postcode is written as its authority writes it whatever the spacing of the input, with and without a hint (UPU sheets: UK "SW1A 9ZZ", Ireland "D02 AF30",
+    // Netherlands "1013 RG", Malta "VLT 1117").
+    [Theory]
+    [InlineData("Kalverstraat 1, 1013RG Amsterdam", "NL", "1013 RG")]
+    [InlineData("Kalverstraat 1\n1013rg Amsterdam", "NL", "1013 RG")]
+    [InlineData("10 Fictional Road\nLondon SW1A9ZZ", "GB", "SW1A 9ZZ")]
+    [InlineData("Flat 3, 12 Sample Street, Manchester M19ZZ", "GB", "M1 9ZZ")]
+    [InlineData("4 Sample Lane, St Helier, Jersey JE23AB", "JE", "JE2 3AB")]
+    [InlineData("9 Sample Road, St Peter Port, Guernsey GY11AA", "GG", "GY1 1AA")]
+    [InlineData("3 Sample Terrace, Douglas, Isle of Man IM11AA", "IM", "IM1 1AA")]
+    [InlineData("14 Fictional Street, Dublin D02AF30", "IE", "D02 AF30")]
+    [InlineData("Rua Exemplo 25, 1000\u2013001 Lisboa", "PT", "1000-001")]
+    [InlineData("ul. Przyk\u0142adowa 15, 00\u2013001 Warszawa", "PL", "00-001")]
+    [InlineData("14 Triq l-E\u017Cempju, Valletta VLT1117", "MT", "VLT 1117")]
+    [InlineData("Carrer Exemple 11, ad500 Andorra la Vella", "AD", "AD500")]
+    public void ThePostcodeIsStandardizedWhateverItsSpacing(string text, string code, string postcode)
+    {
+        foreach (string hint in new[] { string.Empty, code })
+        {
+            (OperationStatus status, ParsedAddress? a) = Read(text, hint);
+            Assert.Equal(OperationStatus.Done, status);
+            Assert.Equal(Region.Parse(code), a!.Country);
+            Assert.Equal(postcode, a.PostalCode!.Value.Standard);
+            Assert.Contains(postcode, a.ToString(AddressStyle.Postal), StringComparison.Ordinal);
+        }
+    }
 }

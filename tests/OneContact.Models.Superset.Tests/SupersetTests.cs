@@ -183,4 +183,31 @@ public class SupersetTests
         // A state and ZIP still show an American address.
         Assert.Equal(Region.US, RuleAddressParser.TryParse("Pat Morgan\n100 Broadway Apt 4\nNew York, NY 10001", Region.Unknown, out ParsedAddress? us, out _) == OperationStatus.Done ? us!.Country : Region.Unknown);
     }
+
+    /// <summary>
+    /// A postcode the model labelled is written as the authority writes it, like one the rules found: the model's span keeps the text as written, the standardized
+    /// field and the rendering do not.
+    /// </summary>
+    [Fact]
+    public void AModelReadPostcodeIsStandardizedLikeARulesRead()
+    {
+        string? models = Path("ONECONTACT_MODELS_MODEL");
+        Assert.SkipWhen(models is null, "ONECONTACT_MODELS_MODEL is not set");
+        using FileStream s = File.OpenRead(models!);
+        SupersetModel m = SupersetModel.Load(s);
+        using IDisposable scope = ContactModels.Use(m, m, m);
+        foreach ((string text, string hint, string code, string postcode) in new[]
+        {
+            ("1013RG Amsterdam", "", "NL", "1013 RG"), ("1013RG Amsterdam", "NL", "NL", "1013 RG"), ("1013 RG Amsterdam", "", "NL", "1013 RG"),
+            ("4 Fictional Stree Birmingham B113LZ", "", "GB", "B11 3LZ"), ("4 Fictional Stree Birmingham B113LZ", "GB", "GB", "B11 3LZ"),
+            ("Rua Exemplo 25, 1000 - 001 Lisboa", "PT", "PT", "1000-001"), ("ul. Przyk\u0142adowa 15, 00 - 001 Warszawa", "PL", "PL", "00-001"),
+        })
+        {
+            Assert.Equal(OperationStatus.Done, RuleAddressParser.TryParse(text, hint.Length == 0 ? Region.Unknown : Region.Parse(hint), out ParsedAddress? a, out ParseDetail d));
+            Assert.Equal(Region.Parse(code), a!.Country);
+            Assert.Equal(postcode, a.PostalCode!.Value.Standard);
+            Assert.Contains(postcode, a.ToString(AddressStyle.Postal), StringComparison.Ordinal);
+            Assert.Contains(d.Fields, f => f.Name == "postal-code" && f.Source == DecisionSource.Model);
+        }
+    }
 }

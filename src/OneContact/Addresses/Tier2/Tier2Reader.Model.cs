@@ -177,7 +177,7 @@ internal static partial class Tier2Reader
                 standard = standard[country.PrintedPrefix.Length..];
             }
 
-            standard = standard.ToUpperInvariant();
+            standard = Reader.StandardPostcode(standard, country.Code) ?? standard.ToUpperInvariant();
             printed = country.PrintedPrefix + standard;
             postalField = new ParsedAddressField("postal-code", written, standard, new SourceSpan(p.Start, p.Length), p.Confidence, DecisionSource.Model, ModelRule);
             fields.Add(postalField.Value);

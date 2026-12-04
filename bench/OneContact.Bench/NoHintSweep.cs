@@ -15,22 +15,65 @@ namespace RecursiveAI.OneContact.Bench;
 /// </summary>
 internal static class NoHintSweep
 {
-    /// <summary>Reads each text (<c>\n</c> for a line break) with no hint under the tier and prints the country, the facts and every field. Run as <c>read-nohint &lt;tier&gt; &lt;text&gt;...</c>.</summary>
+    /// <summary>
+    /// Reads each text (<c>\n</c> for a line break) under the tier with no hint, or with the country in the <c>HINT</c> environment variable, and prints the status, the
+    /// country, the facts, the Postal and Display renderings (label and single line) and every field. Run as <c>read-nohint &lt;tier&gt; &lt;text&gt;...</c>.
+    /// </summary>
     public static int Read(string[] args)
     {
-        using IDisposable? scope = args[0] == "rules" ? null : ModelTiers.Register(args[0]);
+        using IDisposable? scope = RegisterAsPackage(args[0]);
+        string? hintText = Environment.GetEnvironmentVariable("HINT");
+        Region hint = string.IsNullOrEmpty(hintText) ? Region.Unknown : Region.Parse(hintText);
         foreach (string raw in args.Skip(1))
         {
             string text = raw.Replace("\\n", "\n", StringComparison.Ordinal);
-            OperationStatus s = RuleAddressParser.TryParse(text, Region.Unknown, out ParsedAddress? a, out ParseDetail d);
+            OperationStatus s = RuleAddressParser.TryParse(text, hint, out ParsedAddress? a, out ParseDetail d);
             Console.WriteLine($"{raw} => {s} {d.PrimaryReason} {a?.Country.Code} {a?.Facts}");
-            foreach (ParsedAddressField f in a?.Fields ?? [])
+            if (a is null)
             {
-                Console.WriteLine($"    {f.Name}={f.Text} [{f.Span.Start}+{f.Span.Length}] {f.Source}");
+                continue;
+            }
+
+            Console.WriteLine($"    postal: {a.ToString(AddressStyle.Postal, AddressLayout.SingleLine).Replace("\n", "|", StringComparison.Ordinal)}  display: {a.ToString(AddressStyle.Display, AddressLayout.SingleLine).Replace("\n", "|", StringComparison.Ordinal)}");
+            Console.WriteLine($"    postal label: {a.ToString(AddressStyle.Postal).Replace("\n", "|", StringComparison.Ordinal)}");
+            foreach (ParsedAddressField f in a.Fields)
+            {
+                if (f.Name == "postal-code")
+                {
+                    Console.WriteLine($"    {f.Name}={f.Text} -> {f.Standard} [{f.Span.Start}+{f.Span.Length}] {f.Source}");
+                }
             }
         }
 
         return 0;
+    }
+
+    // Registers the weights the way the package does (its id and rank), so that behaviour that depends on the package id, such as the Tier 1 package never reading a Tier 2
+    // address, is the package's and not that of a scoped model. One tier per process.
+    private static IDisposable? RegisterAsPackage(string tier)
+    {
+        string root = Environment.GetEnvironmentVariable("ONECONTACT_WEIGHTS") ?? throw new InvalidOperationException("set ONECONTACT_WEIGHTS");
+        switch (tier)
+        {
+            case "rules":
+                return null;
+            case "tier1":
+                using (FileStream s = File.OpenRead(Path.Combine(root, "tier1", "tier1.onenlp")))
+                {
+                    RecursiveAI.OneContact.Models.Tier1.Tier1Model m = RecursiveAI.OneContact.Models.Tier1.Tier1Model.Load(s);
+                    RecursiveAI.OneContact.Models.ContactModels.Register(RecursiveAI.OneContact.Models.Tier1.Tier1Model.PackageId, 1, m, m, m);
+                }
+
+                return null;
+            default:
+                using (FileStream s = File.OpenRead(Path.Combine(root, "models", "models.onenlp")))
+                {
+                    RecursiveAI.OneContact.Models.Superset.SupersetModel m = RecursiveAI.OneContact.Models.Superset.SupersetModel.Load(s);
+                    RecursiveAI.OneContact.Models.ContactModels.Register(RecursiveAI.OneContact.Models.Superset.SupersetModel.PackageId, 2, m, m, m);
+                }
+
+                return null;
+        }
     }
 
     public static int Run(string[] args)
@@ -38,7 +81,7 @@ internal static class NoHintSweep
         string tier = args[0];
         using var w = new StreamWriter(args[1], false, new UTF8Encoding(false)) { NewLine = "\n" };
         int per = int.Parse(args[3], CultureInfo.InvariantCulture);
-        using IDisposable? scope = tier == "rules" ? null : ModelTiers.Register(tier);
+        using IDisposable? scope = RegisterAsPackage(tier);
         var table = new SortedDictionary<string, int[]>(StringComparer.Ordinal);
 
         foreach (string line in File.ReadLines(args[2]))

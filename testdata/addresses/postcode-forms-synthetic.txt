@@ -1,0 +1,42 @@
+1013RG Amsterdam, NL
+1013 RG Amsterdam
+1013RG Amsterdam
+Kalverstraat 1, 1013RG Amsterdam
+Kalverstraat 1\n1013 RG Amsterdam
+Kalverstraat 1\n1013rg Amsterdam
+Kalverstraat 1, 1013RG Amsterdam, NL
+Kalverstraat 1, 1013RG Amsterdam, Netherlands
+Kalverstraat 1\n1013RG Amsterdam\nNederland
+1013RG Amsterdam, Kalverstraat 1
+NL-1013RG Amsterdam, Kalverstraat 1
+10 Fictional Road\nLondon SW1A9ZZ
+10 Fictional Road, London sw1a 9zz
+10 Fictional Road, London SW1A  9ZZ, UK
+Flat 3, 12 Sample Street, Manchester M19ZZ
+4 Fictional Stree Birmingham B113LZ
+4 Sample Lane, St Helier, Jersey JE23AB
+9 Sample Road, St Peter Port, Guernsey GY11AA
+3 Sample Terrace, Douglas, Isle of Man IM11AA
+14 Fictional Street, Dublin D02AF30
+14 Fictional Street, Dublin d02 af30
+Sample House, Fictional Road, Cork T12XY34
+Rua Exemplo 25, 1000-001 Lisboa
+Rua Exemplo 25, 1000 - 001 Lisboa
+Rua Exemplo 25, 1000–001 Lisboa
+ul. Przykładowa 15, 00-001 Warszawa
+ul. Przykładowa 15, 00 - 001 Warszawa
+ul. Przykładowa 15, 00–001 Warszawa
+Parauga iela 12, Rīga, LV1050
+Parauga iela 12, Rīga, LV-1050
+Parauga iela 12, Rīga, LV 1050
+Pavyzdžio g. 9, Vilnius LT01103
+Pavyzdžio g. 9, Vilnius LT-01103
+Pavyzdžio g. 9, Vilnius LT 01103
+12 rue Exemple, L1111 Luxembourg
+12 rue Exemple, L-1111 Luxembourg
+12 rue Exemple, L 1111 Luxembourg
+14 Triq l-Eżempju, Valletta VLT1117
+14 Triq l-Eżempju, Valletta VLT 1117
+Carrer Exemple 11, AD500 Andorra la Vella
+Carrer Exemple 11, AD 500 Andorra la Vella
+Carrer Exemple 11, ad500 Andorra la Vella

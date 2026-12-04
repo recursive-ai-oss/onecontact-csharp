@@ -1146,6 +1146,78 @@ internal static partial class Tier2Reader
             }
         }
 
+        private static string CollapseDashSpaces(string text)
+        {
+            System.Text.StringBuilder sb = new(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == ' ' && (i + 1 < text.Length && text[i + 1] is '-' or '\u2013' or '\u2014' || sb.Length > 0 && sb[^1] is '-' or '\u2013' or '\u2014'))
+                {
+                    continue;
+                }
+
+                sb.Append(c);
+            }
+
+            return sb.ToString();
+        }
+
+        // The postcode the model labelled, written as the authority writes it: the rules' own postcode forms applied to the written words ("1013RG" is "1013 RG", "sw1a2aa" is
+        // "SW1A 2AA", "d02af30" is "D02 AF30", "pl01234" is "01-234"). Null when the written words are not one postcode of the country, in which case the caller keeps them as written.
+        internal static string? StandardPostcode(string written, string code)
+        {
+            // Spaces around a dash are not part of the form ("1000 - 001"), and a country's letters before the digits stand with or without the dash ("LV1050", "L 1111").
+            written = CollapseDashSpaces(written);
+            if (T2Rules.Countries.TryGetValue(code, out T2Country? own) && own.Prefixes[0].Length > 0)
+            {
+                foreach (string prefix in own.Prefixes)
+                {
+                    string letters = prefix.TrimEnd('-');
+                    if (letters.Length > 0 && written.StartsWith(letters, StringComparison.OrdinalIgnoreCase))
+                    {
+                        string rest = written[letters.Length..].TrimStart(' ', '-');
+                        if (rest.Length > 0 && char.IsAsciiDigit(rest[0]))
+                        {
+                            written = rest;
+                            break;
+                        }
+                    }
+                }
+            }
+            else if (code == "AD" && written.Length > 2 && written.StartsWith("AD", StringComparison.OrdinalIgnoreCase))
+            {
+                written = "AD" + written[2..].TrimStart(' ', '-');
+            }
+
+            List<Tok> toks = [];
+            int i = 0;
+            while (i < written.Length)
+            {
+                if (char.IsWhiteSpace(written[i]))
+                {
+                    i++;
+                    continue;
+                }
+
+                int start = i;
+                while (i < written.Length && !char.IsWhiteSpace(written[i]))
+                {
+                    i++;
+                }
+
+                toks.Add(new Tok(written[start..i], start));
+            }
+
+            if (toks.Count == 0 || toks.Count > 3)
+            {
+                return null;
+            }
+
+            PostcodeMatch? m = (T2Rules.Countries.TryGetValue(code, out T2Country? c) && c.PostcodeLast ? TrailingAt(toks) : null) ?? MatchAt(toks, 0, code);
+            return m is not null && m.Length == toks.Count && (m.PrefixCountry is null || m.PrefixCountry == code) && m.Candidates.Contains(code) ? m.Standard : null;
+        }
+
         // Writes the last line of a country of this group; returns false for the other countries.
         internal static bool CentralLast(T2Country country, string postcode, string localityPostal, string localityDisplay, string adminInline, string adminInlineDisplay, out string postal, out string display)
         {
