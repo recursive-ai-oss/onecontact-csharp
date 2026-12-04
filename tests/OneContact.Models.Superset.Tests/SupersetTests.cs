@@ -151,20 +151,19 @@ public class SupersetTests
         }
 
         Assert.Equal(SupersetModel.PackageId, ContactModels.PackageId);
+
+        // The checks below run under the registered package id too (the process-wide registration is shared, so they follow the registration steps above).
+        NoHintNeverFallsThroughToTheUnitedStatesOrCanada();
+        AModelReadPostcodeIsStandardizedLikeARulesRead();
     }
 
     /// <summary>
     /// With no hint the country is told from the content: a British, Irish, European or Australian address is never returned as a United States or Canadian one,
     /// whatever its postcode looks like to the model.
     /// </summary>
-    [Fact]
-    public void NoHintNeverFallsThroughToTheUnitedStatesOrCanada()
+    private static void NoHintNeverFallsThroughToTheUnitedStatesOrCanada()
     {
-        string? models = Path("ONECONTACT_MODELS_MODEL");
-        Assert.SkipWhen(models is null, "ONECONTACT_MODELS_MODEL is not set");
-        using FileStream s = File.OpenRead(models!);
-        SupersetModel m = SupersetModel.Load(s);
-        using IDisposable scope = ContactModels.Use(m, m, m);
+        Assert.Equal(SupersetModel.PackageId, ContactModels.PackageId);
         AssertNoHintCountries(exact: true);
 
         // A British postcode on a street the rules cannot read: the postcode form names Great Britain and the model's labels fill the fields.
@@ -188,14 +187,9 @@ public class SupersetTests
     /// A postcode the model labelled is written as the authority writes it, like one the rules found: the model's span keeps the text as written, the standardized
     /// field and the rendering do not.
     /// </summary>
-    [Fact]
-    public void AModelReadPostcodeIsStandardizedLikeARulesRead()
+    private static void AModelReadPostcodeIsStandardizedLikeARulesRead()
     {
-        string? models = Path("ONECONTACT_MODELS_MODEL");
-        Assert.SkipWhen(models is null, "ONECONTACT_MODELS_MODEL is not set");
-        using FileStream s = File.OpenRead(models!);
-        SupersetModel m = SupersetModel.Load(s);
-        using IDisposable scope = ContactModels.Use(m, m, m);
+        Assert.Equal(SupersetModel.PackageId, ContactModels.PackageId);
         foreach ((string text, string hint, string code, string postcode) in new[]
         {
             ("1013RG Amsterdam", "", "NL", "1013 RG"), ("1013RG Amsterdam", "NL", "NL", "1013 RG"), ("1013 RG Amsterdam", "", "NL", "1013 RG"),

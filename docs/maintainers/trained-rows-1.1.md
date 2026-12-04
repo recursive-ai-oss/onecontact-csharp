@@ -8,6 +8,26 @@ were produced and pinned, one information row, and the results of the shipped we
 Everything here is aggregate: set sizes, hash prefixes, scores and intervals. Item text, gold labels and predictions stay in the private
 evaluation folder.
 
+## Re-measured on 1.1.2 (no-country address rows)
+
+The 1.1.2 release writes a postcode that the model read in the form its authority uses (the rules already did). The `.Models` address rows were scored again, same frozen sets, stored references and scorer (seed 20261105), with the shipped weights (`.Models` 8850e921…). The hinted (country given) rows are unchanged to the last digit, in every set. In the no-country mode 13 address rows moved; the other no-country rows are identical. No row moved beyond its interval and none trails its reference beyond noise (nothing newly fails; NO, LT, IM, GB stay within). Rows in `trained-rows-1.1.tsv` for these 13 now carry the new values; the Tier 1 and Accurate columns and the name rows were not re-run (US/CA reads and the names path are untouched).
+
+| Set | Row (no country) | Before | 1.1.2 | Difference to the best reference, 1.1.2 [95% CI] |
+|---|---|---|---|---|
+| CA | field F1 | 94.94 | 94.79 | +1.19 [-0.43, +2.96] |
+| CA | full parse | 85.25 | 84.84 | +6.15 [+1.64, +10.66] |
+| GB | field F1 | 85.88 | 85.23 | -1.74 [-5.22, +1.73] |
+| GB | full parse | 66.67 | 65.94 | +15.22 [+7.25, +23.91] |
+| LU | field F1 | 91.95 | 91.53 | +6.33 [+1.97, +10.45] |
+| MT | field F1 | 78.52 | 76.25 | +35.24 [+25.54, +46.83] |
+| LT | field F1 | 86.79 | 87.34 | -1.28 [-11.25, +8.07] |
+| NO | field F1 | 92.24 | 91.48 | -2.01 [-6.12, +1.69] |
+| MX | field F1 | 77.22 | 75.44 | +9.18 [+4.40, +13.83] |
+| MX | full parse | 41.67 | 40.97 | +36.11 [+27.78, +45.14] |
+| RO | field F1 | 72.95 | 73.22 | +5.72 [+0.90, +10.50] |
+| IM | field F1 | 85.34 | 87.55 | -4.36 [-10.88, +0.88] |
+| IM | full parse | 68.00 | 72.00 | -4.00 [-16.00, +8.00] |
+
 ## Sets
 
 `tools/Eval/rows/sets.tsv` lists every frozen set file with its item count, the first eight hex digits of its SHA-256, a status and a note.

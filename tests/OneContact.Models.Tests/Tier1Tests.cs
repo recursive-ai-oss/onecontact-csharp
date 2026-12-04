@@ -185,7 +185,9 @@ public class Tier1Tests
     {
         Tier1Model? model = LoadModel();
         Assert.SkipWhen(model is null, "ONECONTACT_TIER1_MODEL is not set");
-        using IDisposable scope = ContactModels.Use(model!, model!, model!);
+        // Registered under the package id, as the package does, so the Tier 1 package's own rule (it never reads a Tier 2 address) applies.
+        ContactModels.Register(Tier1Model.PackageId, 1, model, model);
+        Assert.Equal(Tier1Model.PackageId, ContactModels.PackageId);
         AssertNoHintCountries(exact: false);
         Assert.Equal(Region.Parse("GB"), RuleAddressParser.TryParse("10 Fictional Road\nLondon SW1A 9ZZ", Region.Unknown, out ParsedAddress? gb, out _) == OperationStatus.Done ? gb!.Country : Region.Unknown);
         Assert.True(RuleAddressParser.TryParse("4 Fictional Stree Birmingham B11 3LZ", Region.Unknown, out ParsedAddress? typo, out _) != OperationStatus.Done || typo!.Country.IsUnknown);
