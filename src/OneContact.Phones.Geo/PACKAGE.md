@@ -1,6 +1,6 @@
 # RecursiveAI.OneContact.Phones.Geo
 
-Contact data for .NET.
+An add-on to [RecursiveAI.OneContact](https://www.nuget.org/packages/RecursiveAI.OneContact): phone numbers, email and web addresses, postal addresses and names for .NET, parsed, normalized, matched and extracted offline in pure C#.
 
 Geocoder, carrier and time-zone mappers for phone numbers, an add-on to `RecursiveAI.OneContact`. The tables are embedded and read on first use; nothing is fetched.
 

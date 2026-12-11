@@ -1,6 +1,6 @@
 # RecursiveAI.OneContact.Extraction
 
-Contact data for .NET.
+An add-on to [RecursiveAI.OneContact](https://www.nuget.org/packages/RecursiveAI.OneContact): phone numbers, email and web addresses, postal addresses and names for .NET, parsed, normalized, matched and extracted offline in pure C#.
 
 Finds people, organizations and their phones, emails, websites and addresses in web pages and plain text, and returns them as records. Every field carries its source, a confidence, its offsets (bytes into the original HTML, or characters for text) and a value normalized by `RecursiveAI.OneContact`.
 

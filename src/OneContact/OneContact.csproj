@@ -4,7 +4,7 @@
     <!-- Last version published on nuget.org: a pack fails on an unintended breaking change against it. -->
     <PackageValidationBaselineVersion>1.1.2</PackageValidationBaselineVersion>
     <IsPackable>true</IsPackable>
-    <Description>Contact data for .NET: phone numbers, email addresses, web addresses, postal addresses, person and company names, with canonical forms, versioned comparison keys and offsets back into the input. Clean-room, no native code, no network, NativeAOT and trim clean.</Description>
+    <Description>Phone numbers, email and web addresses, postal addresses and names for .NET: parse, normalize, match and extract them offline, in pure C#. Phones give libphonenumber's exact results, faster; addresses are standardized to the postal authority's style without libpostal's data or native code. No network, NativeAOT and trim clean.</Description>
   </PropertyGroup>
 
   <!-- Compiled data sets: each is declared by a Data/<name>.ingest.props file (see docs/architecture.md); no edit here is needed to add one. -->

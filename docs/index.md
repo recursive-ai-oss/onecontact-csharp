@@ -1,6 +1,6 @@
 # OneContact documentation
 
-Start with the [README](../README.md) for the packages, the quick start and the results. Coming from another library? Read [migrating.md](migrating.md) first. The rest of this folder is ordered the way you will probably need it. Documents marked *maintainer* describe how the project is built and measured, not how to use it.
+Start with the [README](../README.md) for the quick start; [packages.md](packages.md) for the packages and trained models, [results.md](results.md) for the measurements, [building.md](building.md) to build from source. Coming from another library? Read [migrating.md](migrating.md) first. The rest of this folder is ordered the way you will probably need it. Documents marked *maintainer* describe how the project is built and measured, not how to use it.
 
 ## Using the library
 
