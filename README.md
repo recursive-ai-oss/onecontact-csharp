@@ -1,5 +1,7 @@
 # OneContact
 
+[Website](https://recursiveai.org/onecontact/) · [Docs](https://recursiveai.org/onecontact/docs/) · [Cookbook](https://recursiveai.org/onecontact/cookbook/)
+
 **Phone numbers, email and web addresses, postal addresses and names for
 .NET: parse, normalize, match and extract them offline, in pure C#.**
 Phones give libphonenumber's exact results, faster; addresses are parsed and
